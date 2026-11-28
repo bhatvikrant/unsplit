@@ -1,14 +1,16 @@
-import { useLayoutEffect, type RefObject } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 
 /** The rise itself (index.css, `.settle-row`), and the longest stagger, however many rows show. */
-const RISE_MS = 340;
-const SPREAD_MS = 300;
+const RISE_MS = 240;
+const SPREAD_MS = 120;
 
 /**
- * When `key` changes (a list first shows, or shows a new month), the rows of the list in `ref` that
- * are on screen rise into place, a beat apart: a phone gets its 10 or so, a desktop its 25 or 30,
- * and rows below the fold just show. The stagger shrinks with the count, so the whole rise takes
- * the same time on any screen.
+ * When `key` changes after the page has opened (rows arrive in place of the skeleton, a new month
+ * shows), the rows of the list in `ref` that are on screen rise into place, a beat apart: a phone
+ * gets its 10 or so, a desktop its 25 or 30, and rows below the fold just show. The stagger
+ * shrinks with the count, so the whole rise takes the same time on any screen. Rows already there
+ * when the page opens don't rise: the page transition (layout/AppShell.tsx) is their entrance, and
+ * a second one only made every tab tap feel slower.
  *
  * It works on the DOM directly, before the first paint: one read of the rows' positions, then a
  * class and a delay on each, removed once they have landed. No React state, so no re-render of
@@ -19,7 +21,10 @@ export function useSettleIn(
   rows: string,
   key: unknown,
 ) {
+  const seen = useRef(key);
   useLayoutEffect(() => {
+    if (seen.current === key) return;
+    seen.current = key;
     const root = ref.current;
     if (!root || key === undefined || key === false) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;

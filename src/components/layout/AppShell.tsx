@@ -18,7 +18,7 @@ import { TopBar } from "./TopBar";
 const CommandPalette = lazy(warm(() => import("./CommandPalette").then((x) => ({ default: x.CommandPalette }))));
 
 const tabClass = ({ isActive }: { isActive: boolean }) =>
-  cn("flex h-full flex-col items-center justify-center gap-0.5 text-[10.5px]", isActive ? "text-brand font-semibold" : "text-text-faint font-medium");
+  cn("flex h-full flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium", isActive ? "text-brand" : "text-text-faint");
 
 /** A tab bar item fills its cell; tapping the tab already open scrolls its page back to the top. */
 function Tab({ to, end, children }: { to: string; end?: boolean; children: ReactNode }) {
@@ -54,7 +54,7 @@ function MobileTabBar() {
             type="button"
             aria-label="Add expense"
             onClick={addExpense}
-            className="bg-brand shadow-btn ease-out-strong -mt-6 flex size-12 items-center justify-center rounded-full outline-none transition-transform duration-150 focus-visible:ring-[3px] focus-visible:ring-ring active:scale-95"
+            className="pressable bg-brand shadow-btn -mt-6 flex size-12 items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             <Plus className="text-on-brand size-6" strokeWidth={2.25} />
           </button>
@@ -150,7 +150,7 @@ function PageTransition() {
   if (reduce) return <Outlet />;
   const section = pathname.split("/").slice(0, 3).join("/");
   return (
-    <m.div key={section} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: "easeOut" }}>
+    <m.div key={section} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}>
       <Outlet />
     </m.div>
   );

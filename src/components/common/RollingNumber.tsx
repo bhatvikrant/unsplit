@@ -61,10 +61,11 @@ function Digit({ d, order }: { d: number; order: number }) {
     >
       <span className="invisible">{d}</span>
       <span
+        data-slot="rolling-digit"
         className="absolute inset-x-0 top-0 flex flex-col items-center"
         style={{
           transform: `translateY(${-d * 10}%)`,
-          transition: `transform 560ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(order, 6) * 18}ms`,
+          transition: `transform 400ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(order, 6) * 18}ms`,
         }}
       >
         {DIGITS.map((n) => (

@@ -97,7 +97,7 @@ function PaletteBody({ close }: { close: () => void }) {
             onValueChange={setQ}
             autoFocus
             placeholder="Search expenses, groups, friends…"
-            className={cn("placeholder:text-text-faint w-full min-w-0 bg-transparent text-base outline-none sm:text-sm", phone ? "h-10" : "h-12")}
+            className={cn("placeholder:text-text-faint w-full min-w-0 bg-transparent text-base outline-none pointer-fine:text-sm", phone ? "h-10" : "h-12")}
           />
         </div>
         {phone ? (
@@ -191,7 +191,7 @@ function PaletteBody({ close }: { close: () => void }) {
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} size="full" sheetClassName="pb-0 [--sheet-px:0px]" className="top-[18%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
+      <DialogContent data-command-palette="" showCloseButton={false} size="full" sheetClassName="pb-0 [--sheet-px:0px]" className="top-[18%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
         <DialogTitle className="sr-only">Search</DialogTitle>
         <DialogDescription className="sr-only">Search expenses, jump to a group, friend or page, or run an action.</DialogDescription>
         <PaletteBody close={() => onOpenChange(false)} />

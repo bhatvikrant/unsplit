@@ -524,7 +524,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                     categoryLocked.current = true;
                   }}
                 />
-                <Input aria-label="Description" placeholder="What was it for?" required maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} className="h-11 bg-transparent px-2 text-[16px] shadow-none! sm:text-sm" />
+                <Input aria-label="Description" placeholder="What was it for?" required maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} className="h-11 bg-transparent px-2 shadow-none!" />
               </div>
             </div>
 
@@ -681,7 +681,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                     maxLength={2000}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="placeholder:text-text-faint field-sizing-content min-h-12 w-full resize-none bg-transparent py-3 text-base leading-6 outline-none sm:text-sm"
+                    className="placeholder:text-text-faint field-sizing-content min-h-12 w-full resize-none bg-transparent py-3 text-base leading-6 outline-none pointer-fine:text-sm"
                   />
                 </RowBody>
               </Row>

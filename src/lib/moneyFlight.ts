@@ -19,8 +19,8 @@ export function flyMoney(
     "position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden";
   document.body.appendChild(layer);
 
-  const duration = 620;
-  const stagger = 45;
+  const duration = 480;
+  const stagger = 30;
   const x0 = a.left + a.width / 2;
   const y0 = a.top + a.height / 2;
   const x1 = b.left + b.width / 2;
