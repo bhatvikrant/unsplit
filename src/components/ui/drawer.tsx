@@ -41,7 +41,7 @@ function DrawerClose({ ...props }: React.ComponentProps<typeof DrawerPrimitive.C
 }
 
 function DrawerOverlay({ className, ...props }: React.ComponentProps<typeof DrawerPrimitive.Overlay>) {
-  return <DrawerPrimitive.Overlay data-slot="drawer-overlay" className={cn("fixed inset-0 z-50 bg-[var(--scrim)]", className)} {...props} />
+  return <DrawerPrimitive.Overlay data-slot="drawer-overlay" className={cn("fixed inset-0 z-50 bg-[var(--scrim)] backdrop-blur-[2px]", className)} {...props} />
 }
 
 function DrawerContent({ className, children, ...props }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
