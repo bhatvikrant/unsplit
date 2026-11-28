@@ -54,8 +54,8 @@ type SheetConfig = { action?: SheetAction; cancelLabel: string }
 const PhoneContext = React.createContext(false)
 const SheetContext = React.createContext<SheetConfig>({ cancelLabel: "Cancel" })
 
-/** vaul's slide-out takes this long; the caller hears about the close only after it (see Dialog). */
-const EXIT_MS = 500
+/** vaul's slide-out takes this long (index.css sets it); the caller hears about the close only after it (see Dialog). */
+const EXIT_MS = 250
 
 function Dialog({
   open,

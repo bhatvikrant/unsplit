@@ -10,7 +10,8 @@
   UnSplit theme.
 
   Warm stone neutrals, one forest-green brand colour, and money semantics that
-  read at a glance: green is money owed to you, terracotta is money you owe.
+  read at a glance: green is money owed to you, terracotta is money you owe. Every text colour
+  clears 4.5:1 on the background, cards and the raised surface, in both schemes.
   Surfaces are separated with layered semi-transparent shadows rather than
   solid borders. Motion uses a strong ease-out so the interface feels quick.
 */
@@ -21,7 +22,7 @@
   --surface-3: #e6e3db;
   --text: #1b1a17;
   --text-muted: #5f5b53;
-  --text-faint: #9b968c;
+  --text-faint: #6f6b65;
   --line: rgba(27, 26, 23, 0.07);
   --line-strong: rgba(27, 26, 23, 0.14);
 
@@ -31,9 +32,9 @@
   --brand-ink: #14543b;
   --on-brand: #ffffff;
 
-  --income: #22894f;
+  --income: #1b7343;
   --income-soft: #e4f3ea;
-  --expense: #d3553a;
+  --expense: #b8452c;
   --expense-soft: #fbeae5;
   --warning: #b7791f;
   --warning-soft: #fbf1dc;
@@ -45,8 +46,8 @@
   --shadow-btn: 0 1px 2px rgba(27, 26, 23, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   --shadow-hero: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 14px 40px -14px rgba(31, 122, 85, 0.55);
   --hero-from: #1f7a55;
-  --hero-mid: #2b9a6c;
-  --hero-to: #46b585;
+  --hero-mid: #22805a;
+  --hero-to: #25865c;
   --scrim: rgba(20, 19, 16, 0.45);
 
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
@@ -94,7 +95,7 @@
   --surface-3: #2c2a25;
   --text: #f3f1ec;
   --text-muted: #a8a397;
-  --text-faint: #6f6a61;
+  --text-faint: #8e897e;
   --line: rgba(255, 255, 255, 0.07);
   --line-strong: rgba(255, 255, 255, 0.14);
 
@@ -119,7 +120,7 @@
   --shadow-hero: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 20px 50px -16px rgba(0, 0, 0, 0.7);
   --hero-from: #1b5b40;
   --hero-mid: #227a54;
-  --hero-to: #2b9468;
+  --hero-to: #267f58;
   --scrim: rgba(0, 0, 0, 0.6);
 
   --chart-1: #3fb47a;
@@ -289,22 +290,6 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
-    /* Bottom sheets (ui/responsive-dialog.tsx): no slide, just a short fade. Same layer and
-       !important as the rule above so it wins against it and against vaul's own stylesheet. */
-    [data-vaul-drawer] {
-      animation: sheet-fade-in 150ms var(--ease) both !important;
-    }
-    [data-vaul-drawer][data-state="closed"] {
-      animation-name: sheet-fade-out !important;
-    }
-  }
 }
 
 /* Pads the home-indicator area of an installed iPhone app; use on anything fixed to the bottom edge. */
@@ -365,8 +350,8 @@
 }
 
 /*
-  Motion kit. Every animation here is a CSS keyframe, so the reduced-motion rule in the base layer
-  (which wins: it is !important in a layer) turns each one into a jump.
+  Motion kit. Every animation here is a CSS keyframe; the reduced-motion block at the end of this
+  file switches each one off, and turns the tw-animate enters above into plain fades.
 */
 
 /* Paper bills drawn by lib/moneyFlight.ts when a payment is recorded. */
@@ -391,50 +376,18 @@
   box-shadow: inset 0 0 0 1px #2f7d50;
 }
 
-/* Menus and popovers (.menu-grow) grow out of the button that opened them, then a menu's rows
-   (.menu-row) follow a beat apart. Every selector here ends in a class: one ending in * or a
-   bare :nth-child is tested against every element on every style pass. */
-.menu-grow[data-state="open"] {
-  animation: menu-grow 300ms cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
-}
-.menu-grow[data-state="open"] > .menu-row {
-  animation: menu-row 240ms var(--ease) backwards;
-  animation-delay: var(--row-delay, 160ms);
-}
-.menu-row:nth-child(1) { --row-delay: 40ms; }
-.menu-row:nth-child(2) { --row-delay: 60ms; }
-.menu-row:nth-child(3) { --row-delay: 80ms; }
-.menu-row:nth-child(4) { --row-delay: 100ms; }
-.menu-row:nth-child(5) { --row-delay: 120ms; }
-.menu-row:nth-child(6) { --row-delay: 140ms; }
-@keyframes menu-grow {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-    filter: blur(6px);
-  }
-  55% {
-    opacity: 1;
-    filter: blur(0);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-    filter: none;
-  }
-}
-@keyframes menu-row {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
+/* The search palette opens on ⌘K, a shortcut used all day, so it gets no entrance, scrim
+   included (layout/CommandPalette.tsx). Radix portals the scrim beside the dialog in <body>. */
+[data-slot="dialog-content"][data-command-palette],
+body:has([data-slot="dialog-content"][data-command-palette]) [data-slot="dialog-overlay"] {
+  animation: none;
 }
 
 /* The rows of a list that are on screen when it shows rise into place, a beat apart
    (lib/useSettleIn.ts sets the class and the delay, then takes them off). Only transform and
    opacity move, which the compositor handles without a repaint. */
 .settle-row {
-  animation: row-in 340ms var(--ease) backwards;
+  animation: row-in 240ms var(--ease) backwards;
   animation-delay: var(--settle-delay, 0ms);
 }
 @keyframes row-in {
@@ -447,7 +400,7 @@
 /* Horizontal share bars grow from the left, staggered by --i. */
 .bar-grow {
   transform-origin: left center;
-  animation: bar-grow 700ms cubic-bezier(0.2, 1.15, 0.4, 1) backwards;
+  animation: bar-grow 450ms var(--ease) backwards;
   animation-delay: calc(min(var(--i, 0), 12) * 35ms);
 }
 @keyframes bar-grow {
@@ -475,7 +428,45 @@
 }
 @keyframes pop-in {
   from {
-    transform: scale(0.3);
+    transform: scale(0.5);
     opacity: 0;
+  }
+}
+
+/*
+  Reduced motion: movement goes, short fades and colour changes stay, so a state change still
+  registers. Outside the layers, so it beats the utilities above; !important where vaul's own
+  stylesheet would otherwise win.
+*/
+@media (prefers-reduced-motion: reduce) {
+  /* Dialogs, menus, tooltips and the side sheet (tw-animate): fade in place. */
+  [data-slot$="-content"],
+  [data-slot$="-overlay"] {
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-enter-scale: 1;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+    --tw-exit-scale: 1;
+  }
+  /* Bottom sheets (ui/responsive-dialog.tsx): no slide, a short fade. */
+  [data-vaul-drawer] {
+    animation: sheet-fade-in 150ms var(--ease) both !important;
+  }
+  [data-vaul-drawer][data-state="closed"] {
+    animation-name: sheet-fade-out !important;
+  }
+  /* The motion kit: rows, faces, bars and the bell just show; digits and pressed buttons stay put. */
+  .settle-row,
+  .pop-in,
+  .bar-grow,
+  .bell-ring {
+    animation: none;
+  }
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+  [data-slot="rolling-digit"] {
+    transition: none !important;
   }
 }

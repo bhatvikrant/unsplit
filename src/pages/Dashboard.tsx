@@ -86,7 +86,7 @@ export function Dashboard() {
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_200px_at_85%_-20%,rgba(255,255,255,0.22),transparent_60%)]" />
             <div className="relative grid grid-cols-1 gap-5 sm:grid-cols-[1.4fr_1fr_1fr] sm:items-end lg:grid-cols-[1.4fr_1fr_1fr_auto]">
               <div>
-                <div className="text-[12.5px] font-medium text-white/80">
+                <div className="text-[12.5px] font-medium text-white">
                   {nets.length === 0 ? "Overall" : nets.every((n) => n.net < 0) ? "Overall, you owe" : nets.every((n) => n.net > 0) ? "Overall, you're owed" : "Overall"}
                 </div>
                 {nets.length === 0 ? (
@@ -232,7 +232,7 @@ function ListRow({ to, name, avatar, balances, plain }: { to: string; name: stri
 function HeroStat({ label, tone, children }: { label: string; tone: "owe" | "owed"; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[12.5px] font-medium text-white/75">{label}</div>
+      <div className="text-[12.5px] font-medium text-white">{label}</div>
       <div className={cn("mt-0.5 text-xl font-semibold tracking-[-0.02em]", tone === "owe" ? "text-[#ffd9ce]" : "text-[#d9f7e6]")}>{children}</div>
     </div>
   );
