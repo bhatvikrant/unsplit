@@ -1,6 +1,6 @@
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { ConvexReactClient } from "convex/react";
-import { domMax, LazyMotion } from "framer-motion";
+import { domMax, LazyMotion, MotionConfig } from "framer-motion";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
@@ -22,6 +22,8 @@ const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
 // Components animate with `m.*`, never `motion.*` (`strict` throws on one in dev). The features are
 // bundled, not loaded async: until they arrive, `m` elements render in their `initial` state, so the
 // login card and every page body would sit at opacity 0 on a cold first visit and then pop in.
+// MotionConfig: when the system asks for reduced motion, `m.*` keeps opacity and colour and drops
+// movement, as index.css does for the CSS animations.
 // Offline layer: last known data in IndexedDB, writes queued until the server takes them.
 const store = new OfflineStore();
 const engine = new SyncEngine(convex, store);
@@ -83,17 +85,19 @@ document.addEventListener("touchstart", () => {}, { passive: true });
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <LazyMotion features={domMax} strict>
-      <ConvexAuthProvider client={convex}>
-        <OfflineProvider store={store} engine={engine} fallback={<FullPageLoader />}>
-          <TooltipProvider delayDuration={300}>
-            <ConfirmProvider>
-              <RouterProvider router={router} />
-              {/* On phones, sit above the tab bar and the home indicator. */}
-              <Toaster position="bottom-center" richColors closeButton mobileOffset={{ bottom: "calc(var(--tabbar-h) + 1rem)" }} />
-            </ConfirmProvider>
-          </TooltipProvider>
-        </OfflineProvider>
-      </ConvexAuthProvider>
+      <MotionConfig reducedMotion="user">
+        <ConvexAuthProvider client={convex}>
+          <OfflineProvider store={store} engine={engine} fallback={<FullPageLoader />}>
+            <TooltipProvider delayDuration={300}>
+              <ConfirmProvider>
+                <RouterProvider router={router} />
+                {/* On phones, sit above the tab bar and the home indicator. */}
+                <Toaster position="bottom-center" richColors closeButton mobileOffset={{ bottom: "calc(var(--tabbar-h) + 1rem)" }} />
+              </ConfirmProvider>
+            </TooltipProvider>
+          </OfflineProvider>
+        </ConvexAuthProvider>
+      </MotionConfig>
     </LazyMotion>
   </StrictMode>,
 );

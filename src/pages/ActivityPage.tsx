@@ -457,9 +457,9 @@ function DateFilter({ period, custom, onChange }: { period: Period; custom: { fr
         <div className={cn("mb-1.5", phone ? "text-[15px]" : "text-sm", period === "custom" && "font-semibold")}>Custom range</div>
         <div className={cn("grid grid-cols-[2.5rem_1fr] items-center gap-x-2 gap-y-1.5", phone ? "text-[15px]" : "text-[13px]")}>
           <label htmlFor="activity-from" className="text-text-muted">From</label>
-          <Input id="activity-from" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none", phone ? "h-11 text-base" : "h-8 text-[13px]")} value={toDateInputValue(draft.from)} max={toDateInputValue(draft.to)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, from: fromDateInputValue(e.target.value, d.from) }))} />
+          <Input id="activity-from" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none", phone ? "h-11" : "h-8 pointer-fine:text-[13px]")} value={toDateInputValue(draft.from)} max={toDateInputValue(draft.to)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, from: fromDateInputValue(e.target.value, d.from) }))} />
           <label htmlFor="activity-to" className="text-text-muted">To</label>
-          <Input id="activity-to" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none", phone ? "h-11 text-base" : "h-8 text-[13px]")} value={toDateInputValue(draft.to)} min={toDateInputValue(draft.from)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, to: fromDateInputValue(e.target.value, d.to) }))} />
+          <Input id="activity-to" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none", phone ? "h-11" : "h-8 pointer-fine:text-[13px]")} value={toDateInputValue(draft.to)} min={toDateInputValue(draft.from)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, to: fromDateInputValue(e.target.value, d.to) }))} />
         </div>
         <Button size={phone ? "lg" : "sm"} className={cn("mt-2 w-full", phone && "h-11")} onClick={() => { onChange("custom", draft); setOpen(false); }}>Apply range</Button>
       </div>
