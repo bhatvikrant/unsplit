@@ -72,11 +72,17 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("focus", checkForUpdate);
 window.addEventListener("online", checkForUpdate);
 
-// Follow the system colour scheme. Tokens for both modes live in index.css.
+// Follow the system colour scheme. Tokens for both modes live in index.css. While it flips, the
+// colour transitions are held (index.css, .no-transitions) so the whole page doesn't fade over at once.
 const scheme = window.matchMedia("(prefers-color-scheme: dark)");
-const applyScheme = () => document.documentElement.classList.toggle("dark", scheme.matches);
-applyScheme();
-scheme.addEventListener("change", applyScheme);
+const root = document.documentElement;
+root.classList.toggle("dark", scheme.matches);
+scheme.addEventListener("change", () => {
+  root.classList.add("no-transitions");
+  root.classList.toggle("dark", scheme.matches);
+  void root.offsetWidth; // a style flush with the new colours in place, before transitions come back
+  root.classList.remove("no-transitions");
+});
 
 // iOS Safari only applies :active (the pressed look on rows and buttons) once a touchstart
 // listener exists somewhere on the page.

@@ -401,7 +401,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                   placeholder="Choose a group or friend"
                   aria-label="Group or friend"
                   title="With"
-                  className="bg-surface-2 hover:bg-surface-3 h-9 w-auto max-w-[280px] min-w-40 rounded-full pr-3 pl-1.5 font-medium shadow-none"
+                  className={cn("h-9 w-auto max-w-[280px] min-w-40 rounded-full pr-3 pl-1.5 font-medium shadow-none", scope ? "bg-surface-2 hover:bg-surface-3" : "bg-brand-soft text-brand-ink hover:bg-brand-soft/80 data-[placeholder]:text-brand-ink")}
                 >
                   {groups && groups.length > 0 ? (
                     <PickerGroup>
@@ -572,7 +572,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                       <Row key={p._id}>
                         <UserAvatar user={p} size="sm" />
                         <RowBody className="min-h-14 py-2">
-                          <span className="flex-1 truncate text-[15px] sm:text-sm">{p.name}</span>
+                          <span className="flex-1 truncate text-subhead sm:text-sm">{p.name}</span>
                           <Input inputMode="decimal" aria-label={`${p.name} paid`} className="tnum w-28 text-right" placeholder="0" value={payers[p._id] ?? ""} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setPayers((x) => ({ ...x, [p._id]: e.target.value }))} />
                         </RowBody>
                       </Row>
@@ -603,7 +603,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
 
             {/* Details */}
             <FormCard title="Details">
-              <div data-row="" className="relative has-[input:focus-visible]:bg-surface-2">
+              <div data-row="" className="relative has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-inset">
                 <RowButton icon={<CalendarDays />} label="Date" value={dateLabel(date)} tabIndex={-1} aria-hidden className="pointer-events-none" />
                 {/* The real control: an invisible date input over the whole row, so a tap opens the system date picker. */}
                 <input
@@ -634,7 +634,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                 footer={
                   repeat !== "never" ? (
                     <>
-                      <label className="flex min-h-11 items-center gap-3 text-[15px] sm:min-h-8 sm:text-xs">
+                      <label className="flex min-h-11 items-center gap-3 text-subhead sm:min-h-8 sm:text-xs">
                         <Checkbox checked={emailReminder} onCheckedChange={(v) => setEmailReminder(Boolean(v))} /> Email everyone the day before
                       </label>
                       <p className="text-text-faint mt-1 text-xs">A copy is posted on each date with the same split. To change later ones, edit the newest copy.</p>
@@ -647,7 +647,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                   <img src={receipt.previewUrl} alt="Receipt" className="size-8 shrink-0 rounded-lg object-cover" />
                   <RowBody className="min-h-14 py-2">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] sm:text-sm">Receipt</span>
+                      <span className="block text-subhead sm:text-sm">Receipt</span>
                       <button type="button" className="text-text-faint block text-xs hover:underline" disabled={uploading} onClick={() => fileRef.current?.click()}>
                         {uploading ? "Uploading…" : "Replace photo"}
                       </button>

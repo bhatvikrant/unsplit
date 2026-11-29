@@ -40,7 +40,7 @@ const HELP: Record<SplitMethod, string> = {
 function methodIcon(m: SplitMethod, currency: string) {
   switch (m) {
     case "equal": return <Equal />;
-    case "exact": return <span className="text-[15px] leading-none font-semibold">{currencySymbol(currency)}</span>;
+    case "exact": return <span className="text-subhead leading-none font-semibold">{currencySymbol(currency)}</span>;
     case "percent": return <Percent />;
     case "shares": return <PieChart />;
     case "adjustment": return <SlidersHorizontal />;
@@ -143,7 +143,7 @@ export function SplitEditor({
                 </span>
                 <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pr-3">
                   <span className={cn("min-w-0 flex-1", checked === false && "text-text-faint")}>
-                    <span className="block truncate text-[15px] sm:text-sm">{p.name}</span>
+                    <span className="block truncate text-subhead sm:text-sm">{p.name}</span>
                     {exact && exact.auto[p._id] !== undefined && !(p._id in exact.fixed) ? <span className="text-text-faint block text-xs">Splits the rest</span> : null}
                   </span>
                   {exact && (p._id in exact.fixed
@@ -154,7 +154,7 @@ export function SplitEditor({
                   {state.method === "adjustment" && checked && amountInput(state.adjustments[p._id] ?? "", (v) => set({ adjustments: { ...state.adjustments, [p._id]: v } }), `${p.name} extra`, "+")}
                   {state.method === "reimbursement" && amountInput(state.reimbursement[p._id] ?? "", (v) => set({ reimbursement: { ...state.reimbursement, [p._id]: v } }), `${p.name} gets back`)}
                   {owed && (state.method === "equal" || state.method === "adjustment" || state.method === "shares" || state.method === "percent") ? (
-                    <span className={cn("tnum w-20 shrink-0 text-right", state.method === "equal" ? "text-text text-[15px] sm:text-sm" : "text-text-muted text-xs")}>{owed[p._id] !== undefined ? <RollingNumber value={fmt(owed[p._id], currency)} /> : "—"}</span>
+                    <span className={cn("tnum w-20 shrink-0 text-right", state.method === "equal" ? "text-text text-subhead sm:text-sm" : "text-text-muted text-xs")}>{owed[p._id] !== undefined ? <RollingNumber value={fmt(owed[p._id], currency)} /> : "—"}</span>
                   ) : null}
                 </div>
               </li>

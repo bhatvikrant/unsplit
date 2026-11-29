@@ -123,8 +123,8 @@ function GroupDonut({ data, total, currency }: { data: { slug: string; name: str
               const cy = Number(viewBox.cy);
               return (
                 <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
-                  <tspan x={cx} y={cy - 9} className="fill-muted-foreground text-[11px]">Total</tspan>
-                  <tspan x={cx} y={cy + 11} className="fill-foreground text-[15px] font-semibold">{fmt(total, currency)}</tspan>
+                  <tspan x={cx} y={cy - 9} className="fill-muted-foreground text-caption">Total</tspan>
+                  <tspan x={cx} y={cy + 11} className="fill-foreground text-subhead font-semibold">{fmt(total, currency)}</tspan>
                 </text>
               );
             }}

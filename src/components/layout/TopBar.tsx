@@ -61,7 +61,7 @@ export function TopBar() {
       >
         <Search className="size-4 shrink-0" />
         <span className="flex-1 truncate">Search expenses, groups, friends…</span>
-        <kbd className="bg-surface-2 text-text-faint rounded-md px-1.5 py-0.5 font-sans text-[11px] font-medium">{IS_MAC ? "⌘" : "Ctrl"} K</kbd>
+        <kbd className="bg-surface-2 text-text-faint rounded-md px-1.5 py-0.5 font-sans text-caption font-medium">{IS_MAC ? "⌘" : "Ctrl"} K</kbd>
       </button>
 
       <div className="ml-auto flex shrink-0 items-center gap-2">

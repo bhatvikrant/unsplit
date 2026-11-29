@@ -114,7 +114,7 @@ export function Login() {
                   <span className="bg-surface-2 text-text/80 flex size-8 items-center justify-center rounded-lg">
                     <p.icon className="size-4" strokeWidth={1.8} aria-hidden="true" />
                   </span>
-                  <span className="text-text-muted text-[11px] leading-tight">{p.label}</span>
+                  <span className="text-text-muted text-caption leading-tight">{p.label}</span>
                 </m.li>
               ))}
             </ul>
@@ -208,12 +208,12 @@ function GroupPeek({ delay }: { delay: number }) {
         WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 64px)",
       }}
     >
-      <div className="bg-surface ring-text/6 rounded-t-2xl text-[13px] ring-1 dark:ring-white/8">
+      <div className="bg-surface ring-text/6 rounded-t-2xl text-footnote ring-1 dark:ring-white/8">
         <div className="flex items-center gap-2.5 px-3.5 pt-5 pb-2.5">
           <GroupAvatar group={{ name: "Lisbon trip", type: "trip" }} size="sm" />
           <div className="min-w-0">
             <div className="text-text truncate text-sm font-semibold tracking-[-0.01em]">Lisbon trip</div>
-            <div className="text-text-muted text-[11px]">Trip · {MEMBERS} members</div>
+            <div className="text-text-muted text-caption">Trip · {MEMBERS} members</div>
           </div>
         </div>
         <div className="tabular flex items-center justify-between border-y px-3.5 py-2 text-xs">
@@ -224,7 +224,7 @@ function GroupPeek({ delay }: { delay: number }) {
             you owe <Ticker minor={balance.owe} className="text-negative font-medium" />
           </span>
         </div>
-        <div className="text-text-faint px-3.5 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.06em] uppercase">Today</div>
+        <div className="text-text-faint px-3.5 pt-2.5 pb-1 text-caption font-semibold tracking-[0.06em] uppercase">Today</div>
         <AnimatePresence initial={false}>
           {rows.map((r) => (
             <m.div
@@ -247,7 +247,7 @@ function GroupPeek({ delay }: { delay: number }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="text-text block truncate font-medium">{r.title}</span>
-                  <span className="text-text-faint block text-[11px]">paid by {r.payer}</span>
+                  <span className="text-text-faint block text-caption">paid by {r.payer}</span>
                 </span>
                 <span className="text-text tabular font-medium">{money(r.minor)}</span>
               </m.div>

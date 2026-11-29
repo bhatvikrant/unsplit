@@ -209,7 +209,7 @@ function AmountCell({ it, meId }: { it: Item; meId: Id<"users"> | undefined }) {
   return (
     <div className="shrink-0 pt-px text-right">
       <div className="text-sm font-semibold">{value}</div>
-      <div className="text-text-faint text-[11px]">{label}</div>
+      <div className="text-text-faint text-caption">{label}</div>
     </div>
   );
 }
@@ -291,7 +291,7 @@ function Row({ it, meId }: { it: Item; meId: Id<"users"> | undefined }) {
       <div className="min-w-0 flex-1 text-sm leading-snug">
         <div>{describe(it, meId)}</div>
         {it.type === "comment_added" && p.content ? (
-          <div className="bg-surface-2 text-text-muted border-line-strong mt-1 rounded-r-lg border-l-2 px-2.5 py-1 text-[13px] italic">{p.content}</div>
+          <div className="bg-surface-2 text-text-muted border-line-strong mt-1 rounded-r-lg border-l-2 px-2.5 py-1 text-footnote">{p.content}</div>
         ) : null}
         <div className="text-text-faint mt-0.5 text-xs">{format(it.createdAt, "h:mm a")}</div>
       </div>
@@ -319,7 +319,7 @@ function BurstRow({ items }: { items: Item[] }) {
       </div>
       <div className="min-w-0 flex-1 text-sm leading-snug">
         <div>{who} {verb} <span className="font-medium">{items.length} expenses</span></div>
-        <div className="text-text-muted mt-0.5 text-[13px] leading-relaxed">
+        <div className="text-text-muted mt-0.5 text-footnote leading-relaxed">
           {shown.map((it, i) => (
             <span key={it._id}>
               {i > 0 ? " · " : ""}
@@ -344,7 +344,7 @@ function BurstRow({ items }: { items: Item[] }) {
       {currency && total > 0 ? (
         <div className="shrink-0 pt-px text-right">
           <div className="text-sm font-semibold"><Money minor={total} currency={currency} tone="muted" className={cn(deleted && "line-through decoration-text-faint")} /></div>
-          <div className="text-text-faint text-[11px]">{deleted ? "removed" : "added"}</div>
+          <div className="text-text-faint text-caption">{deleted ? "removed" : "added"}</div>
         </div>
       ) : null}
     </li>
@@ -363,7 +363,7 @@ function ClusterBlock({ cluster, meId }: { cluster: Cluster; meId: Id<"users"> |
           {cluster.key === "friends" ? <UserRound className="size-3.5" /> : <Receipt className="size-3.5" />}
         </span>
       )}
-      <span className={cn("min-w-0 flex-1 truncate text-[13px] font-semibold", !g && "text-text-faint font-medium")}>{cluster.label}</span>
+      <span className={cn("min-w-0 flex-1 truncate text-footnote font-semibold", !g && "text-text-faint font-medium")}>{cluster.label}</span>
       <NetLabel net={net} />
       {g && !g.deleted ? <ChevronRight className="text-text-faint size-3.5" /> : null}
     </>
@@ -387,7 +387,7 @@ function DaySection({ day, meId }: { day: Day; meId: Id<"users"> | undefined }) 
   return (
     <section aria-label={day.label}>
       <div className="mb-2 flex items-baseline justify-between px-1">
-        <h2 className="text-text-muted text-[13px] font-semibold tracking-wide">{day.label}</h2>
+        <h2 className="text-text-muted text-footnote font-semibold tracking-wide">{day.label}</h2>
         <NetLabel net={net} />
       </div>
       <div className="card overflow-hidden">
@@ -404,7 +404,7 @@ function Chip({ active, children, ...props }: { active?: boolean; children: Reac
       aria-pressed={active}
       {...props}
       className={cn(
-        "pressable inline-flex h-10 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap",
+        "pressable inline-flex h-10 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-footnote font-medium whitespace-nowrap",
         active ? "bg-text text-bg" : "bg-surface text-text-muted shadow-card hover:bg-surface-2",
         props.className,
       )}
@@ -442,8 +442,7 @@ function DateFilter({ period, custom, onChange }: { period: Period; custom: { fr
               aria-checked={period === p.value}
               className={cn(
                 "flex w-full items-center justify-between text-left select-none",
-                phone ? "border-line active:bg-surface-2 min-h-12 border-b px-4 text-[15px]" : "hover:bg-surface-2 rounded-lg px-2.5 py-2 text-sm",
-                period === p.value && "font-semibold",
+                phone ? "border-line active:bg-surface-2 min-h-12 border-b px-4 text-subhead" : "hover:bg-surface-2 rounded-lg px-2.5 py-2 text-sm",
               )}
               onClick={() => { onChange(p.value); setOpen(false); }}
             >
@@ -454,12 +453,12 @@ function DateFilter({ period, custom, onChange }: { period: Period; custom: { fr
         ))}
       </ul>
       <div className={cn(phone ? "safe-bottom px-4 pt-3 pb-4" : "border-line mt-1 border-t px-2.5 pt-2.5 pb-1")}>
-        <div className={cn("mb-1.5", phone ? "text-[15px]" : "text-sm", period === "custom" && "font-semibold")}>Custom range</div>
-        <div className={cn("grid grid-cols-[2.5rem_1fr] items-center gap-x-2 gap-y-1.5", phone ? "text-[15px]" : "text-[13px]")}>
+        <div className={cn("mb-1.5", phone ? "text-subhead" : "text-sm", period === "custom" && "text-brand")}>Custom range</div>
+        <div className={cn("grid grid-cols-[2.5rem_1fr] items-center gap-x-2 gap-y-1.5", phone ? "text-subhead" : "text-footnote")}>
           <label htmlFor="activity-from" className="text-text-muted">From</label>
-          <Input id="activity-from" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none", phone ? "h-11" : "h-8 pointer-fine:text-[13px]")} value={toDateInputValue(draft.from)} max={toDateInputValue(draft.to)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, from: fromDateInputValue(e.target.value, d.from) }))} />
+          <Input id="activity-from" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none", phone ? "h-11" : "h-8 pointer-fine:text-footnote")} value={toDateInputValue(draft.from)} max={toDateInputValue(draft.to)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, from: fromDateInputValue(e.target.value, d.from) }))} />
           <label htmlFor="activity-to" className="text-text-muted">To</label>
-          <Input id="activity-to" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none", phone ? "h-11" : "h-8 pointer-fine:text-[13px]")} value={toDateInputValue(draft.to)} min={toDateInputValue(draft.from)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, to: fromDateInputValue(e.target.value, d.to) }))} />
+          <Input id="activity-to" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none", phone ? "h-11" : "h-8 pointer-fine:text-footnote")} value={toDateInputValue(draft.to)} min={toDateInputValue(draft.from)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, to: fromDateInputValue(e.target.value, d.to) }))} />
         </div>
         <Button size={phone ? "lg" : "sm"} className={cn("mt-2 w-full", phone && "h-11")} onClick={() => { onChange("custom", draft); setOpen(false); }}>Apply range</Button>
       </div>
@@ -553,7 +552,7 @@ export function ActivityPage() {
       </div>
 
       {filtered && items && items.length > 0 ? (
-        <div className="text-text-muted mb-3 flex items-center justify-between px-1 text-[13px]">
+        <div className="text-text-muted mb-3 flex items-center justify-between px-1 text-footnote">
           <span>
             <span className="text-text font-semibold">{items.length}{last?.nextBefore ? "+" : ""}</span> {noun(items.length)}
             {period !== "any" ? <> · {periodLabel(period, custom)}</> : null}

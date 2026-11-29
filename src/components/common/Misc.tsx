@@ -1,3 +1,4 @@
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useState, type ReactNode } from "react";
 import {
   Armchair, ArrowLeftRight, Baby, BedDouble, Bike, Car, CarTaxiFront, ChevronLeft, CircleDashed, CircleParking, Clapperboard, Coffee, Droplets, FileText, Film, Flame, Fuel,
@@ -125,12 +126,51 @@ export function RowSkeleton({ count = 4 }: { count?: number }) {
   );
 }
 
+/** Placeholder rows for a short list of groups or friends in a card: an avatar tile and a name, the height of a row. */
+export function ListRowSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <ul className="p-1" aria-hidden>
+      {Array.from({ length: count }).map((_, i) => (
+        <li key={i} className="flex min-h-11 items-center gap-3 px-3 py-2">
+          <Skeleton className="size-8 rounded-lg" />
+          <Skeleton className="h-3 w-28" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * A banner that appears or goes grows and collapses in normal flow, the way a list row does
+ * (ExpenseRow), so the page below slides instead of jumping. Nothing plays for one already there
+ * when the page opens (initial={false}); the content is unmounted once shut.
+ */
+export function Collapse({ show, children }: { show: boolean; children: ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <AnimatePresence initial={false}>
+      {show ? (
+        <m.div
+          key="content"
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+          style={{ overflow: "hidden" }}
+        >
+          {children}
+        </m.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
 export function Section({ title, children, actions, className }: { title?: ReactNode; children: ReactNode; actions?: ReactNode; className?: string }) {
   return (
     <section className={cn("card", className)}>
       {title ? (
         <div className="flex items-center justify-between border-b px-4 py-3">
-          <h2 className="text-text text-[13px] font-semibold">{title}</h2>
+          <h2 className="text-text text-footnote font-semibold">{title}</h2>
           {actions}
         </div>
       ) : null}

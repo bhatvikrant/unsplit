@@ -34,8 +34,8 @@ function RowContent({ icon, label, value, chevron = true, strong }: RowContentPr
     <>
       {icon ? <RowIcon>{icon}</RowIcon> : null}
       <RowBody>
-        <span className="flex-1 truncate text-[15px] sm:text-sm">{label}</span>
-        {value !== undefined ? <span className={cn("flex min-w-0 shrink-0 items-center gap-2 truncate text-[15px] sm:text-sm", strong ? "text-text font-medium" : "text-text-muted")}>{value}</span> : null}
+        <span className="flex-1 truncate text-subhead sm:text-sm">{label}</span>
+        {value !== undefined ? <span className={cn("flex min-w-0 shrink-0 items-center gap-2 truncate text-subhead sm:text-sm", strong ? "text-text font-medium" : "text-text-muted")}>{value}</span> : null}
         {chevron ? <ChevronRight className="text-text-faint size-4 shrink-0" /> : null}
       </RowBody>
     </>
@@ -47,7 +47,7 @@ const rowClass = "flex w-full items-center gap-3 pl-3.5 text-left outline-none s
 /** A tappable row. Extra props (from a trigger's asChild) land on the button. */
 export function RowButton({ icon, label, value, chevron, strong, className, ...props }: RowContentProps & Omit<ComponentProps<"button">, "value">) {
   return (
-    <button type="button" data-row="" className={cn(rowClass, "active:bg-surface-2 hover:bg-surface-2/50 focus-visible:bg-surface-2 disabled:opacity-50", className)} {...props}>
+    <button type="button" data-row="" className={cn(rowClass, "active:bg-surface-2 hover:bg-surface-2/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-50", className)} {...props}>
       <RowContent icon={icon} label={label} value={value} chevron={chevron} strong={strong} />
     </button>
   );
@@ -107,7 +107,7 @@ export function RowPicker({
             {o.description ? (
               <span className="flex min-w-0 flex-col">
                 <span className="truncate">{o.label}</span>
-                <span className="text-text-muted truncate text-[13px] font-normal">{o.description}</span>
+                <span className="text-text-muted truncate text-footnote font-normal">{o.description}</span>
               </span>
             ) : (
               o.label
@@ -133,7 +133,7 @@ export function RowPicker({
                 onValueChange(o.value);
                 if (closeOnSelect) setOpen(false);
               }}
-              className={cn("hover:bg-surface-2 flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm", o.value === value && "font-medium")}
+              className="hover:bg-surface-2 flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm"
             >
               {o.icon ? <span aria-hidden className="contents">{o.icon}</span> : null}
               <span className="min-w-0 flex-1">

@@ -6,7 +6,7 @@ import { api } from "@convex/_generated/api";
 import { GroupAvatar, UserAvatar } from "@/components/common/Avatars";
 import { ExpenseRow, useDeleteExpense } from "@/components/common/ExpenseList";
 import { useSwipedRow } from "@/components/common/SwipeToDelete";
-import { EmptyState, PageHeader, RowSkeleton, Section } from "@/components/common/Misc";
+import { EmptyState, ListRowSkeleton, PageHeader, RowSkeleton, Section } from "@/components/common/Misc";
 import { BalanceChip, Money } from "@/components/common/Money";
 import { SettledBell } from "@/components/common/SettledBell";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
@@ -86,7 +86,7 @@ export function Dashboard() {
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_200px_at_85%_-20%,rgba(255,255,255,0.22),transparent_60%)]" />
             <div className="relative grid grid-cols-1 gap-5 sm:grid-cols-[1.4fr_1fr_1fr] sm:items-end lg:grid-cols-[1.4fr_1fr_1fr_auto]">
               <div>
-                <div className="text-[12.5px] font-medium text-white">
+                <div className="text-detail font-medium text-white">
                   {nets.length === 0 ? "Overall" : nets.every((n) => n.net < 0) ? "Overall, you owe" : nets.every((n) => n.net > 0) ? "Overall, you're owed" : "Overall"}
                 </div>
                 {nets.length === 0 ? (
@@ -108,12 +108,15 @@ export function Dashboard() {
                   </div>
                 )}
               </div>
-              <HeroStat label="You owe" tone="owe">
-                {currencies.filter((c) => totals[c].owe > 0).length === 0 ? <span className="text-white/70">nothing</span> : currencies.filter((c) => totals[c].owe > 0).map((c) => <Money key={c} minor={totals[c].owe} currency={c} className="block" />)}
-              </HeroStat>
-              <HeroStat label="You're owed" tone="owed">
-                {currencies.filter((c) => totals[c].owed > 0).length === 0 ? <span className="text-white/70">nothing</span> : currencies.filter((c) => totals[c].owed > 0).map((c) => <Money key={c} minor={totals[c].owed} currency={c} className="block" />)}
-              </HeroStat>
+              {/* Phones: the two stats share one row under the headline instead of stacking into a screen-tall card; from sm they sit in the outer grid. */}
+              <div className="grid grid-cols-2 gap-5 sm:contents">
+                <HeroStat label="You owe" tone="owe">
+                  {currencies.filter((c) => totals[c].owe > 0).length === 0 ? <span className="text-white/70">nothing</span> : currencies.filter((c) => totals[c].owe > 0).map((c) => <Money key={c} minor={totals[c].owe} currency={c} className="block" />)}
+                </HeroStat>
+                <HeroStat label="You're owed" tone="owed">
+                  {currencies.filter((c) => totals[c].owed > 0).length === 0 ? <span className="text-white/70">nothing</span> : currencies.filter((c) => totals[c].owed > 0).map((c) => <Money key={c} minor={totals[c].owed} currency={c} className="block" />)}
+                </HeroStat>
+              </div>
               <div className="flex gap-2 sm:col-span-3 lg:col-span-1 lg:self-center">
                 <Button onClick={() => dialogs.settleUp()} className="bg-white/15 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)] backdrop-blur-sm hover:bg-white/25">
                   <HandCoins /> Settle up
@@ -151,7 +154,7 @@ export function Dashboard() {
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             <Section title="Groups" actions={<AddButton label="Create a group" onClick={() => dialogs.createGroup()} />}>
               {groups === undefined ? (
-                <p className="text-text-faint px-4 py-7 text-center text-sm">Loading…</p>
+                <ListRowSkeleton />
               ) : groups.length === 0 ? (
                 <p className="text-text-faint px-4 py-7 text-center text-sm">No groups yet.</p>
               ) : (
@@ -232,7 +235,7 @@ function ListRow({ to, name, avatar, balances, plain }: { to: string; name: stri
 function HeroStat({ label, tone, children }: { label: string; tone: "owe" | "owed"; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[12.5px] font-medium text-white">{label}</div>
+      <div className="text-detail font-medium text-white">{label}</div>
       <div className={cn("mt-0.5 text-xl font-semibold tracking-[-0.02em]", tone === "owe" ? "text-[#ffd9ce]" : "text-[#d9f7e6]")}>{children}</div>
     </div>
   );
