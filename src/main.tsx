@@ -12,6 +12,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { OfflineProvider } from "@/offline/context";
 import { OfflineStore } from "@/offline/store";
 import { SyncEngine } from "@/offline/sync";
+import { applyTheme } from "@/lib/theme";
 import { router } from "./App";
 import "./index.css";
 // Catches the browser's install event before React mounts (see useInstall).
@@ -72,14 +73,14 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("focus", checkForUpdate);
 window.addEventListener("online", checkForUpdate);
 
-// Follow the system colour scheme. Tokens for both modes live in index.css. While it flips, the
-// colour transitions are held (index.css, .no-transitions) so the whole page doesn't fade over at once.
-const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+// The look chosen on the Style page, from this device's cache until the account loads (AppShell applies
+// the saved one). On "system" the page follows the device; while that flips, the colour transitions are
+// held (index.css, .no-transitions) so the whole page doesn't fade over at once.
+applyTheme();
 const root = document.documentElement;
-root.classList.toggle("dark", scheme.matches);
-scheme.addEventListener("change", () => {
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   root.classList.add("no-transitions");
-  root.classList.toggle("dark", scheme.matches);
+  applyTheme();
   void root.offsetWidth; // a style flush with the new colours in place, before transitions come back
   root.classList.remove("no-transitions");
 });

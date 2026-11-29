@@ -6,7 +6,9 @@ import { RowSkeleton } from "@/components/common/Misc";
 import { DialogProvider, useDialogs } from "@/components/dialogs/DialogProvider";
 import { CommandPaletteContext } from "@/lib/commandPalette";
 import { takeHandoff } from "@/lib/handoff";
+import { useMe } from "@/lib/hooks";
 import { warm, warmLazyChunks } from "@/lib/lazy";
+import { applyTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { InstallBanner } from "./InstallPrompt";
 import { OfflineBanner } from "./OfflineBanner";
@@ -41,7 +43,7 @@ function MobileTabBar() {
   // On a group or friend page, the + button starts an expense in that context.
   const { addExpense } = useQuickActions();
   return (
-    <nav aria-label="Primary" className="bg-surface/85 safe-bottom fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-xl lg:hidden">
+    <nav aria-label="Primary" className="bg-background/85 safe-bottom fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-xl lg:hidden">
       <div className="grid h-14 grid-cols-5 items-center">
         <Tab to="/dashboard">
           <LayoutDashboard className="size-5" /> Home
@@ -161,11 +163,16 @@ export function AppShell() {
   useEffect(() => {
     (window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 0)))(warmLazyChunks);
   }, []);
+  // The account's look (Style page), the moment it is saved: the offline layer shows the change before the server has it.
+  const style = useMe()?.style;
+  useEffect(() => {
+    if (style) applyTheme(style);
+  }, [style]);
   return (
     <DialogProvider>
       <CommandPaletteProvider>
         <ShortcutActions />
-        <div className="flex min-h-dvh">
+        <div className="page-pattern flex min-h-dvh">
           <Sidebar />
           <div className="min-w-0 flex-1">
             {/* Pinned to the top of every page: a solid strip in the page colour, no blur. */}

@@ -132,6 +132,113 @@
   --chart-5: #a8a397;
 }
 
+/*
+  Style page (src/lib/theme.ts sets data-tint with --tint-h, data-pattern, data-corners and data-black on
+  <html>, and for an accent other than the stock green data-accent with --brand). A tinted page keeps every
+  text pairing: in light the page and the raised surfaces take the hue and cards stay white; in dark each
+  surface takes the hue at its own lightness.
+*/
+:root[data-tint]:not(.dark) {
+  --bg: oklch(0.965 0.014 var(--tint-h));
+  --surface-2: oklch(0.945 0.016 var(--tint-h));
+  --surface-3: oklch(0.915 0.02 var(--tint-h));
+}
+.dark[data-tint] {
+  --bg: oklch(0.185 0.014 var(--tint-h));
+  --surface: oklch(0.215 0.016 var(--tint-h));
+  --surface-2: oklch(0.25 0.018 var(--tint-h));
+  --surface-3: oklch(0.285 0.02 var(--tint-h));
+}
+/*
+  True black: the dark page itself is pure black (on an OLED screen those pixels are off) and the surfaces
+  on it sit a step darker than usual, each still lighter than the one under it, so text only gains contrast.
+  A tint stays on the surfaces; the page under them is black.
+*/
+.dark[data-black] {
+  --bg: #000;
+  --surface: oklch(0.19 0 0);
+  --surface-2: oklch(0.235 0 0);
+  --surface-3: oklch(0.275 0 0);
+}
+.dark[data-black][data-tint] {
+  --surface: oklch(0.19 0.014 var(--tint-h));
+  --surface-2: oklch(0.235 0.016 var(--tint-h));
+  --surface-3: oklch(0.275 0.018 var(--tint-h));
+}
+/* The brand family from the chosen --brand, stepped the way the stock green's values are. The hero keeps white text, so in dark it is capped below mid grey whatever the accent. */
+:root[data-accent] {
+  --brand-hover: oklch(from var(--brand) calc(l - 0.06) c h);
+  --brand-soft: color-mix(in oklch, var(--brand) 12%, white);
+  --brand-ink: oklch(from var(--brand) calc(l - 0.12) c h);
+  --on-brand: #fff;
+  --ring: color-mix(in oklch, var(--brand) 35%, transparent);
+  --shadow-hero: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 14px 40px -14px color-mix(in oklch, var(--brand) 55%, transparent);
+  --hero-from: var(--brand);
+  --hero-mid: oklch(from var(--brand) calc(l + 0.02) c h);
+  --hero-to: oklch(from var(--brand) calc(l + 0.04) c h);
+}
+.dark[data-accent] {
+  --brand-hover: oklch(from var(--brand) calc(l + 0.04) c h);
+  --brand-soft: color-mix(in oklch, var(--brand) 14%, transparent);
+  --brand-ink: oklch(from var(--brand) calc(l + 0.15) calc(c * 0.7) h);
+  --on-brand: oklch(from var(--brand) 0.2 calc(c * 0.4) h);
+  --ring: color-mix(in oklch, var(--brand) 40%, transparent);
+  --shadow-hero: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 20px 50px -16px rgba(0, 0, 0, 0.7);
+  --hero-from: oklch(from var(--brand) min(calc(l - 0.26), 0.42) c h);
+  --hero-mid: oklch(from var(--brand) min(calc(l - 0.17), 0.5) c h);
+  --hero-to: oklch(from var(--brand) min(calc(l - 0.15), 0.52) c h);
+}
+:root[data-corners="sharp"] {
+  --radius: 0.2rem;
+}
+:root[data-corners="round"] {
+  --radius: 1rem;
+}
+/* The pattern behind the cards. The rules match any element, so a swatch on the Style page can show one that is not the page's. */
+[data-pattern] {
+  --pattern: none;
+  --pattern-size: auto;
+  --pattern-repeat: repeat;
+  --pattern-ink: color-mix(in oklch, var(--foreground) 7%, transparent);
+}
+[data-pattern="dots"] {
+  --pattern: radial-gradient(circle, color-mix(in oklch, var(--foreground) 16%, transparent) 1px, transparent 1.5px);
+  --pattern-size: 16px 16px;
+}
+[data-pattern="grid"] {
+  --pattern: linear-gradient(var(--pattern-ink) 1px, transparent 1px), linear-gradient(90deg, var(--pattern-ink) 1px, transparent 1px);
+  --pattern-size: 24px 24px;
+}
+/* drawn in mid grey, which reads on a light page and a dark one alike (an image cannot take a theme colour) */
+[data-pattern="waves"] {
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 8q12-8 24 0t24 0' fill='none' stroke='%23808080' stroke-opacity='.25'/%3E%3C/svg%3E");
+}
+[data-pattern="plus"] {
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 11v6M11 14h6' fill='none' stroke='%23808080' stroke-opacity='.4'/%3E%3C/svg%3E");
+}
+/* the accent colour, fading down from the top of the page */
+[data-pattern="glow"] {
+  --pattern: radial-gradient(ellipse 80% 100% at 50% 0, color-mix(in oklch, var(--primary) 20%, transparent), transparent);
+  --pattern-size: 100% min(100%, 26rem);
+  --pattern-repeat: no-repeat;
+}
+.page-pattern {
+  background-image: var(--pattern, none);
+  background-size: var(--pattern-size, auto);
+  background-repeat: var(--pattern-repeat, repeat);
+}
+/*
+  On the page the glow is drawn by the content area itself, from under the header, so the header, the
+  sidebar and the tab bar stay the page colour and the glow fades down behind the content. The shell
+  draws none for it; the tile on the Style page still does, through its own data-pattern.
+*/
+:root[data-pattern="glow"] {
+  --pattern: none;
+}
+:root[data-pattern="glow"] #main {
+  background: radial-gradient(ellipse 80% 100% at 50% 0, color-mix(in oklch, var(--primary) 20%, transparent), transparent) top / 100% min(100%, 26rem) no-repeat;
+}
+
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-heading: var(--font-sans);

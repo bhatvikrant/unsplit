@@ -6,10 +6,10 @@ and the animations.dev builder's guide (`animate`), then the measurable claims c
 against the dev build at 1024×768 and 375×812, light and dark, signed in as a test account.
 Numbers marked *measured* come from the browser; everything else is from the code.
 
-> Status: items 1–19 were fixed on 29 November 2026 (1–13 in PR 56, 14–19 in the next PR). The install nudge still shows on a first visit; it slides in now instead of jumping the page.
+> **Status: all nineteen items are fixed and in production.** Items 1–13 landed in [#56](https://github.com/bhatvikrant/unsplit/pull/56) and 14–19 in [#57](https://github.com/bhatvikrant/unsplit/pull/57), both merged to `main` and deployed on 29 November 2026. Each heading below says which. The one deliberate leftover: the install nudge still shows on a first visit, sliding in rather than jumping the page.
 
-**Verdict: Blocked on three accessibility-floor items (1–3).** Everything else is "should fix"
-or a nit. The interface is otherwise unusually deliberate: 44px touch targets through the
+**Verdict at audit time: Blocked on three accessibility-floor items (1–3).** Everything else was
+"should fix" or a nit. All of it has since been fixed; the findings stay as written, as a record. The interface is otherwise unusually deliberate: 44px touch targets through the
 `coarse:` variant, vaul sheets on the iOS curve anchored to the visible viewport, tabular
 numerals on money, skeletons that match their rows, springs for the swipe and the group tab
 indicator, reduced-motion branches in most Framer components, focus returned to triggers,
@@ -17,7 +17,7 @@ native date pickers, and dirty forms guarded against Esc and scrim taps.
 
 ## Blocking: accessibility floor
 
-### 1. Faint text fails contrast everywhere it is used
+### 1. Faint text fails contrast everywhere it is used (fixed in #56)
 
 `--text-faint` is `#9b968c` in light and `#6f6a61` in dark ([index.css:24](../src/index.css#L24),
 [index.css:97](../src/index.css#L97)).
@@ -47,7 +47,7 @@ use full white for the labels and keep the stat values on the darker half of the
 darken `--hero-to` in light mode. Check the final values with the `emil-color` skill's
 contrast routine.
 
-### 2. The phone navigation drawer's close button is 16×16px
+### 2. The phone navigation drawer's close button is 16×16px (fixed in #56)
 
 [sheet.tsx:77](../src/components/ui/sheet.tsx#L77) renders the X with no size class, so the hit
 area is the icon itself (*measured* 16×16 in the drawer opened from
@@ -56,7 +56,7 @@ area is the icon itself (*measured* 16×16 in the drawer opened from
 right ([dialog.tsx:71](../src/components/ui/dialog.tsx#L71): `size-7 coarse:size-11`,
 `focus-visible:`). Fix: reuse that class set on the sheet close.
 
-### 3. Inputs drop to 14px above the `md` breakpoint, so iPad Safari zooms on focus
+### 3. Inputs drop to 14px above the `md` breakpoint, so iPad Safari zooms on focus (fixed in #56)
 
 [input.tsx:11](../src/components/ui/input.tsx#L11) and
 [textarea.tsx:9](../src/components/ui/textarea.tsx#L9) use `text-base md:text-sm`;
@@ -69,7 +69,7 @@ Fix: `text-base pointer-fine:text-sm` (Tailwind v4 ships `pointer-fine:`; the pr
 
 ## Should fix: motion
 
-### 4. Menus and popovers open with a 300ms bounce from scale(0.6) and blur, then stagger their rows for another 400ms
+### 4. Menus and popovers open with a 300ms bounce from scale(0.6) and blur, then stagger their rows for another 400ms (fixed in #56)
 
 [index.css:397–431](../src/index.css#L397) defines `.menu-grow` and `.menu-row`, applied by
 [dropdown-menu.tsx:52](../src/components/ui/dropdown-menu.tsx#L52) and
@@ -85,7 +85,7 @@ and let the existing tw-animate classes run (150–180ms, zoom from 0.95, origin
 the trigger), or reduce the keyframe to scale(0.95) + opacity at 180ms on `--ease` with no row
 delay. Keep `pop-in` for the avatar in the split list: a rare, small element earns its bounce.
 
-### 5. Every navigation plays two entrances
+### 5. Every navigation plays two entrances (fixed in #56)
 
 [AppShell.tsx:148–157](../src/components/layout/AppShell.tsx#L148) fades and lifts the whole
 page (180ms, 6px) on each section change, and
@@ -99,7 +99,7 @@ instead of Framer's weak `easeOut`, and play the row rise only when a list first
 (items going from `undefined` to a value), not on every route change, with rise plus stagger
 capped near 300ms.
 
-### 6. The command palette animates on a keyboard shortcut
+### 6. The command palette animates on a keyboard shortcut (fixed in #56)
 
 ⌘K / Ctrl+K opens [CommandPalette.tsx:191](../src/components/layout/CommandPalette.tsx#L191)
 through the responsive dialog, which on desktop gets the dialog's 200ms zoom and fade
@@ -108,7 +108,7 @@ initiated, 100+/day surfaces get no animation (Raycast is the reference). Fix: o
 `data-[state=open]:animate-none data-[state=closed]:animate-none`, or at most an 80ms opacity
 fade. The phone sheet is tap-opened and can keep its slide.
 
-### 7. Paired overlay and panel use different timing, and the three scrims differ
+### 7. Paired overlay and panel use different timing, and the three scrims differ (fixed in #56)
 
 [sheet.tsx:38](../src/components/ui/sheet.tsx#L38): the overlay fades in 150ms `ease` (the
 tw-animate default) while the panel slides 350ms in / 250ms out on the vaul curve (*measured*).
@@ -117,19 +117,19 @@ has no backdrop blur while the dialog and responsive-dialog overlays use `blur-[
 give the sheet overlay `duration-350 data-[state=closed]:duration-250` and the same cubic-bezier;
 pick blur or no blur for every scrim.
 
-### 8. Sheet close callbacks wait 500ms for a 250ms exit
+### 8. Sheet close callbacks wait 500ms for a 250ms exit (fixed in #56)
 
 [responsive-dialog.tsx:58](../src/components/ui/responsive-dialog.tsx#L58) holds `EXIT_MS = 500`,
 but [index.css:349](../src/index.css#L349) sets vaul's close to 250ms (150ms under reduced
 motion). Callers that navigate on close (new friend, new group) do so a quarter second after the
 sheet has already gone. Fix: 250, or resolve on `animationend` of the drawer content.
 
-### 9. `transition-all` on Tabs and Switch
+### 9. `transition-all` on Tabs and Switch (fixed in #56)
 
 [tabs.tsx:64](../src/components/ui/tabs.tsx#L64), [switch.tsx:19](../src/components/ui/switch.tsx#L19).
 Name the properties: `transition-[color,background-color,box-shadow]`.
 
-### 10. Reduced motion is a blanket 0.01ms override, and Framer has no global config
+### 10. Reduced motion is a blanket 0.01ms override, and Framer has no global config (fixed in #56)
 
 [index.css:292–298](../src/index.css#L292) collapses every transition and animation, including
 hover colours and the dialog fade, instead of removing movement and keeping short opacity and
@@ -139,7 +139,7 @@ colour changes. On the Framer side each component branches on `useReducedMotion`
 line) and, under the media query, swap the kit's keyframes (`menu-grow`, `row-in`, `pop-in`,
 `bell-ring`, `bar-grow`) for opacity-only versions while leaving 150ms colour transitions alone.
 
-### 11. Data bars overshoot, and one bar animates `width`
+### 11. Data bars overshoot, and one bar animates `width` (fixed in #56)
 
 [index.css:450](../src/index.css#L450) `.bar-grow` runs 700ms on `cubic-bezier(0.2, 1.15, 0.4, 1)`,
 so each share bar in the category table ([Charts.tsx:253](../src/pages/Charts.tsx#L253))
@@ -148,13 +148,13 @@ group balance bars ([Group.tsx:187](../src/pages/Group.tsx#L187)) animate `width
 property. Fix: a plain ease-out at 400–500ms for `bar-grow`; `transform: scaleX` with
 `origin-left` for the balance bars.
 
-### 12. Tab bar labels change weight when active
+### 12. Tab bar labels change weight when active (fixed in #56)
 
 [AppShell.tsx:21](../src/components/layout/AppShell.tsx#L21): `font-semibold` vs `font-medium`.
 *Measured* label widths shift 0.4–1.5px when a tab becomes active. Use colour only, same weight
 (the iOS tab bar does this).
 
-### 13. Motion nits
+### 13. Motion nits (fixed in #56)
 
 - The + button uses `active:scale-95` ([AppShell.tsx:58](../src/components/layout/AppShell.tsx#L58));
   the kit's `pressable` is 0.97. Use `pressable`.
@@ -172,7 +172,7 @@ property. Fix: a plain ease-out at 400–500ms for `bar-grow`; `transform: scale
 
 ## Should fix: interface
 
-### 14. Banners push the page down, and one uses an undefined colour token
+### 14. Banners push the page down, and one uses an undefined colour token (fixed in #57)
 
 [InstallPrompt.tsx:63](../src/components/layout/InstallPrompt.tsx#L63) (*measured* 92px tall)
 appears when `beforeinstallprompt` fires, which on Android is after first paint, and
@@ -183,7 +183,7 @@ not a defined token (*measured*: it resolves to the body text colour). Fix: anim
 height with `grid-template-rows: 0fr → 1fr`, or show them as fixed strips; define `--warning-ink`
 in both themes or use `text-warning`.
 
-### 15. The dashboard hero repeats one figure three times on phones
+### 15. The dashboard hero repeats one figure three times on phones (fixed in #57)
 
 [Dashboard.tsx:85–126](../src/pages/Dashboard.tsx#L85): "Overall, you're owed US$10.00", "You owe
 nothing" and "You're owed US$10.00" stack into a card about 390px tall that fills the first
@@ -191,20 +191,20 @@ phone screen (screenshot taken). When one side is zero the stats duplicate the h
 below `sm`, show the headline plus one line ("You owe nothing · owed US$10.00"), or hide the stat
 that equals the headline; keep the columns from `sm` up.
 
-### 16. "Loading…" text where skeletons belong
+### 16. "Loading…" text where skeletons belong (fixed in #57)
 
 [Sidebar.tsx:66](../src/components/layout/Sidebar.tsx#L66), [Sidebar.tsx:87](../src/components/layout/Sidebar.tsx#L87),
 [Dashboard.tsx:154](../src/pages/Dashboard.tsx#L154): a one-line text placeholder is replaced by
 rows, shifting everything below. `RowSkeleton` already exists; size it to the rows.
 
-### 17. Selected options change weight
+### 17. Selected options change weight (fixed in #57)
 
 [picker.tsx:75](../src/components/ui/picker.tsx#L75), [FormRows.tsx:136](../src/components/dialogs/FormRows.tsx#L136),
 [ActivityPage.tsx:446](../src/pages/ActivityPage.tsx#L446): the chosen row becomes
 `font-medium` / `font-semibold`, reflowing its text; the checkmark already marks it. Drop the
 weight change.
 
-### 18. Focus indication is inconsistent
+### 18. Focus indication is inconsistent (fixed in #57)
 
 Most controls use `focus-visible:ring-[3px] ring-ring`. The sheet close uses `focus:ring-2`
 (fires on click); the form rows ([FormRows.tsx:50](../src/components/dialogs/FormRows.tsx#L50))
@@ -212,7 +212,7 @@ show only `focus-visible:bg-surface-2`, a low-contrast background swap; the desk
 trigger ([pickers.tsx:125](../src/components/dialogs/pickers.tsx#L125)) draws a 2px ring in
 `--ring`, which is 35% alpha. One ring treatment everywhere.
 
-### 19. Nits
+### 19. Nits (fixed in #57)
 
 - Type scale drift: about thirty one-off sizes (`text-[10px]`, `[10.5px]`, `[11px]`, `[11.5px]`,
   `[12px]`, `[12.5px]`, `[13px]`, `[14.5px]`, `[15px]`, `[17px]`, `[26px]`, `[28px]`, `[32px]`,

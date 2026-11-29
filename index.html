@@ -7,9 +7,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)" />
-    <!-- Dark mode is a class on <html> (src/main.tsx keeps it in step with the system). Set it here,
-         before the first paint, so a dark-mode device never flashes the light theme while the app loads. -->
-    <script>if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");</script>
+    <!-- Dark mode is a class on <html>: the mode chosen on the Style page (src/lib/theme.ts caches it here)
+         or, on "system", the device's. Set before the first paint, so the page never flashes the other theme while the app loads. -->
+    <script>
+      try {
+        var t = JSON.parse(localStorage.getItem("unsplit:style") || "{}").theme;
+        if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
     <!-- Open the connection to the Convex deployment while the bundle is still downloading. -->
     <link rel="preconnect" href="%VITE_CONVEX_URL%" />
     <!-- Installed on a phone: full screen, our own title. The status bar is a solid strip in the

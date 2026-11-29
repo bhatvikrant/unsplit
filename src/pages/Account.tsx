@@ -13,6 +13,7 @@ import {
   LogOut,
   Mail,
   MonitorSmartphone,
+  Palette,
   Repeat,
   Smartphone,
   Trash2,
@@ -23,6 +24,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { api } from "@convex/_generated/api";
+import type { Style } from "@convex/schema";
 import { UserAvatar } from "@/components/common/Avatars";
 import { Field, PageHeader, RowSkeleton, Section } from "@/components/common/Misc";
 import { InstallButton } from "@/components/layout/InstallPrompt";
@@ -38,6 +40,7 @@ import { UNMONEY_URL } from "@/lib/handoff";
 import { AVATAR_EDGE, uploadImage } from "@/lib/image";
 import { useMe } from "@/lib/hooks";
 import { useInstall } from "@/lib/install";
+import { ACCENTS, CORNERS, keysOf, PATTERNS, TINTS } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/components/common/ConfirmDialog";
 
@@ -191,6 +194,7 @@ export function AccountPage() {
       <MenuSection title="Settings">
         <LinkRow to="/account/profile" icon={<UserRound />} label="Profile" hint="Name and photo" />
         <LinkRow to="/account/preferences" icon={<Coins />} label="Preferences" hint="Default currency, time zone" value={me.defaultCurrency} />
+        <LinkRow to="/account/style" icon={<Palette />} label="Style" hint="Dark mode, accent colour, background, corners" />
         <LinkRow to="/account/notifications" icon={<Mail />} label="Email notifications" value={notifOn === 0 ? "Off" : notifOn === prefs.length ? "All on" : `${notifOn} of ${prefs.length} on`} />
       </MenuSection>
 
@@ -363,6 +367,79 @@ export function PreferencesSettings() {
         </div>
       </Section>
       <SoundsSetting />
+    </div>
+  );
+}
+
+const swatchFocus = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
+// the chosen one gets a ring outside it, which shows on any colour
+const swatchChosen = "ring-2 ring-text ring-offset-2 ring-offset-card";
+
+/** The look, saved on the account (AppShell draws it, src/lib/theme.ts) so every device matches. */
+export function StyleSettings() {
+  const me = useMe();
+  const update = useMutation(api.users.update);
+  if (!me) return <RowSkeleton />;
+  const s = me.style;
+  const save = (patch: Partial<Style>) => update({ style: { ...s, ...patch } }).catch((e) => toast.error(errorMessage(e)));
+  const swatch = (on: boolean) => cn("size-8 shrink-0 rounded-full coarse:size-11", swatchFocus, on && swatchChosen);
+
+  return (
+    <div className="max-w-2xl">
+      <PageHeader back={BACK} title="Style" />
+      <Section>
+        <div className="space-y-4 p-4">
+          <Field label="Mode" htmlFor="mode">
+            <Picker id="mode" value={s.theme} onValueChange={(v) => save({ theme: v as Style["theme"] })} aria-label="Mode" className="w-full max-w-xs">
+              <PickerItem value="system">System</PickerItem>
+              <PickerItem value="light">Light</PickerItem>
+              <PickerItem value="dark">Dark</PickerItem>
+            </Picker>
+          </Field>
+          {/* with Light chosen there is no dark page for it to change */}
+          {s.theme === "light" ? null : (
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>
+                <span className="font-medium">True black</span>
+                <span className="text-text-muted block text-xs">A pure black page in dark mode.</span>
+              </span>
+              <Switch size="touch" checked={s.trueBlack} onCheckedChange={(v) => save({ trueBlack: v })} />
+            </label>
+          )}
+          <Field label="Accent colour" hint={ACCENTS[s.accent].label}>
+            <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap gap-2">
+              {/* each swatch in the strength its mode uses */}
+              {keysOf(ACCENTS).map((k) => (
+                <button key={k} type="button" role="radio" aria-checked={s.accent === k} aria-label={ACCENTS[k].label} title={ACCENTS[k].label} onClick={() => save({ accent: k })} className={swatch(s.accent === k)} style={{ background: `light-dark(${ACCENTS[k].light}, ${ACCENTS[k].dark})` }} />
+              ))}
+            </div>
+          </Field>
+          <Field label="Background" hint={TINTS[s.tint].label}>
+            <div role="radiogroup" aria-label="Background" className="flex flex-wrap gap-2">
+              {/* the tint itself is too faint to tell apart at this size, so each swatch shows its hue stronger */}
+              {keysOf(TINTS).map((k) => (
+                <button key={k} type="button" role="radio" aria-checked={s.tint === k} aria-label={TINTS[k].label} title={TINTS[k].label} onClick={() => save({ tint: k })} className={cn(swatch(s.tint === k), "border")} style={{ background: TINTS[k].hue === undefined ? "var(--surface-2)" : `oklch(0.8 0.07 ${TINTS[k].hue})` }} />
+              ))}
+            </div>
+          </Field>
+          <Field label="Pattern" hint={PATTERNS[s.pattern] + (s.pattern === "glow" ? ", in the accent colour" : "")}>
+            <div role="radiogroup" aria-label="Pattern" className="grid grid-cols-6 gap-2">
+              {keysOf(PATTERNS).map((k) => (
+                <button key={k} type="button" role="radio" aria-checked={s.pattern === k} aria-label={PATTERNS[k]} title={PATTERNS[k]} onClick={() => save({ pattern: k })} data-pattern={k} className={cn("page-pattern bg-background h-12 rounded-md border", swatchFocus, s.pattern === k && swatchChosen)} />
+              ))}
+            </div>
+          </Field>
+          <Field label="Corners" htmlFor="corners">
+            <Picker id="corners" value={s.corners} onValueChange={(v) => save({ corners: v as Style["corners"] })} aria-label="Corners" className="w-full max-w-xs">
+              {keysOf(CORNERS).map((k) => (
+                <PickerItem key={k} value={k}>
+                  {CORNERS[k]}
+                </PickerItem>
+              ))}
+            </Picker>
+          </Field>
+        </div>
+      </Section>
     </div>
   );
 }
