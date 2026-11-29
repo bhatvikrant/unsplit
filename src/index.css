@@ -228,27 +228,15 @@
   background-repeat: var(--pattern-repeat, repeat);
 }
 /*
-  Phones: the header hides the top of the page, where the glow is, so there it is laid over the top of
-  the page instead, header included. It takes no taps, and at these strengths the text under it keeps
-  its contrast (the dark page has more room, so it glows stronger).
+  On the page the glow is drawn by the content area itself, from under the header, so the header, the
+  sidebar and the tab bar stay the page colour and the glow fades down behind the content. The shell
+  draws none for it; the tile on the Style page still does, through its own data-pattern.
 */
-@media (width < 48rem) {
-  :root[data-pattern="glow"] {
-    --pattern: none;
-    --glow: 12%;
-  }
-  .dark[data-pattern="glow"] {
-    --glow: 18%;
-  }
-  :root[data-pattern="glow"] #main::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 24rem;
-    z-index: 35;
-    pointer-events: none;
-    background: radial-gradient(ellipse 110% 100% at 50% 0, color-mix(in oklch, var(--primary) var(--glow), transparent), transparent);
-  }
+:root[data-pattern="glow"] {
+  --pattern: none;
+}
+:root[data-pattern="glow"] #main {
+  background: radial-gradient(ellipse 80% 100% at 50% 0, color-mix(in oklch, var(--primary) 20%, transparent), transparent) top / 100% min(100%, 26rem) no-repeat;
 }
 
 @theme inline {
