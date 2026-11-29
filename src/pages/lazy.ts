@@ -14,5 +14,6 @@ export const GroupTotals = lazy(warm(() => import("@/pages/Group").then((m) => (
 export const AccountPage = lazy(warm(() => import("@/pages/Account").then((m) => ({ default: m.AccountPage }))));
 export const ProfileSettings = lazy(warm(() => import("@/pages/Account").then((m) => ({ default: m.ProfileSettings }))));
 export const PreferencesSettings = lazy(warm(() => import("@/pages/Account").then((m) => ({ default: m.PreferencesSettings }))));
+export const StyleSettings = lazy(warm(() => import("@/pages/Account").then((m) => ({ default: m.StyleSettings }))));
 export const NotificationSettings = lazy(warm(() => import("@/pages/Account").then((m) => ({ default: m.NotificationSettings }))));
 export const BackupSettings = lazy(warm(() => import("@/pages/Account").then((m) => ({ default: m.BackupSettings }))));

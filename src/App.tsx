@@ -8,7 +8,7 @@ import { FriendPage } from "@/pages/Friend";
 import { HandoffLanding } from "@/pages/Handoff";
 import { Join } from "@/pages/Join";
 import { Landing } from "@/pages/Landing";
-import { AccountPage, ActivityPage, BackupSettings, ChartsPage, ExpenseDetail, GroupPage, GroupSettings, GroupTotals, NotificationSettings, PreferencesSettings, ProfileSettings } from "@/pages/lazy";
+import { AccountPage, ActivityPage, BackupSettings, ChartsPage, ExpenseDetail, GroupPage, GroupSettings, GroupTotals, NotificationSettings, PreferencesSettings, ProfileSettings, StyleSettings } from "@/pages/lazy";
 import { NotFound, RouteError } from "@/pages/NotFound";
 import { Privacy } from "@/pages/Privacy";
 
@@ -48,6 +48,7 @@ export const router = createBrowserRouter([
           { path: "/account", element: <AccountPage /> },
           { path: "/account/profile", element: <ProfileSettings /> },
           { path: "/account/preferences", element: <PreferencesSettings /> },
+          { path: "/account/style", element: <StyleSettings /> },
           { path: "/account/notifications", element: <NotificationSettings /> },
           { path: "/account/backup", element: <BackupSettings /> },
           { path: "/trash", element: <TrashPage /> },

@@ -6,7 +6,9 @@ import { RowSkeleton } from "@/components/common/Misc";
 import { DialogProvider, useDialogs } from "@/components/dialogs/DialogProvider";
 import { CommandPaletteContext } from "@/lib/commandPalette";
 import { takeHandoff } from "@/lib/handoff";
+import { useMe } from "@/lib/hooks";
 import { warm, warmLazyChunks } from "@/lib/lazy";
+import { applyTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { InstallBanner } from "./InstallPrompt";
 import { OfflineBanner } from "./OfflineBanner";
@@ -161,11 +163,16 @@ export function AppShell() {
   useEffect(() => {
     (window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 0)))(warmLazyChunks);
   }, []);
+  // The account's look (Style page), the moment it is saved: the offline layer shows the change before the server has it.
+  const style = useMe()?.style;
+  useEffect(() => {
+    if (style) applyTheme(style);
+  }, [style]);
   return (
     <DialogProvider>
       <CommandPaletteProvider>
         <ShortcutActions />
-        <div className="flex min-h-dvh">
+        <div className="page-pattern flex min-h-dvh">
           <Sidebar />
           <div className="min-w-0 flex-1">
             {/* Pinned to the top of every page: a solid strip in the page colour, no blur. */}
