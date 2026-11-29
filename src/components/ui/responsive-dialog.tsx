@@ -202,7 +202,7 @@ function DialogContent({
 }
 
 const barButtonClass =
-  "pressable text-brand flex min-h-11 items-center rounded-lg px-2 text-[15px] whitespace-nowrap outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+  "pressable text-brand flex min-h-11 items-center rounded-lg px-2 text-subhead whitespace-nowrap outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
 
 /**
  * Desktop: the title block. Phones: the sheet's top bar, stuck to the top of the scroll area, with
@@ -283,7 +283,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Deskto
   return (
     <Drawer.Title
       data-slot="dialog-title"
-      className={cn("col-start-2 row-start-1 min-w-0 truncate text-center text-[17px] font-semibold tracking-[-0.015em]", className)}
+      className={cn("col-start-2 row-start-1 min-w-0 truncate text-center text-headline font-semibold tracking-[-0.015em]", className)}
       {...props}
     />
   )
@@ -295,7 +295,7 @@ function DialogDescription({ className, ...props }: React.ComponentProps<typeof 
   return (
     <Drawer.Description
       data-slot="dialog-description"
-      className={cn("col-span-full row-start-2 px-2 pb-2 text-center text-[13px] text-muted-foreground", className)}
+      className={cn("col-span-full row-start-2 px-2 pb-2 text-center text-footnote text-muted-foreground", className)}
       {...props}
     />
   )

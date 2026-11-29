@@ -5,6 +5,7 @@ import { api } from "@convex/_generated/api";
 import { GroupAvatar, UserAvatar } from "@/components/common/Avatars";
 import { BalanceChip } from "@/components/common/Money";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useDesktop } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
@@ -22,15 +23,29 @@ const rowClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? "bg-surface text-text shadow-card" : "text-text hover:bg-surface-2 active:bg-surface-2",
   );
 
+/** Placeholder rows while the groups or friends load, the height of the rows that replace them. */
+function NavSkeleton() {
+  return (
+    <>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="flex items-center gap-2.5 px-2.5 py-1.5" aria-hidden>
+          <Skeleton className="size-6 rounded-[7px]" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+      ))}
+    </>
+  );
+}
+
 function SectionHeading({ label, action, onAction }: { label: string; action: string; onAction: () => void }) {
   return (
     <div className="mb-1 flex items-center justify-between pr-1 pl-2.5">
-      <span className="text-text-faint text-[11px] font-semibold tracking-[0.06em] uppercase">{label}</span>
+      <span className="text-text-faint text-caption font-semibold tracking-[0.06em] uppercase">{label}</span>
       <button
         type="button"
         aria-label={action}
         onClick={onAction}
-        className="pressable text-text-faint hover:bg-surface-2 hover:text-text flex size-6 items-center pointer-coarse:size-10 pointer-coarse:-my-2 justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+        className="pressable text-text-faint hover:bg-surface-2 hover:text-text flex size-6 items-center coarse:size-10 coarse:-my-2 justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <Plus className="size-3.5" />
       </button>
@@ -52,7 +67,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </NavLink>
         <NavLink to="/activity" className={linkClass} onClick={onNavigate}>
           <Activity className="size-4" /> Recent activity
-          {unread ? <span className="bg-brand text-on-brand ml-auto rounded-full px-1.5 text-[11px] leading-4 font-semibold">{unread}</span> : null}
+          {unread ? <span className="bg-brand text-on-brand ml-auto rounded-full px-1.5 text-caption leading-4 font-semibold">{unread}</span> : null}
         </NavLink>
         <NavLink to="/expenses" className={linkClass} end onClick={onNavigate}>
           <ReceiptText className="size-4" /> All expenses
@@ -63,7 +78,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <SectionHeading label="Groups" action="Create a group" onAction={() => dialogs.createGroup()} />
         <div className="flex flex-col gap-0.5">
           {groups === undefined ? (
-            <div className="text-text-faint px-2.5 py-1 text-xs">Loading…</div>
+            <NavSkeleton />
           ) : groups.length === 0 ? (
             <button type="button" className="text-text-faint hover:text-text px-2.5 py-1 text-left text-xs" onClick={() => dialogs.createGroup()}>
               No groups yet. Create one.
@@ -84,7 +99,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <SectionHeading label="Friends" action="Add a friend" onAction={() => dialogs.addFriend()} />
         <div className="flex flex-col gap-0.5">
           {friends === undefined ? (
-            <div className="text-text-faint px-2.5 py-1 text-xs">Loading…</div>
+            <NavSkeleton />
           ) : friends.length === 0 ? (
             <button type="button" className="text-text-faint hover:text-text px-2.5 py-1 text-left text-xs" onClick={() => dialogs.addFriend()}>
               No friends yet. Add one.
