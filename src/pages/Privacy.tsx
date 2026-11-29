@@ -17,7 +17,7 @@ export function Privacy() {
         <Link to="/"><Logo size={28} /></Link>
         <Link to="/" className="text-text-muted text-sm hover:underline">Back to UnSplit</Link>
       </header>
-      <main className="text-text-muted mx-auto max-w-3xl px-5 pb-16 text-[15px] leading-relaxed">
+      <main className="text-text-muted mx-auto max-w-3xl px-5 pb-16 text-subhead leading-relaxed">
         <h1 className="text-text text-3xl font-semibold tracking-tight">Privacy</h1>
         <p className="mt-2 text-sm">Last updated 15 October 2026</p>
 

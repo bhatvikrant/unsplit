@@ -6,7 +6,7 @@ and the animations.dev builder's guide (`animate`), then the measurable claims c
 against the dev build at 1024×768 and 375×812, light and dark, signed in as a test account.
 Numbers marked *measured* come from the browser; everything else is from the code.
 
-> Status: items 1–13 were fixed on 29 November 2026; 14–19 are open.
+> Status: items 1–19 were fixed on 29 November 2026 (1–13 in PR 56, 14–19 in the next PR). The install nudge still shows on a first visit; it slides in now instead of jumping the page.
 
 **Verdict: Blocked on three accessibility-floor items (1–3).** Everything else is "should fix"
 or a nit. The interface is otherwise unusually deliberate: 44px touch targets through the

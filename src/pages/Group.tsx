@@ -194,7 +194,7 @@ export function GroupPage() {
               })}
             </ul>
             {group.debts.length > 0 ? (
-              <ul className="space-y-0.5 border-t px-2 py-2 text-[13px]">
+              <ul className="space-y-0.5 border-t px-2 py-2 text-footnote">
                 {group.debts.map((d, i) => (
                   <li key={i} className="hover:bg-surface-2 coarse:min-h-11 coarse:py-0 flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors duration-100">
                     <span className={cn("truncate", d.from === me?._id && "font-medium")}>{name(d.from)}</span>

@@ -94,7 +94,7 @@ export function ExpenseRow({
     >
       <div className="w-9 shrink-0 text-center leading-none">
         <div className="text-text-faint text-[10px] font-semibold tracking-[0.06em] uppercase">{mon}</div>
-        <div className="text-text tnum mt-0.5 text-[17px] font-semibold tracking-[-0.02em]">{new Date(item.date).getDate()}</div>
+        <div className="text-text tnum mt-0.5 text-headline font-semibold tracking-[-0.02em]">{new Date(item.date).getDate()}</div>
       </div>
       <CategoryIcon slug={item.isPayment ? "payment" : item.category} />
       <div className="min-w-0 flex-1">
@@ -104,7 +104,7 @@ export function ExpenseRow({
           {item.hasReceipt ? <Paperclip className="text-text-faint size-3.5 shrink-0" aria-label="Has receipt" /> : null}
           {isTempId(item._id) ? <CloudOff className="text-text-faint size-3.5 shrink-0" aria-label="Not synced yet" /> : null}
         </div>
-        <div className="text-text-faint truncate text-[12.5px]">
+        <div className="text-text-faint truncate text-detail">
           {item.isPayment ? (
             <Money minor={item.amountMinor} currency={item.currency} />
           ) : (
@@ -122,7 +122,7 @@ export function ExpenseRow({
           <span className="text-text-faint text-xs">{item.isPayment ? "" : "no balance"}</span>
         ) : (
           <>
-            <div className={cn("text-[11.5px] font-medium", net > 0 ? "text-positive" : "text-negative")}>{item.isPayment ? (net > 0 ? "you paid" : "you received") : net > 0 ? "you lent" : "you borrowed"}</div>
+            <div className={cn("text-label font-medium", net > 0 ? "text-positive" : "text-negative")}>{item.isPayment ? (net > 0 ? "you paid" : "you received") : net > 0 ? "you lent" : "you borrowed"}</div>
             <Money minor={net} currency={item.currency} abs tone={net > 0 ? "positive" : "negative"} className="text-[14.5px] font-semibold tracking-[-0.01em]" />
           </>
         )}
@@ -198,7 +198,7 @@ export function ExpenseList({
     <div ref={listRef} className="card px-1 pb-1">
       {groups.map((g) => (
         <section key={g.key}>
-          <h3 className="text-text-faint px-3 pt-3.5 pb-1.5 text-[11.5px] font-semibold tracking-[0.06em] uppercase">{monthLabel(g.key)}</h3>
+          <h3 className="text-text-faint px-3 pt-3.5 pb-1.5 text-label font-semibold tracking-[0.06em] uppercase">{monthLabel(g.key)}</h3>
           <ul>
             {/* initial={false}: rows already there when the page opens don't slide in, only ones that arrive later */}
             <AnimatePresence initial={false}>
