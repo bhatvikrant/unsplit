@@ -43,7 +43,7 @@ function MobileTabBar() {
   // On a group or friend page, the + button starts an expense in that context.
   const { addExpense } = useQuickActions();
   return (
-    <nav aria-label="Primary" className="bg-surface/85 safe-bottom fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-xl lg:hidden">
+    <nav aria-label="Primary" className="bg-background/85 safe-bottom fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-xl lg:hidden">
       <div className="grid h-14 grid-cols-5 items-center">
         <Tab to="/dashboard">
           <LayoutDashboard className="size-5" /> Home
