@@ -4,8 +4,8 @@ import { mutation, query } from "./_generated/server";
 import { requireUser, requireUserId } from "./lib/access";
 import { computeUserBalances } from "./lib/balances";
 import { CURRENCY_CODES } from "./lib/currencies";
-import { DEFAULT_NOTIF_PREFS, publicUser } from "./lib/users";
-import { notifPrefs } from "./schema";
+import { DEFAULT_NOTIF_PREFS, DEFAULT_STYLE, publicUser } from "./lib/users";
+import { notifPrefs, style } from "./schema";
 
 export const me = query({
   args: {},
@@ -20,6 +20,7 @@ export const me = query({
       defaultCurrency: u.defaultCurrency ?? "USD",
       timeZone: u.timeZone,
       notifPrefs: u.notifPrefs ?? DEFAULT_NOTIF_PREFS,
+      style: u.style ?? DEFAULT_STYLE,
       createdAt: u._creationTime,
     };
   },
@@ -31,6 +32,7 @@ export const update = mutation({
     defaultCurrency: v.optional(v.string()),
     timeZone: v.optional(v.string()),
     notifPrefs: v.optional(notifPrefs),
+    style: v.optional(style),
     avatarId: v.optional(v.union(v.id("_storage"), v.null())),
   },
   handler: async (ctx, args) => {
@@ -52,6 +54,7 @@ export const update = mutation({
       patch.timeZone = args.timeZone;
     }
     if (args.notifPrefs !== undefined) patch.notifPrefs = args.notifPrefs;
+    if (args.style !== undefined) patch.style = args.style;
     if (args.avatarId !== undefined) {
       if (user.avatarId && user.avatarId !== args.avatarId) await ctx.storage.delete(user.avatarId);
       patch.avatarId = args.avatarId ?? undefined;

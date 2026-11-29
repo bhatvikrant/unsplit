@@ -1,4 +1,5 @@
 import { useAuthActions } from "@convex-dev/auth/react";
+import { DEFAULT_STYLE } from "@convex/lib/users";
 import { BarChart3, ChevronsUpDown, LogOut, Repeat, Settings, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -8,6 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { useOffline } from "@/offline/context";
 import { errorMessage } from "@/lib/format";
 import { useMe } from "@/lib/hooks";
+import { applyTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 /** Logs out and returns to the landing page, after a warning when offline changes would be lost. */
@@ -26,6 +28,7 @@ export function useLogOut() {
       toast.error(errorMessage(e));
       return;
     }
+    applyTheme(DEFAULT_STYLE);
     navigate("/");
   };
 }

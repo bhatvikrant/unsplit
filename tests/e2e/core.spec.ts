@@ -218,6 +218,16 @@ test("friend page, non-group expense, account settings", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Alex T\./ })).toBeVisible();
   await page.goto("/account/notifications");
   await page.getByRole("switch").first().click();
+  await page.goto("/account/style");
+  await page.getByRole("radio", { name: "Coral" }).click();
+  await page.getByRole("radio", { name: "Dots" }).click();
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-accent", "coral");
+  await expect(html).toHaveAttribute("data-pattern", "dots");
+  // saved on the account: the look survives a reload
+  await page.reload();
+  await expect(html).toHaveAttribute("data-accent", "coral");
+  await expect(page.getByRole("radio", { name: "Dots" })).toHaveAttribute("aria-checked", "true");
   await page.goto("/expenses/recurring");
   await expect(page.getByText("Nothing repeats yet")).toBeVisible();
 });

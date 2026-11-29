@@ -1,6 +1,7 @@
 import { ConvexError } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import type { Style } from "../schema";
 
 export const DEFAULT_NOTIF_PREFS = {
   expenseAdded: true,
@@ -12,6 +13,8 @@ export const DEFAULT_NOTIF_PREFS = {
   reminders: true,
   monthlySummary: false,
 };
+
+export const DEFAULT_STYLE: Style = { theme: "system", trueBlack: false, accent: "green", tint: "plain", pattern: "none", corners: "soft" };
 
 export type PublicUser = {
   _id: Id<"users">;

@@ -828,6 +828,7 @@ export function applyOp(op: Op, q: Query, base: unknown, dir: Directory): unknow
       if (args.defaultCurrency !== undefined) next.defaultCurrency = String(args.defaultCurrency).toUpperCase();
       if (args.timeZone !== undefined) next.timeZone = args.timeZone;
       if (args.notifPrefs !== undefined) next.notifPrefs = args.notifPrefs;
+      if (args.style !== undefined) next.style = args.style;
       if (args.avatarId === null) next.image = undefined;
       return next;
     }
