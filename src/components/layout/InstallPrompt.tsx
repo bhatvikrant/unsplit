@@ -1,5 +1,6 @@
 import { Share, SquarePlus, X, type LucideIcon } from "lucide-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { Collapse } from "@/components/common/Misc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/responsive-dialog";
 import { useInstall, useInstallNudge } from "@/lib/install";
@@ -54,22 +55,23 @@ export function InstallButton({ children = "Install", ...props }: ComponentProps
   );
 }
 
-/** One-line nudge above the page on phones that have not installed the app yet. */
+/** One-line nudge above the page on phones that have not installed the app yet. It slides in (Collapse): Chrome's install event lands after first paint. */
 export function InstallBanner() {
   const { installed, canPrompt, manual } = useInstall();
   const [dismissed, dismiss] = useInstallNudge();
-  if (installed || dismissed || (!canPrompt && !manual)) return null;
   return (
-    <div className="card mb-4 flex items-center gap-3 p-3 lg:hidden" data-testid="install-banner">
-      <Logo wordmark={false} size={36} />
-      <div className="min-w-0 flex-1">
-        <div className="text-text text-sm font-medium">Get the app</div>
-        <div className="text-text-muted text-xs">Add UnSplit to your home screen. Full screen, works offline.</div>
+    <Collapse show={!installed && !dismissed && (canPrompt || manual)}>
+      <div className="card mb-4 flex items-center gap-3 p-3 lg:hidden" data-testid="install-banner">
+        <Logo wordmark={false} size={36} />
+        <div className="min-w-0 flex-1">
+          <div className="text-text text-sm font-medium">Get the app</div>
+          <div className="text-text-muted text-xs">Add UnSplit to your home screen. Full screen, works offline.</div>
+        </div>
+        <InstallButton size="sm" />
+        <Button variant="ghost" size="icon" aria-label="Not now" onClick={dismiss}>
+          <X />
+        </Button>
       </div>
-      <InstallButton size="sm" />
-      <Button variant="ghost" size="icon" aria-label="Not now" onClick={dismiss}>
-        <X />
-      </Button>
-    </div>
+    </Collapse>
   );
 }

@@ -70,9 +70,8 @@ function PickerItem({ value, children, meta, icon, disabled, className }: Picker
       data-selected={selected || undefined}
       onClick={() => sheet?.select(value)}
       className={cn(
-        "text-text active:bg-surface-2 flex min-h-12 w-full items-center gap-3 px-4 text-left text-[15px] outline-none select-none disabled:opacity-50",
+        "text-text active:bg-surface-2 flex min-h-12 w-full items-center gap-3 px-4 text-left text-subhead outline-none select-none disabled:opacity-50",
         "border-line border-b last:border-b-0",
-        selected && "font-medium",
         className,
       )}
     >
@@ -233,7 +232,7 @@ function PickerSheet({ open, onOpenChange, trigger, title, value = "", onValueCh
           <DrawerTitle>{title}</DrawerTitle>
           {closeOnSelect ? null : (
             <DrawerClose asChild>
-              <button type="button" className="text-brand -mr-2 min-h-11 px-2 text-[15px] font-semibold select-none">
+              <button type="button" className="text-brand -mr-2 min-h-11 px-2 text-subhead font-semibold select-none">
                 Done
               </button>
             </DrawerClose>

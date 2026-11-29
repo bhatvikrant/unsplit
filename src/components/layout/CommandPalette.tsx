@@ -52,7 +52,7 @@ function IconTile({ icon: Icon, accent }: { icon: ComponentType<{ className?: st
 
 function Group({ heading, children }: { heading: string; children: ReactNode }) {
   return (
-    <CommandPrimitive.Group heading={heading} className="p-1.5 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-[0.06em] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:text-text-faint">
+    <CommandPrimitive.Group heading={heading} className="p-1.5 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-[0.06em] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:text-text-faint">
       {children}
     </CommandPrimitive.Group>
   );
@@ -102,12 +102,12 @@ function PaletteBody({ close }: { close: () => void }) {
         </div>
         {phone ? (
           <DialogClose asChild>
-            <button type="button" className="pressable text-brand flex min-h-11 shrink-0 items-center rounded-lg px-2 text-[15px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+            <button type="button" className="pressable text-brand flex min-h-11 shrink-0 items-center rounded-lg px-2 text-subhead outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
               Cancel
             </button>
           </DialogClose>
         ) : (
-          <kbd className="text-text-faint bg-surface-2 hidden rounded px-1.5 py-0.5 font-sans text-[11px] font-medium sm:block">esc</kbd>
+          <kbd className="text-text-faint bg-surface-2 hidden rounded px-1.5 py-0.5 font-sans text-caption font-medium sm:block">esc</kbd>
         )}
       </div>
       <CommandPrimitive.List className={phone ? "scroll-py-1" : "max-h-[min(60dvh,420px)] scroll-py-1 overflow-y-auto"}>
@@ -169,7 +169,7 @@ function PaletteBody({ close }: { close: () => void }) {
           </Group>
         ) : null}
       </CommandPrimitive.List>
-      <div className="text-text-faint hidden items-center gap-3 border-t px-4 py-2 text-[11px] sm:flex">
+      <div className="text-text-faint hidden items-center gap-3 border-t px-4 py-2 text-caption sm:flex">
         <span>
           <kbd className="bg-surface-2 rounded px-1 font-sans">↑↓</kbd> move
         </span>

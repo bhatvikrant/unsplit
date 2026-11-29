@@ -101,7 +101,7 @@ export function CategoryPicker({ value, onChange }: { value: string; onChange: (
         searchable
         searchPlaceholder="Search categories"
         trigger={
-          <button type="button" role="combobox" aria-expanded={open} aria-label={`Category: ${cat.name}`} title={cat.name} className="flex size-11 shrink-0 items-center justify-center rounded-xl select-none active:opacity-70">
+          <button type="button" role="combobox" aria-expanded={open} aria-label={`Category: ${cat.name}`} title={cat.name} className="flex size-11 shrink-0 items-center justify-center rounded-xl outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring active:opacity-70">
             <CategoryIcon slug={value} size="md" />
           </button>
         }
@@ -122,7 +122,7 @@ export function CategoryPicker({ value, onChange }: { value: string; onChange: (
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={`Category: ${cat.name}`} title={cat.name} className="flex size-10 shrink-0 items-center justify-center rounded-xl outline-none hover:opacity-80 focus-visible:shadow-[0_0_0_2px_var(--ring)]">
+        <button type="button" aria-label={`Category: ${cat.name}`} title={cat.name} className="flex size-10 shrink-0 items-center justify-center rounded-xl outline-none hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring">
           <CategoryIcon slug={value} size="md" />
         </button>
       </PopoverTrigger>
