@@ -1,5 +1,5 @@
 import { defineSchema, defineTable } from "convex/server";
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 import { authTables } from "@convex-dev/auth/server";
 
 export const splitMethod = v.union(
@@ -37,6 +37,17 @@ export const notifPrefs = v.object({
   reminders: v.boolean(),
   monthlySummary: v.boolean(),
 });
+
+/** The look chosen on the Style page; src/lib/theme.ts has a table for each key and index.css the rules. */
+export const style = v.object({
+  theme: v.union(v.literal("system"), v.literal("light"), v.literal("dark")),
+  trueBlack: v.boolean(),
+  accent: v.union(v.literal("green"), v.literal("ink"), v.literal("coral"), v.literal("amber"), v.literal("sky"), v.literal("iris")),
+  tint: v.union(v.literal("plain"), v.literal("sand"), v.literal("sage"), v.literal("mist"), v.literal("rose")),
+  pattern: v.union(v.literal("none"), v.literal("dots"), v.literal("grid"), v.literal("waves"), v.literal("plus"), v.literal("glow")),
+  corners: v.union(v.literal("sharp"), v.literal("soft"), v.literal("round")),
+});
+export type Style = Infer<typeof style>;
 
 export const itemizedDetails = v.object({
   items: v.array(
@@ -105,6 +116,7 @@ export default defineSchema({
     isPlaceholder: v.optional(v.boolean()),
     invitedBy: v.optional(v.id("users")),
     notifPrefs: v.optional(notifPrefs),
+    style: v.optional(style),
     avatarId: v.optional(v.id("_storage")),
     deletedAt: v.optional(v.number()),
   })
