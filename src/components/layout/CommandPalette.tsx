@@ -59,7 +59,7 @@ function Group({ heading, children }: { heading: string; children: ReactNode }) 
 }
 
 /** Only mounted while the palette is open, so the group and friend lists are read only then. */
-function PaletteBody({ close }: { close: () => void }) {
+function PaletteBody({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const dialogs = useDialogs();
   const quick = useQuickActions();
@@ -70,7 +70,7 @@ function PaletteBody({ close }: { close: () => void }) {
   const query = q.trim();
   const matches = matcher(query.toLowerCase());
   const run = (fn: () => void) => {
-    close();
+    onClose();
     fn();
   };
 
@@ -194,7 +194,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
       <DialogContent data-command-palette="" showCloseButton={false} size="full" sheetClassName="pb-0 [--sheet-px:0px]" className="top-[18%] translate-y-0 gap-0 overflow-hidden p-0 supports-[top:round(1%,1px)]:top-[round(18%,1px)] sm:max-w-xl">
         <DialogTitle className="sr-only">Search</DialogTitle>
         <DialogDescription className="sr-only">Search expenses, jump to a group, friend or page, or run an action.</DialogDescription>
-        <PaletteBody close={() => onOpenChange(false)} />
+        <PaletteBody onClose={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   );

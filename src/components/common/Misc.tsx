@@ -148,11 +148,11 @@ export function ListRowSkeleton({ count = 3 }: { count?: number }) {
  * (ExpenseRow), so the page below slides instead of jumping. Nothing plays for one already there
  * when the page opens (initial={false}); the content is unmounted once shut.
  */
-export function Collapse({ show, children }: { show: boolean; children: ReactNode }) {
+export function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
   const reduce = useReducedMotion();
   return (
     <AnimatePresence initial={false}>
-      {show ? (
+      {open ? (
         <m.div
           key="content"
           initial={{ height: 0, opacity: 0 }}

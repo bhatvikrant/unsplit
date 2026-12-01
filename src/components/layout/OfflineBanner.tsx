@@ -21,7 +21,7 @@ export function OfflineBanner() {
   if (spoken !== latched) setLatched(spoken);
   return (
     <div role="status" aria-live="polite">
-      <Collapse show={offline || s.pending > 0}>
+      <Collapse open={offline || s.pending > 0}>
         <div
           data-testid="offline-banner"
           // Not spoken for a save made online, where the syncing line only shows for a moment.

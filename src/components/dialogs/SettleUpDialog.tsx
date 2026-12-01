@@ -7,7 +7,7 @@ import { minorToDecimalString, parseMoney } from "@convex/lib/money";
 import { UserAvatar } from "@/components/common/Avatars";
 import { Field } from "@/components/common/Misc";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/responsive-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, SheetAction } from "@/components/ui/responsive-dialog";
 import { Input } from "@/components/ui/input";
 import { Picker, PickerItem } from "@/components/ui/picker";
 import { Textarea } from "@/components/ui/textarea";
@@ -204,7 +204,7 @@ export function SettleUpDialog({ options, onClose }: { options: SettleUpOptions;
         // Taller than a short window, it scrolls inside instead of running off both ends. The cap in whole pixels, as the dialog is placed (index.css).
         className="max-h-[90dvh] overflow-y-auto supports-[top:round(1%,1px)]:max-h-[round(down,90dvh,1px)] sm:max-w-md"
         size="full"
-        action={{ label: busy ? "Saving…" : "Record", type: "submit", disabled: busy || !scope || !payerId || !payeeId || payerId === payeeId }}
+        action={<SheetAction type="submit" disabled={busy || !scope || !payerId || !payeeId || payerId === payeeId}>{busy ? "Saving…" : "Record"}</SheetAction>}
         // Dismissing mid-save would hide the outcome.
         onInteractOutside={(e) => busy && e.preventDefault()}
         onEscapeKeyDown={(e) => busy && e.preventDefault()}
@@ -240,7 +240,7 @@ export function SettleUpDialog({ options, onClose }: { options: SettleUpOptions;
             </div>
             <Field label="Amount" htmlFor="amount" error={error} hint={Object.keys(owedByPayer).length > 1 ? "There are balances in more than one currency. Record one payment per currency." : undefined}>
               <div className="flex gap-2">
-                <CurrencyPicker value={currency} compact onChange={(c) => { setCurrency(c); setAmountTouched(true); }} />
+                <CurrencyPicker value={currency} variant="compact" onValueChange={(c) => { setCurrency(c); setAmountTouched(true); }} />
                 <Input id="amount" inputMode="decimal" required className="tnum text-lg font-semibold max-sm:h-11 pointer-fine:text-lg" value={amount} onChange={(e) => { setAmount(e.target.value); setAmountTouched(true); }} />
               </div>
             </Field>

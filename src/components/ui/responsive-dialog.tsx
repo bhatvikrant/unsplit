@@ -41,16 +41,7 @@ function useIsPhoneDialog() {
   )
 }
 
-export type SheetAction = {
-  label: React.ReactNode
-  onClick?: () => void
-  disabled?: boolean
-  /** Submit this form (by id) instead of running onClick. Not needed when the header is inside the form. */
-  form?: string
-  type?: "button" | "submit"
-}
-
-type SheetConfig = { action?: SheetAction; cancelLabel: string }
+type SheetConfig = { action?: React.ReactNode; cancelLabel: string }
 
 const PhoneContext = React.createContext(false)
 const SheetContext = React.createContext<SheetConfig>({ cancelLabel: "Cancel" })
@@ -205,8 +196,8 @@ function DialogContent({
   sheetClassName,
   ...props
 }: React.ComponentProps<typeof Desktop.DialogContent> & {
-  /** Phones: the primary action, shown bold on the right of the sheet's top bar. */
-  action?: SheetAction
+  /** Phones: the primary action, a `<SheetAction>`, shown bold on the right of the sheet's top bar. */
+  action?: React.ReactNode
   /** Phones: the text of the top bar's left button. */
   cancelLabel?: string
   /** Phones: a full-height sheet for forms, or one sized to its content. */
@@ -264,6 +255,11 @@ function DialogContent({
 const barButtonClass =
   "pressable text-brand flex min-h-11 items-center rounded-lg px-2 text-subhead whitespace-nowrap outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-40"
 
+/** Phones: the top bar's primary button; pass one as DialogContent's `action`. */
+function SheetAction({ className, ...props }: React.ComponentProps<"button">) {
+  return <button type="button" className={cn(barButtonClass, "col-start-3 row-start-1 justify-self-end font-semibold", className)} {...props} />
+}
+
 /**
  * Desktop: the title block. Phones: the sheet's top bar, stuck to the top of the scroll area, with
  * Cancel on the left, the title centred, the action on the right, and the description (or any
@@ -294,17 +290,7 @@ function DialogHeader({ className, children, ...props }: React.ComponentProps<"d
         </button>
       </Drawer.Close>
       {children}
-      {action ? (
-        <button
-          type={action.form || action.type === "submit" ? "submit" : "button"}
-          form={action.form}
-          disabled={action.disabled}
-          onClick={action.onClick}
-          className={cn(barButtonClass, "col-start-3 row-start-1 justify-self-end font-semibold")}
-        >
-          {action.label}
-        </button>
-      ) : null}
+      {action}
     </div>
   )
 }
@@ -372,5 +358,6 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  SheetAction,
   useIsPhoneDialog,
 }

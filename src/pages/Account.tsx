@@ -386,7 +386,7 @@ export function PreferencesSettings() {
       <Section>
         <div className="space-y-4 p-4">
           <Field label="Default currency" htmlFor="currency" hint="New expenses start in this currency, and totals are shown in it where possible.">
-            <CurrencyPicker id="currency" value={me.defaultCurrency} onChange={(c) => save({ defaultCurrency: c })} />
+            <CurrencyPicker id="currency" value={me.defaultCurrency} onValueChange={(c) => save({ defaultCurrency: c })} />
           </Field>
           <Field label="Time zone" htmlFor="tz" hint={`Your browser reports ${browserTz}.`}>
             <Picker id="tz" value={me.timeZone ?? browserTz} onValueChange={(v) => save({ timeZone: v })} aria-label="Time zone" searchable searchPlaceholder="Search time zones" className="w-full max-w-xs">

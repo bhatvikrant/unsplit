@@ -11,10 +11,11 @@ import { usePhone } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
 /** Searchable currency list: a Command popover on desktop, a picker sheet with search on phones. */
-export function CurrencyPicker({ value, onChange, className, compact, symbol, id }: { value: string; onChange: (code: string) => void; className?: string; compact?: boolean; id?: string; /** The trigger is just the currency's symbol, for sitting in front of an amount. */ symbol?: boolean }) {
+export function CurrencyPicker({ value, onValueChange, className, variant = "default", id }: { value: string; onValueChange: (code: string) => void; className?: string; id?: string; /** `compact`: the code alone. `symbol`: the trigger is just the currency's symbol, for sitting in front of an amount. */ variant?: "default" | "compact" | "symbol" }) {
+  const compact = variant === "compact";
   const [open, setOpen] = useState(false);
   const phone = usePhone();
-  const symbolTrigger = symbol ? (
+  const symbolTrigger = variant === "symbol" ? (
     <button type="button" id={id} role="combobox" aria-expanded={open} aria-label={`Currency: ${value}`} title="Change currency" className={cn("text-text-faint hover:text-text-muted active:bg-surface-2 flex min-h-11 shrink-0 items-center gap-0.5 rounded-lg px-1 font-medium select-none", className)}>
       <span className="text-2xl">{currencySymbol(value)}</span>
       <ChevronDown className="size-3.5" />
@@ -27,7 +28,7 @@ export function CurrencyPicker({ value, onChange, className, compact, symbol, id
         onOpenChange={setOpen}
         title="Currency"
         value={value}
-        onValueChange={onChange}
+        onValueChange={onValueChange}
         searchable
         searchPlaceholder="Search currencies"
         trigger={symbolTrigger ?? (
@@ -67,7 +68,7 @@ export function CurrencyPicker({ value, onChange, className, compact, symbol, id
                   key={c.code}
                   value={`${c.code} ${c.name}`}
                   onSelect={() => {
-                    onChange(c.code);
+                    onValueChange(c.code);
                     setOpen(false);
                   }}
                 >
@@ -86,7 +87,7 @@ export function CurrencyPicker({ value, onChange, className, compact, symbol, id
 }
 
 /** Grouped category list with icon tiles: a Command popover on desktop, a picker sheet with search on phones. */
-export function CategoryPicker({ value, onChange }: { value: string; onChange: (slug: string) => void }) {
+export function CategoryPicker({ value, onValueChange }: { value: string; onValueChange: (slug: string) => void }) {
   const [open, setOpen] = useState(false);
   const phone = usePhone();
   const cat = categoryBySlug(value);
@@ -97,7 +98,7 @@ export function CategoryPicker({ value, onChange }: { value: string; onChange: (
         onOpenChange={setOpen}
         title="Category"
         value={value}
-        onValueChange={onChange}
+        onValueChange={onValueChange}
         searchable
         searchPlaceholder="Search categories"
         trigger={
@@ -138,7 +139,7 @@ export function CategoryPicker({ value, onChange }: { value: string; onChange: (
                     key={c.slug}
                     value={`${g.name} ${c.name}`}
                     onSelect={() => {
-                      onChange(c.slug);
+                      onValueChange(c.slug);
                       setOpen(false);
                     }}
                   >

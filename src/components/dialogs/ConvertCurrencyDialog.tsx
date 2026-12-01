@@ -7,7 +7,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import { Money } from "@/components/common/Money";
 import { Field } from "@/components/common/Misc";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/responsive-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, SheetAction } from "@/components/ui/responsive-dialog";
 import { formatRate } from "@/lib/rates";
 import { errorMessage } from "@/lib/format";
 import { useDefaultCurrency } from "@/lib/hooks";
@@ -65,7 +65,7 @@ export function ConvertCurrencyDialog({ options, onClose }: { options: ConvertOp
         // Taller than a short window, it scrolls inside instead of running off both ends. The cap in whole pixels, as the dialog is placed (index.css).
         className="max-h-[90dvh] overflow-y-auto supports-[top:round(1%,1px)]:max-h-[round(down,90dvh,1px)] sm:max-w-md"
         size="full"
-        action={{ label: busy ? "Converting…" : "Convert", onClick: () => void run(), disabled: busy || loading || convertible.length === 0 }}
+        action={<SheetAction onClick={() => void run()} disabled={busy || loading || convertible.length === 0}>{busy ? "Converting…" : "Convert"}</SheetAction>}
       >
         <DialogHeader>
           <DialogTitle>Convert to one currency</DialogTitle>
@@ -73,7 +73,7 @@ export function ConvertCurrencyDialog({ options, onClose }: { options: ConvertOp
         </DialogHeader>
         <div className="mt-2 space-y-4">
           <Field label="Convert everything to" htmlFor="target">
-            <CurrencyPicker id="target" value={target} onChange={setTarget} />
+            <CurrencyPicker id="target" value={target} onValueChange={setTarget} />
           </Field>
           {loading ? (
             <div className="text-text-muted flex items-center gap-2 text-sm">
