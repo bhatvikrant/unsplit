@@ -201,7 +201,8 @@ export function SettleUpDialog({ options, onClose }: { options: SettleUpOptions;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        className="sm:max-w-md"
+        // Taller than a short window, it scrolls inside instead of running off both ends. The cap in whole pixels, as the dialog is placed (index.css).
+        className="max-h-[90dvh] overflow-y-auto supports-[top:round(1%,1px)]:max-h-[round(down,90dvh,1px)] sm:max-w-md"
         size="full"
         action={{ label: busy ? "Saving…" : "Record", type: "submit", disabled: busy || !scope || !payerId || !payeeId || payerId === payeeId }}
         // Dismissing mid-save would hide the outcome.
@@ -214,7 +215,7 @@ export function SettleUpDialog({ options, onClose }: { options: SettleUpOptions;
             <DialogDescription>Record a payment that happened in cash, by bank transfer, or any other way.</DialogDescription>
           </DialogHeader>
           <div className="mt-4 space-y-4">
-            <Field label="Where" htmlFor="scope">
+            <Field label="Where" htmlFor="scope" hint={groups?.length === 0 && friendsList?.length === 0 ? "No groups or friends yet. Start a group or add a friend first, then settle up here." : undefined}>
               <Picker value={scope} onValueChange={(v) => { setScope(v); setPayerId(""); setPayeeId(""); setAmountTouched(false); }} id="scope" placeholder="Group or friend" title="Where" className="w-full">
                 {groups?.map((g) => (
                   <PickerItem key={g._id} value={`group:${g._id}`}>
@@ -240,7 +241,7 @@ export function SettleUpDialog({ options, onClose }: { options: SettleUpOptions;
             <Field label="Amount" htmlFor="amount" error={error} hint={Object.keys(owedByPayer).length > 1 ? "There are balances in more than one currency. Record one payment per currency." : undefined}>
               <div className="flex gap-2">
                 <CurrencyPicker value={currency} compact onChange={(c) => { setCurrency(c); setAmountTouched(true); }} />
-                <Input id="amount" inputMode="decimal" required className="tnum text-lg font-semibold max-sm:h-11" value={amount} onChange={(e) => { setAmount(e.target.value); setAmountTouched(true); }} />
+                <Input id="amount" inputMode="decimal" required className="tnum text-lg font-semibold max-sm:h-11 pointer-fine:text-lg" value={amount} onChange={(e) => { setAmount(e.target.value); setAmountTouched(true); }} />
               </div>
             </Field>
             <Field label="Date" htmlFor="pdate">

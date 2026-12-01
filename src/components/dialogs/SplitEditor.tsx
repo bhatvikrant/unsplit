@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Check, Equal, Percent, PieChart, Plus, ReceiptText, SlidersHorizontal, Split, Trash2, Undo2 } from "lucide-react";
 import { currencySymbol } from "@convex/lib/currencies";
 import { minorToDecimalString } from "@convex/lib/money";
@@ -97,6 +97,8 @@ export function SplitEditor({
 }) {
   const set = (patch: Partial<SplitState>) => onChange({ ...state, ...patch });
   const fmt = useFormatMoney();
+  // The page and the dialog can each mount an editor over the same people, so the checkbox ids are per editor.
+  const uid = useId();
   // Ticking someone in pops their face in; every share then rolls to its new value, under a short
   // run of ticks.
   const [popped, setPopped] = useState<{ id: string; n: number } | null>(null);
@@ -136,16 +138,17 @@ export function SplitEditor({
             return (
               <li key={p._id} className="flex items-center gap-3 pl-3.5 [&:not(:last-child)>div]:border-b">
                 {checked !== undefined ? (
-                  <Checkbox checked={checked} aria-label={`Include ${p.name}`} onCheckedChange={(v) => toggle(p._id, Boolean(v))} />
+                  <Checkbox id={uid + p._id} checked={checked} aria-label={`Include ${p.name}`} onCheckedChange={(v) => toggle(p._id, Boolean(v))} />
                 ) : null}
-                <span key={popped?.id === p._id ? `pop${popped.n}` : "still"} className={cn("inline-flex shrink-0", popped?.id === p._id && "pop-in")}>
+                {/* The face and the name tick the box too (a label each, so the amount field beside them stays outside): the box alone is a 22px target. */}
+                <label htmlFor={checked === undefined ? undefined : uid + p._id} key={popped?.id === p._id ? `pop${popped.n}` : "still"} className={cn("inline-flex shrink-0", checked !== undefined && "cursor-pointer", popped?.id === p._id && "pop-in")}>
                   <UserAvatar user={p} size="sm" className={cn(checked === false && "opacity-40")} />
-                </span>
+                </label>
                 <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pr-3">
-                  <span className={cn("min-w-0 flex-1", checked === false && "text-text-faint")}>
+                  <label htmlFor={checked === undefined ? undefined : uid + p._id} className={cn("-my-2 flex min-w-0 flex-1 flex-col justify-center self-stretch py-2", checked !== undefined && "cursor-pointer", checked === false && "text-text-faint")}>
                     <span className="block truncate text-subhead sm:text-sm">{p.name}</span>
                     {exact && exact.auto[p._id] !== undefined && !(p._id in exact.fixed) ? <span className="text-text-faint block text-xs">Splits the rest</span> : null}
-                  </span>
+                  </label>
                   {exact && (p._id in exact.fixed
                     ? amountInput(state.exact[p._id] ?? "", (v) => onChange(editExact(state, p._id, v, ids)), `${p.name} amount`)
                     : amountInput("", (v) => onChange(editExact(state, p._id, v, ids)), `${p.name} amount`, undefined, exact.auto[p._id] !== undefined ? minorToDecimalString(exact.auto[p._id], currency) : undefined))}
@@ -168,7 +171,7 @@ export function SplitEditor({
               <div className="flex items-center gap-2">
                 <Input aria-label={`Item ${idx + 1} name`} placeholder="Item" value={it.name} onChange={(e) => set({ items: state.items.map((x) => (x.id === it.id ? { ...x, name: e.target.value } : x)) })} />
                 {amountInput(it.amount, (v) => set({ items: state.items.map((x) => (x.id === it.id ? { ...x, amount: v } : x)) }), `Item ${idx + 1} price`)}
-                <Button type="button" variant="ghost" size="icon" aria-label="Remove item" onClick={() => set({ items: state.items.filter((x) => x.id !== it.id) })}>
+                <Button type="button" variant="ghost" size="icon" aria-label={`Remove item ${idx + 1}`} onClick={() => set({ items: state.items.filter((x) => x.id !== it.id) })}>
                   <Trash2 />
                 </Button>
               </div>
@@ -181,7 +184,7 @@ export function SplitEditor({
                       type="button"
                       aria-pressed={on}
                       onClick={() => set({ items: state.items.map((x) => (x.id === it.id ? { ...x, assignees: { ...x.assignees, [p._id]: !on } } : x)) })}
-                      className={cn("flex min-h-8 items-center gap-1.5 shadow-ring rounded-full py-0.5 pr-2.5 pl-0.5 text-xs transition-colors coarse:min-h-10 coarse:pr-3 coarse:pl-1", on ? "bg-brand-soft text-brand-ink shadow-[0_0_0_1px_var(--brand)]" : "text-text-faint")}
+                      className={cn("flex min-h-8 items-center gap-1.5 shadow-ring rounded-full py-0.5 pr-2.5 pl-0.5 text-xs transition-[color,background-color,box-shadow] coarse:min-h-10 coarse:pr-3 coarse:pl-1", on ? "bg-brand-soft text-brand-ink shadow-[0_0_0_1px_var(--brand)]" : "text-text-faint")}
                     >
                       <UserAvatar user={p} size="xs" className="size-5 text-[9px]" />
                       {p.name.split(" ")[0]}
@@ -221,7 +224,7 @@ export function SplitEditor({
         </div>
       )}
 
-      <div className="text-text-muted flex items-start justify-between gap-3 px-3.5 text-xs empty:hidden [&>span:empty]:hidden">
+      <div className="text-text-muted tnum flex items-start justify-between gap-3 px-3.5 text-xs empty:hidden [&>span:empty]:hidden">
         <span className="flex items-center gap-1">
           {state.method === "percent" ? `${sumOf(state.percent).toFixed(2)}% of 100%` : null}
           {state.method === "shares" ? `${sumOf(state.shares)} shares` : null}

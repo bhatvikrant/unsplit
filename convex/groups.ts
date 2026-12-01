@@ -165,7 +165,7 @@ async function resolveMember(ctx: Parameters<typeof findOrCreateUser>[0], me: Id
     return m.userId;
   }
   const email = normalizeEmail(m.email);
-  if (email && !isValidEmail(email)) throw new ConvexError(`"${email}" doesn't look like an email`);
+  if (email && !isValidEmail(email)) throw new ConvexError(`“${email}” doesn’t look like an email`);
   return await findOrCreateUser(ctx, { name: m.name, email, invitedBy: me });
 }
 
@@ -225,7 +225,7 @@ export const addMember = mutation({
     return await idempotent(ctx, me, clientKey, async () => {
     const g = await assertGroupMember(ctx, groupId, me);
     const userId = await resolveMember(ctx, me, member);
-    if (await isGroupMember(ctx, groupId, userId)) throw new ConvexError("They're already in this group");
+    if (await isGroupMember(ctx, groupId, userId)) throw new ConvexError("They’re already in this group");
     const existing = await groupMemberIds(ctx, groupId);
     await ctx.db.insert("groupMembers", { groupId, userId, joinedAt: Date.now(), addedBy: me });
     for (const other of existing) await ensureFriendship(ctx, other, userId, me);
@@ -303,7 +303,7 @@ export const joinByCode = mutation({
   handler: async (ctx, { code }) => {
     const me = await requireUser(ctx);
     const g = await ctx.db.query("groups").withIndex("by_invite", (q) => q.eq("inviteCode", code)).unique();
-    if (!g || g.deletedAt) throw new ConvexError("This invite link isn't valid any more");
+    if (!g || g.deletedAt) throw new ConvexError("This invite link isn’t valid any more");
     if (await isGroupMember(ctx, g._id, me._id)) return g._id;
     const existing = await groupMemberIds(ctx, g._id);
     await ctx.db.insert("groupMembers", { groupId: g._id, userId: me._id, joinedAt: Date.now() });
@@ -386,10 +386,10 @@ export const sendGroupInviteEmail = internalAction({
     await sendEmail(ctx, {
       kind: "essential",
       to: c.toEmail,
-      subject: `${c.byName} added you to "${c.groupName}" on UnSplit`,
-      text: `${c.byName} added you to the group "${c.groupName}" on UnSplit, a free app for splitting shared costs. Sign up with this email to see it: ${link}`,
+      subject: `${c.byName} added you to “${c.groupName}” on UnSplit`,
+      text: `${c.byName} added you to the group “${c.groupName}” on UnSplit, a free app for splitting shared costs. Sign up with this email to see it: ${link}`,
       html: layout(
-        `You're in "${c.groupName}"`,
+        `You’re in “${c.groupName}”`,
         `<p>${escapeHtml(c.byName)} added you to the group <strong>${escapeHtml(c.groupName)}</strong> on UnSplit, a free app for splitting shared costs.</p><p>Sign up with <strong>${escapeHtml(c.toEmail)}</strong> to see the expenses and balances.</p>`,
         link,
         "Open the group",

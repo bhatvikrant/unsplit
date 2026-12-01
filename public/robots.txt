@@ -1,0 +1,13 @@
+# The signed-in pages redirect to /login without an account; keep crawlers on the public ones.
+# Invite links (/join/...) stay open, so chat apps can fetch a preview for them.
+User-agent: *
+Disallow: /dashboard
+Disallow: /activity
+Disallow: /expenses
+Disallow: /groups/
+Disallow: /friends/
+Disallow: /charts
+Disallow: /account
+Disallow: /trash
+
+Sitemap: https://unsplit.vikrantbhat.com/sitemap.xml

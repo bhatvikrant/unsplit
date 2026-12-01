@@ -25,6 +25,8 @@ const hue = (i: number) => `var(--chart-${(i % HUES) + 1})`;
 
 const monthConfig = { amount: { label: "Spent", color: "var(--chart-1)" } } satisfies ChartConfig;
 const pieConfig = { amount: { label: "Amount" } } satisfies ChartConfig;
+/** Safari scrolls a focused svg to what is drawn in it, not to its box: this rect makes the two the same, so a chart lands clear of the bars (index.css, scroll-margin). */
+const focusBox = <rect width="100%" height="100%" fill="none" />;
 
 /** Tooltip row: colour swatch, name, amount, optional share. */
 function Row({ color, name, value, hint }: { color?: string; name?: string; value: string; hint?: string }) {
@@ -51,8 +53,8 @@ function compactFormatter(locale: string): Intl.NumberFormat {
 
 /**
  * Spending per month. Dragging or hovering across the bars rolls the headline figure to that
- * month (a quiet tick per bar crossed) and dims the others; letting go of the chart returns it to
- * the latest month.
+ * month (a quiet tick per bar crossed) and dims the others; moving the mouse off the chart returns
+ * it to the latest month. On touch the picked month stays, as recharts' own cursor does.
  */
 function MonthBars({ data, currency }: { data: { key: string; label: string; value: number }[]; currency: string }) {
   const fmt = useFormatMoney();
@@ -77,7 +79,7 @@ function MonthBars({ data, currency }: { data: { key: string; label: string; val
           <RollingNumber value={fmt(data[shown].value, currency)} className="text-2xl font-semibold tracking-[-0.02em]" />
         </div>
       ) : null}
-      <ChartContainer config={monthConfig} className="h-52 w-full touch-pan-y">
+      <ChartContainer config={monthConfig} className="h-52 w-full touch-pan-y touch-pinch-zoom">
         <BarChart
           accessibilityLayer
           data={rows}
@@ -88,6 +90,7 @@ function MonthBars({ data, currency }: { data: { key: string; label: string; val
           onTouchStart={pick}
           onMouseLeave={() => setActive(null)}
         >
+          {focusBox}
           <CartesianGrid vertical={false} />
           <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
           <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => compact.format(v)} />
@@ -95,7 +98,7 @@ function MonthBars({ data, currency }: { data: { key: string; label: string; val
           <ChartTooltip cursor={{ fillOpacity: 0.5 }} content={() => null} />
           <Bar dataKey="amount" fill="var(--color-amount)" radius={[5, 5, 0, 0]} maxBarSize={36} isAnimationActive={!reduce} animationDuration={700} animationEasing="ease-out">
             {rows.map((r, i) => (
-              <Cell key={r.key} fillOpacity={active === null || i === active ? 1 : 0.4} />
+              <Cell key={r.key} fillOpacity={active === null || i === shown ? 1 : 0.4} />
             ))}
           </Bar>
         </BarChart>
@@ -110,9 +113,10 @@ function GroupDonut({ data, total, currency }: { data: { slug: string; name: str
   return (
     <ChartContainer config={pieConfig} className="mx-auto aspect-square h-52 w-full max-w-52">
       <PieChart>
+        {focusBox}
         <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel formatter={(_v, _n, item) => <Row color={item.payload?.fill} name={item.payload?.name} value={fmt(item.payload?.value ?? 0, currency)} hint={`${Math.round(((item.payload?.value ?? 0) / total) * 100)}%`} />} />} />
-        {/* 12 o'clock, clockwise: the same order as the legend */}
-        <Pie data={data} dataKey="value" nameKey="name" startAngle={90} endAngle={-270} innerRadius={58} outerRadius={82} paddingAngle={data.length > 1 ? 2 : 0} cornerRadius={3} minAngle={3} strokeWidth={0} isAnimationActive={!reduce}>
+        {/* 12 o'clock, clockwise: the same order as the legend. On the bars' clock: recharts' own default is a 1.5s sweep after a 0.4s wait. Off the Tab order: the chart is one stop already, and the second one recharts puts on the ring handles no keys. */}
+        <Pie data={data} dataKey="value" nameKey="name" startAngle={90} endAngle={-270} innerRadius={58} outerRadius={82} paddingAngle={data.length > 1 ? 2 : 0} cornerRadius={3} minAngle={3} strokeWidth={0} rootTabIndex={-1} isAnimationActive={!reduce} animationBegin={0} animationDuration={700} animationEasing="ease-out">
           {data.map((d, i) => (
             <Cell key={d.slug} fill={hue(i)} />
           ))}
@@ -204,8 +208,9 @@ export function ChartsPage() {
       ) : (
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Stat label={`Total (${months} months)`} value={fmt(total, cur!)} />
-            <Stat label="Per month" value={fmt(Math.round(total / months), cur!)} />
+            {/* The period of the figures on screen, not of the picker: while another period loads, the last result is still showing. */}
+            <Stat label={`Total (${data.monthKeys.length} months)`} value={fmt(total, cur!)} />
+            <Stat label="Per month" value={fmt(Math.round(total / data.monthKeys.length), cur!)} />
             <Stat label="Expenses" value={String(s.count)} />
           </div>
 
@@ -230,6 +235,8 @@ export function ChartsPage() {
                 ))}
               </ul>
             </div>
+            {/* On a narrow phone with long amounts the table scrolls inside the card instead of widening the page. */}
+            <div className="overflow-x-auto">
             <table className="w-full border-t text-sm">
               <thead className="sr-only">
                 <tr>
@@ -257,6 +264,7 @@ export function ChartsPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </Section>
         </div>
       )}
@@ -268,7 +276,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="card p-3">
       <div className="text-text-muted text-xs font-medium">{label}</div>
-      <div className="tnum mt-0.5 text-lg font-semibold">{value}</div>
+      <div className="tnum mt-0.5 text-lg font-semibold whitespace-nowrap">{value}</div>
     </div>
   );
 }

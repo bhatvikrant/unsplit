@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { sheetBottomClass, useVisibleViewport } from "@/lib/visible-viewport"
+import { focusSheet, sheetBottomClass, useVisibleViewport } from "@/lib/visible-viewport"
 import { Drawer as DrawerPrimitive } from "vaul"
 
 /**
@@ -51,7 +51,8 @@ function DrawerContent({ className, children, ...props }: React.ComponentProps<t
       <DrawerOverlay />
       <DrawerPrimitive.Content
         data-slot="drawer-content"
-        className={cn("bg-surface shadow-pop fixed inset-x-0 z-50 flex h-auto! max-h-[calc(var(--sheet-vv-h,100dvh)*0.88)] flex-col rounded-t-2xl outline-none", sheetBottomClass, className)}
+        onOpenAutoFocus={focusSheet}
+        className={cn("bg-surface shadow-pop fixed inset-x-0 z-50 flex h-(--h-content)! max-h-(--sheet-h-picker) flex-col rounded-t-2xl outline-none", sheetBottomClass, className)}
         {...props}
       >
         <div aria-hidden className="bg-line-strong mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full" />

@@ -41,7 +41,7 @@ import { AVATAR_EDGE, uploadImage } from "@/lib/image";
 import { useMe } from "@/lib/hooks";
 import { useInstall } from "@/lib/install";
 import { ACCENTS, CORNERS, keysOf, PATTERNS, TINTS } from "@/lib/theme";
-import { cn } from "@/lib/utils";
+import { cn, isPlainEnter } from "@/lib/utils";
 import { useConfirm } from "@/components/common/ConfirmDialog";
 
 /** When this build was made (vite.config.ts), or "dev" on a dev server. */
@@ -70,7 +70,7 @@ function MenuSection({ title, children }: { title?: string; children: ReactNode 
 }
 
 const rowClass = "flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left";
-const pressClass = "hover:bg-surface-2 active:bg-surface-2 outline-none transition-colors duration-100 focus-visible:bg-surface-2";
+const pressClass = "hover:bg-surface-2 active:bg-surface-2 outline-none transition-colors duration-100 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset";
 
 function RowBody({ icon, label, hint, value, right, tone }: { icon?: ReactNode; label: ReactNode; hint?: ReactNode; value?: ReactNode; right?: ReactNode; tone?: "danger" }) {
   return (
@@ -205,7 +205,7 @@ export function AccountPage() {
       </MenuSection>
 
       <MenuSection title="Data">
-        <LinkRow to="/account/backup" icon={<HardDriveDownload />} label="Backup & export" hint="Everything you're part of, as a file" />
+        <LinkRow to="/account/backup" icon={<HardDriveDownload />} label="Backup & export" hint="Everything you’re part of, as a file" />
         <a href={UNMONEY_URL} target="_blank" rel="noreferrer" className={cn(rowClass, pressClass)}>
           <RowBody
             icon={<Wallet />}
@@ -243,7 +243,7 @@ export function AccountPage() {
               deleting.current ||
               !(await confirm({
                 title: "Delete your account?",
-                description: "This can't be undone. Your name is removed from shared expenses, but the expenses stay so other people's balances stay correct. You'll be signed out and your login removed.",
+                description: "This can’t be undone. Your name is removed from shared expenses, but the expenses stay so other people’s balances stay correct. You’ll be signed out and your login removed.",
                 action: "Delete account",
               }))
             )
@@ -283,6 +283,7 @@ export function ProfileSettings() {
   const confirm = useConfirm();
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
+  const [uploading, setUploading] = useState(false);
   const loaded = useRef(false);
   useLayoutEffect(() => {
     if (me && !loaded.current) {
@@ -310,16 +311,19 @@ export function ProfileSettings() {
                   const f = e.target.files?.[0];
                   e.target.value = ""; // so choosing the same photo again fires change
                   if (!f) return;
+                  setUploading(true);
                   try {
                     const { storageId } = await uploadImage(uploadUrl, f, AVATAR_EDGE);
                     await save({ avatarId: storageId });
                   } catch (err) {
                     toast.error(errorMessage(err));
+                  } finally {
+                    setUploading(false);
                   }
                 }}
               />
-              <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
-                Change photo
+              <Button variant="outline" size="sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
+                {uploading ? "Uploading…" : "Change photo"}
               </Button>
               {me.image ? (
                 <Button variant="ghost" size="sm" onClick={async () => (await confirm({ title: "Remove your photo?", description: "A generated avatar takes its place.", action: "Remove" })) && save({ avatarId: null })}>
@@ -329,9 +333,9 @@ export function ProfileSettings() {
             </div>
           </div>
           <Field label="Name" htmlFor="name">
-            <Input id="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} onBlur={() => { if (!name.trim()) setName(me.name); else if (name !== me.name) void save({ name }); }} />
+            <Input id="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} onBlur={() => { if (!name.trim()) setName(me.name); else if (name !== me.name) void save({ name }); }} onKeyDown={(e) => isPlainEnter(e) && e.currentTarget.blur()} />
           </Field>
-          <Field label="Email" htmlFor="email" hint="Your email is how friends find you. It can't be changed here yet.">
+          <Field label="Email" htmlFor="email" hint="Your email is how friends find you. It can’t be changed here yet.">
             <Input id="email" value={me.email ?? ""} readOnly className="bg-surface" />
           </Field>
         </div>
@@ -478,7 +482,7 @@ export function BackupSettings() {
         <StaticRow
           icon={<Download />}
           label="JSON backup"
-          hint="Your profile, groups, friends and every expense and payment you're part of. Needs a connection."
+          hint="Your profile, groups, friends and every expense and payment you’re part of. Needs a connection."
           right={
             <Button
               variant="outline"
@@ -508,14 +512,14 @@ export function BackupSettings() {
 }
 
 const PREFS: { key: keyof NonNullable<ReturnType<typeof useMe>>["notifPrefs"]; label: string; hint: string }[] = [
-  { key: "expenseAdded", label: "An expense is added", hint: "Someone adds an expense you're part of." },
-  { key: "expenseUpdated", label: "An expense is edited or deleted", hint: "Something you're part of changes." },
-  { key: "commentAdded", label: "Someone comments", hint: "On an expense you're part of." },
+  { key: "expenseAdded", label: "An expense is added", hint: "Someone adds an expense you’re part of." },
+  { key: "expenseUpdated", label: "An expense is edited or deleted", hint: "Something you’re part of changes." },
+  { key: "commentAdded", label: "Someone comments", hint: "On an expense you’re part of." },
   { key: "paymentRecorded", label: "A payment is recorded", hint: "Someone records paying you, or being paid by you." },
-  { key: "addedToGroup", label: "You're added to a group", hint: "Or a group you're in is deleted." },
+  { key: "addedToGroup", label: "You’re added to a group", hint: "Or a group you’re in is deleted." },
   { key: "friendAdded", label: "Someone adds you as a friend", hint: "" },
   { key: "reminders", label: "Reminders", hint: "The day before a recurring expense posts, when its reminder is on." },
-  { key: "monthlySummary", label: "Monthly summary", hint: "A recap of what you spent and what's outstanding." },
+  { key: "monthlySummary", label: "Monthly summary", hint: "A recap of what you spent and what’s outstanding." },
 ];
 
 export function NotificationSettings() {

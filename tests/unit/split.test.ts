@@ -88,7 +88,7 @@ describe("computeOwed", () => {
     });
     expect(sum(Object.values(shared))).toBe(1000);
     expect(() => computeOwed(1000, { method: "itemized", items: [{ name: "x", amountMinor: 1000, assigneeIds: [] }], taxMinor: 0, tipMinor: 0, discountMinor: 0 })).toThrow(/assigned/);
-    expect(() => computeOwed(999, { method: "itemized", items: [{ name: "x", amountMinor: 1000, assigneeIds: ["a"] }], taxMinor: 0, tipMinor: 0, discountMinor: 0 })).toThrow(/don't add up/);
+    expect(() => computeOwed(999, { method: "itemized", items: [{ name: "x", amountMinor: 1000, assigneeIds: ["a"] }], taxMinor: 0, tipMinor: 0, discountMinor: 0 })).toThrow(/don’t add up/);
   });
 });
 

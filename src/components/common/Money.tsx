@@ -25,7 +25,8 @@ export function Money({
   return (
     <span
       className={cn(
-        "tnum",
+        // One piece: the page lets long words break (index.css), and a number must not.
+        "tnum whitespace-nowrap",
         t === "positive" && "text-positive",
         t === "negative" && "text-negative",
         t === "muted" && "text-text-muted",
@@ -51,6 +52,7 @@ export function BalanceSummary({
   /** "you" (default) or a third person's name for "X owes you". */
   subjectName?: string;
   className?: string;
+  /** No words, a signed amount instead ("+$42.00" is owed, "−$96.00" owes): the direction never rests on colour alone. */
   compact?: boolean;
 }) {
   const entries = Object.entries(balances).filter(([, v]) => v !== 0);
@@ -72,7 +74,7 @@ export function BalanceSummary({
               {amount > 0 ? (subjectName ? `${who} owes you` : "you are owed") : subjectName ? `you owe ${who}` : "you owe"}{" "}
             </span>
           )}
-          <Money minor={amount} currency={currency} abs className="font-medium" />
+          <Money minor={amount} currency={currency} abs={!compact} signDisplay={compact ? "always" : undefined} className="font-medium" />
         </span>
       ))}
     </span>

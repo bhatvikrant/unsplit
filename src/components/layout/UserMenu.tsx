@@ -21,7 +21,7 @@ export function useLogOut() {
   return async () => {
     // Counted from the database, so changes queued in another tab of this browser are not thrown away unasked.
     const pending = await store.pendingOnDisk();
-    if (pending > 0 && !(await confirm({ title: "Log out anyway?", description: `${pending} change${pending === 1 ? "" : "s"} haven't synced yet and would be lost.`, action: "Log out" }))) return;
+    if (pending > 0 && !(await confirm({ title: "Log out anyway?", description: `${pending} change${pending === 1 ? "" : "s"} haven’t synced yet and would be lost.`, action: "Log out" }))) return;
     try {
       await signOut();
     } catch (e) {

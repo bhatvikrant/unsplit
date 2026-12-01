@@ -4,9 +4,10 @@ import { domMax, LazyMotion, MotionConfig } from "framer-motion";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
 import { registerSW } from "virtual:pwa-register";
 import { ConfirmProvider } from "@/components/common/ConfirmDialog";
+import { AppToaster } from "@/components/layout/AppToaster";
 import { FullPageLoader } from "@/components/layout/RequireAuth";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { OfflineProvider } from "@/offline/context";
@@ -89,6 +90,16 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 // listener exists somewhere on the page.
 document.addEventListener("touchstart", () => {}, { passive: true });
 
+// A press marks the page and a key clears the mark. A focused control has its scroll margin only without the mark
+// (index.css, under "--tabbar-h"): the keyboard never parks focus under a bar, and nothing a pointer does moves the page.
+// mousedown too: after a drag, Safari sends the next press without a pointerdown. Only with a button or a finger down:
+// framer-motion makes a pointerdown up for Enter on a control with a press gesture. Not a modifier on its own: Windows
+// repeats a held one, and that would clear the mark under a Ctrl or Shift click.
+const press = (e: MouseEvent) => e.buttons && (root.dataset.pointer = "");
+window.addEventListener("pointerdown", press, { capture: true, passive: true });
+window.addEventListener("mousedown", press, { capture: true, passive: true });
+window.addEventListener("keydown", (e) => /^(Shift|Control|Alt(Graph)?|Meta)$/.test(e.key) || delete root.dataset.pointer, true);
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <LazyMotion features={domMax} strict>
@@ -98,8 +109,7 @@ createRoot(document.getElementById("root")!).render(
             <TooltipProvider delayDuration={300}>
               <ConfirmProvider>
                 <RouterProvider router={router} />
-                {/* On phones, sit above the tab bar and the home indicator. */}
-                <Toaster position="bottom-center" richColors closeButton mobileOffset={{ bottom: "calc(var(--tabbar-h) + 1rem)" }} />
+                <AppToaster />
               </ConfirmProvider>
             </TooltipProvider>
           </OfflineProvider>

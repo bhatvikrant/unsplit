@@ -13,13 +13,13 @@ import { UserMenu } from "./UserMenu";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "pressable flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring coarse:min-h-11",
+    "pressable flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset coarse:min-h-11",
     isActive ? "bg-surface text-text shadow-card [&>svg]:text-brand" : "text-text-muted hover:bg-surface-2 hover:text-text active:bg-surface-2",
   );
 
 const rowClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "pressable flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring coarse:min-h-11",
+    "pressable flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset coarse:min-h-11",
     isActive ? "bg-surface text-text shadow-card" : "text-text hover:bg-surface-2 active:bg-surface-2",
   );
 
@@ -58,6 +58,11 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const friends = useQuery(api.friends.list);
   const unread = useQuery(api.activity.unreadCount);
   const dialogs = useDialogs();
+  // In the phone menu these open a dialog, so the menu closes first, as it does for a link.
+  const start = (open: () => void) => () => {
+    onNavigate?.();
+    open();
+  };
 
   return (
     <nav className="flex flex-col gap-5 text-sm" aria-label="Main">
@@ -75,12 +80,12 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <div>
-        <SectionHeading label="Groups" action="Create a group" onAction={() => dialogs.createGroup()} />
+        <SectionHeading label="Groups" action="Create a group" onAction={start(dialogs.createGroup)} />
         <div className="flex flex-col gap-0.5">
           {groups === undefined ? (
             <NavSkeleton />
           ) : groups.length === 0 ? (
-            <button type="button" className="text-text-faint hover:text-text px-2.5 py-1 text-left text-xs" onClick={() => dialogs.createGroup()}>
+            <button type="button" className="text-text-faint hover:text-text px-2.5 py-1 text-left text-xs coarse:min-h-11 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset" onClick={start(dialogs.createGroup)}>
               No groups yet. Create one.
             </button>
           ) : (
@@ -96,12 +101,12 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <div>
-        <SectionHeading label="Friends" action="Add a friend" onAction={() => dialogs.addFriend()} />
+        <SectionHeading label="Friends" action="Add a friend" onAction={start(dialogs.addFriend)} />
         <div className="flex flex-col gap-0.5">
           {friends === undefined ? (
             <NavSkeleton />
           ) : friends.length === 0 ? (
-            <button type="button" className="text-text-faint hover:text-text px-2.5 py-1 text-left text-xs" onClick={() => dialogs.addFriend()}>
+            <button type="button" className="text-text-faint hover:text-text px-2.5 py-1 text-left text-xs coarse:min-h-11 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset" onClick={start(dialogs.addFriend)}>
               No friends yet. Add one.
             </button>
           ) : (

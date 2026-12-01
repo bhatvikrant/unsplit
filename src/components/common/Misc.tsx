@@ -1,5 +1,5 @@
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   Armchair, ArrowLeftRight, Baby, BedDouble, Bike, Car, CarTaxiFront, ChevronLeft, CircleDashed, CircleParking, Clapperboard, Coffee, Droplets, FileText, Film, Flame, Fuel,
   Gamepad2, Gift, GraduationCap, Hammer, Heart, House, Info, KeyRound, Landmark, Music, PawPrint, Plane, Receipt, Shirt, ShieldCheck, ShoppingBasket, Smartphone,
@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { categoryBySlug } from "@convex/lib/categories";
+import { useDocumentTitle } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -22,7 +23,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
           <Icon className="size-5" />
         </div>
       ) : null}
-      <h3 className="text-text text-base font-semibold">{title}</h3>
+      <h2 className="text-text text-base font-semibold">{title}</h2>
       {description ? <p className="text-text-muted mt-1 max-w-sm text-sm">{description}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
@@ -36,9 +37,10 @@ export type BackLink = { to: string; label: string };
 export function PageNav({ back, trailing, className }: { back: BackLink; trailing?: ReactNode; className?: string }) {
   return (
     <div className={cn("mb-2 flex items-center", className)}>
-      <Button variant="ghost" size="sm" asChild className="text-text-muted -ml-2.5 coarse:pl-1.5">
+      {/* The label is a group's or a friend's name: it shrinks and truncates instead of pushing the page wider. */}
+      <Button variant="ghost" size="sm" asChild className="text-text-muted -ml-2.5 min-w-0 shrink coarse:pl-1.5">
         <Link to={back.to}>
-          <ChevronLeft className="size-5" /> {back.label}
+          <ChevronLeft className="size-5" /> <span className="truncate">{back.label}</span>
         </Link>
       </Button>
       {trailing ? <div className="ml-auto flex items-center gap-1">{trailing}</div> : null}
@@ -50,7 +52,8 @@ export function PageNav({ back, trailing, className }: { back: BackLink; trailin
  * Every page's title block: a large title on phones, with a back row above it on a pushed page
  * (`back` given). Search lives in the sticky top bar (src/components/layout/TopBar.tsx).
  */
-export function PageHeader({ title, subtitle, leading, actions, back, className }: { title: ReactNode; subtitle?: ReactNode; leading?: ReactNode; actions?: ReactNode; back?: BackLink; className?: string }) {
+export function PageHeader({ title, tabTitle, subtitle, leading, actions, back, className }: { title: ReactNode; /** The tab's title, when the heading is not one (the dashboard's greeting). */ tabTitle?: string; subtitle?: ReactNode; leading?: ReactNode; actions?: ReactNode; back?: BackLink; className?: string }) {
+  useDocumentTitle(tabTitle ?? (typeof title === "string" ? title : undefined));
   return (
     <div className={cn("mb-5", className)}>
       {back ? <PageNav back={back} /> : null}
@@ -58,7 +61,7 @@ export function PageHeader({ title, subtitle, leading, actions, back, className 
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
           {leading}
           <div className="min-w-0 flex-1">
-            <h1 className="text-text truncate text-[28px] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">{title}</h1>
+            <h1 className="text-text text-[28px] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">{title}</h1>
             {subtitle ? <div className="text-text-muted mt-0.5 text-sm">{subtitle}</div> : null}
           </div>
         </div>
@@ -186,17 +189,24 @@ export function Section({ title, children, actions, className }: { title?: React
 export function InfoHint({ text, label = "What does this do?", className }: { text: ReactNode; label?: string; className?: string }) {
   const [open, setOpen] = useState(false);
   const [tip, setTip] = useState(false);
+  const hint = useRef<HTMLButtonElement>(null);
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <Tooltip open={tip && !open} onOpenChange={setTip}>
+      {/* Radix closes a tooltip when anything around its trigger scrolls, and keyboard focus arriving scrolls the page: it stays while the hint shows that focus. */}
+      <Tooltip open={tip && !open} onOpenChange={(o) => setTip(o || Boolean(hint.current?.matches(":focus-visible")))}>
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>
             <button
+              ref={hint}
               type="button"
               aria-label={label}
               onClick={stop}
-              onKeyDown={stop}
+              onKeyDown={(e) => {
+                stop(e);
+                // Radix has asked to close by now, and was turned down above.
+                if (e.key === "Escape") setTip(false);
+              }}
               className={cn("text-text-faint hover:text-text focus-visible:ring-ring relative inline-flex size-5 shrink-0 after:absolute after:-inset-2.5 pointer-fine:after:hidden items-center justify-center rounded-full align-middle outline-none focus-visible:ring-[3px]", className)}
             >
               <Info className="size-3.5" />
@@ -215,14 +225,18 @@ export function InfoHint({ text, label = "What does this do?", className }: { te
 }
 
 export function Field({ label, htmlFor, hint, info, error, children, className }: { label: string; htmlFor?: string; hint?: string; info?: ReactNode; error?: string | null; children: ReactNode; className?: string }) {
+  // A <label> only when there is one control to point it at; over a group of buttons (the Style swatches) it is plain text.
+  const Label = htmlFor ? "label" : "div";
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={htmlFor} className="text-text flex items-center gap-1 text-sm font-medium">
+      <Label {...(htmlFor ? { htmlFor } : {})} className="text-text flex items-center gap-1 text-sm font-medium">
         {label}
         {info ? <InfoHint text={info} /> : null}
-      </label>
+      </Label>
       {children}
-      {error ? <p className="text-danger text-xs">{error}</p> : hint ? <p className="text-text-faint text-xs">{hint}</p> : null}
+      {/* Its own node: the alert is inserted (and so announced), not the hint's <p> restyled. */}
+      {error ? <p role="alert" className="text-danger text-xs">{error}</p> : null}
+      {hint && !error ? <p className="text-text-faint text-xs">{hint}</p> : null}
     </div>
   );
 }

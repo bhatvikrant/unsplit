@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { GroupAvatar, tint } from "@/components/common/Avatars";
 import { Logo } from "@/components/layout/Logo";
+import { OfflineError } from "@/lib/convex";
 import { errorMessage } from "@/lib/format";
+import { useDocumentTitle } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 declare global {
@@ -30,6 +32,7 @@ export function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const still = useReducedMotion();
+  useDocumentTitle("Log in");
   // Sign-in for the Playwright suite (tests/e2e/helpers.ts) through the test-only password provider
   // in convex/auth.ts. Only in dev builds and builds made with VITE_E2E_AUTH=1: production builds
   // compile it out, and a deployment without E2E_AUTH refuses the call anyway.
@@ -44,6 +47,8 @@ export function Login() {
   });
 
   function google() {
+    // Offline the client holds the sign-in unsent, and the button would sit on "Opening Google…" with no word why.
+    if (!navigator.onLine) return setError(new OfflineError().message);
     setBusy(true);
     setError(null);
     signIn("google", { redirectTo: location.state?.from ?? "/dashboard" }).catch((err) => {
@@ -64,7 +69,7 @@ export function Login() {
         }}
       />
 
-      <div className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+      <main className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10">
         <m.div {...rise(0, 8)} className="relative z-10 mb-[12rem]">
           <Link to="/" className="focus-visible:ring-ring inline-flex rounded-lg outline-none focus-visible:ring-[3px]">
             <Logo size={34} />
@@ -82,7 +87,7 @@ export function Login() {
               type="button"
               disabled={busy}
               onClick={google}
-              whileTap={still ? undefined : { scale: 0.98 }}
+              whileTap={still ? undefined : { scale: 0.97 }}
               className={cn(
                 "bg-surface text-text shadow-card mt-5 flex h-11 w-full items-center justify-center gap-2.5 rounded-xl text-sm font-medium",
                 "transition-[background-color,box-shadow] duration-150 ease-out",
@@ -121,14 +126,14 @@ export function Login() {
           </m.div>
         </div>
 
-        <m.p {...rise(0.5, 6)} className="text-text-faint mt-5 max-w-sm text-center text-xs">
-          By continuing you agree to UnSplit&apos;s{" "}
+        <m.p {...rise(0.5, 6)} className="text-text-faint relative mt-5 max-w-sm text-center text-xs">
+          By continuing you agree to UnSplit’s{" "}
           <Link to="/privacy" className="hover:text-text-muted underline underline-offset-2">
             privacy policy
           </Link>
           .
         </m.p>
-      </div>
+      </main>
     </div>
   );
 }

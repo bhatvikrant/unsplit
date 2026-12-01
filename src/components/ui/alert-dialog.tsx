@@ -1,13 +1,21 @@
 import * as React from "react"
+import { OpenerContext, useOpener, useReturnFocus } from "@/lib/return-focus"
 import { cn } from "@/lib/utils"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 
 function AlertDialog({
+  children,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
+  // What had focus when the question was asked, for AlertDialogContent to hand back on close (lib/return-focus).
+  const opener = useOpener(props.open)
+  return (
+    <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props}>
+      <OpenerContext value={opener}>{children}</OpenerContext>
+    </AlertDialogPrimitive.Root>
+  )
 }
 
 function AlertDialogTrigger({
@@ -34,7 +42,7 @@ function AlertDialogOverlay({
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-[var(--scrim)] backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+        "fixed inset-0 z-50 bg-[var(--scrim)] backdrop-blur-[2px] duration-200 ease-out-strong data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0",
         className
       )}
       {...props}
@@ -49,14 +57,17 @@ function AlertDialogContent({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm"
 }) {
+  const returnFocus = useReturnFocus()
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
+        onCloseAutoFocus={returnFocus}
         data-size={size}
         className={cn(
-          "group/alert-dialog-content fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl bg-surface p-6 shadow-pop duration-200 ease-out-strong data-[size=sm]:max-w-xs data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97] data-[size=default]:sm:max-w-lg",
+          // Centred and sized on whole pixels (index.css, "Whole pixels for dialogs and sheets").
+          "group/alert-dialog-content fixed top-(--dialog-center) left-(--dialog-center) z-50 grid h-(--h-content) w-full max-w-[calc(100%-2rem)] translate-x-(--dialog-back) translate-y-(--dialog-back) gap-4 rounded-2xl bg-surface p-6 shadow-pop duration-200 ease-out-strong outline-none data-[size=sm]:max-w-[min(20rem,calc(100%-2rem))] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97] data-[size=default]:sm:max-w-lg",
           className
         )}
         {...props}
@@ -105,7 +116,7 @@ function AlertDialogTitle({
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
       className={cn(
-        "text-lg font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
+        "text-lg font-semibold wrap-anywhere sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
         className
       )}
       {...props}

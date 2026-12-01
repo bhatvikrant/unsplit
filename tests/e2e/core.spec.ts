@@ -146,7 +146,19 @@ test("settle up, activity feed, search, totals, export", async ({ page }) => {
   await expect(page.getByText(/Bea Moreno paid you/)).toBeVisible();
   await page.getByRole("button", { name: "Payments" }).click();
   await expect(page.getByText(/Bea Moreno paid you/)).toBeVisible();
-  await expect(page.getByText(/Dinner at the fish place/)).toHaveCount(0);
+  await expect(page.getByText(/You created the group/)).toHaveCount(0);
+  // Back keeps each visit's filter, also between two visits of this page (the second one from the palette).
+  // The sidebar link while here keeps the list: the entry it makes, the one Back comes to, has this filter.
+  await page.getByRole("link", { name: "Recent activity" }).click();
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("option", { name: "Recent activity" }).click();
+  await page.getByRole("button", { name: "Expenses", exact: true }).click();
+  await expect(page.getByText(/Bea Moreno paid you/)).toHaveCount(0);
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Payments" })).toHaveAttribute("aria-pressed", "true");
+  // Forward finds the filter picked there after the last navigation: only its list coming in kept it.
+  await page.goForward();
+  await expect(page.getByRole("button", { name: "Expenses", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Clear" }).click();
 
   await page.getByRole("button", { name: "Search" }).click();
@@ -185,7 +197,15 @@ test("group settings: simplify debts, whiteboard, remove blocked while unsettled
   await expect(page.getByText("simplified debts")).toBeVisible();
 });
 
-test("placeholder claim: Bea signs up with the invited email and sees the group", async ({ page }) => {
+test("placeholder claim: Bea signs up with the invited email and sees the group", async ({ page, browser }) => {
+  // Alex, in another window, looks at Recent activity before Bea has done anything: every row is his own, so nothing is unread.
+  const other = await browser.newPage();
+  await logIn(other, alex.email);
+  await other.getByRole("link", { name: "Recent activity" }).click();
+  // A row only the feed draws (the dashboard lists the payment too): once it shows, the page is kept on his device.
+  await expect(other.getByText(/You created the group/)).toBeVisible();
+  await other.getByRole("link", { name: "Dashboard" }).click();
+
   await signUp(page, "Bea M", bea.email);
   await expect(page.getByRole("link", { name: groupName }).first()).toBeVisible();
   await page.getByRole("link", { name: groupName }).first().click();
@@ -193,6 +213,16 @@ test("placeholder claim: Bea signs up with the invited email and sees the group"
   // Bea's view of the dashboard shows she owes Alex
   await page.getByRole("link", { name: "Dashboard" }).click();
   await expect(page.getByRole("heading", { name: "You owe" })).toBeVisible();
+
+  // A row that comes in after Alex's first visit shows as new on his next one, which starts from the page kept on his device, where everything is read.
+  await page.getByRole("link", { name: groupName }).first().click();
+  await page.getByRole("link", { name: /Dinner at the fish place/ }).click();
+  await page.getByLabel("Add a comment").fill("Alex, have a look");
+  await page.getByRole("button", { name: "Post comment" }).click();
+  await expect(page.getByText("Alex, have a look")).toBeVisible();
+  await other.getByRole("link", { name: "Recent activity" }).click();
+  await expect(other.getByRole("listitem").filter({ hasText: "Alex, have a look" }).getByText("Unread")).toHaveCount(1);
+  await other.close();
   await logOut(page);
 });
 
@@ -230,4 +260,130 @@ test("friend page, non-group expense, account settings", async ({ page }) => {
   await expect(page.getByRole("radio", { name: "Dots" })).toHaveAttribute("aria-checked", "true");
   await page.goto("/expenses/recurring");
   await expect(page.getByText("Nothing repeats yet")).toBeVisible();
+});
+
+test("keyboard: skip link, and focus goes back to what opened a dialog", async ({ page }) => {
+  await logIn(page, alex.email);
+  // logIn returns on the URL alone: wait for the shell, or the Tab lands on an empty page
+  await expect(page.getByRole("main")).toBeVisible();
+  // the first Tab stop jumps over the sidebar and the top bar, into the page
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  // and it is where focus goes back to when a modal opened from there closes
+  await page.keyboard.press("/");
+  await expect(page.getByPlaceholder("Search expenses, groups, friends…")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("main")).toBeFocused();
+  // a dialog opened from code has no trigger element: focus returns to the button that opened it
+  const add = page.getByRole("button", { name: "Add expense" }).first();
+  await add.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Add an expense" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(add).toBeFocused();
+  // a dialog opened from the palette goes back to what the palette was opened from
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("option", { name: "Add expense" }).click();
+  await expect(page.getByRole("dialog", { name: "Add an expense" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(add).toBeFocused();
+  // under 640px a sheet opened from a picker row goes back to the picker's button, and the sheet under it to what opened it
+  await page.setViewportSize({ width: 500, height: 800 });
+  const plus = page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: "Add expense" });
+  await plus.focus();
+  await page.keyboard.press("Enter");
+  const withButton = page.getByRole("dialog", { name: "Add an expense" }).getByRole("combobox", { name: "Group or friend" });
+  await withButton.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("dialog").last().getByText("New group").click();
+  await expect(page.getByRole("dialog", { name: "New group" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(withButton).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(plus).toBeFocused();
+});
+
+test("time zone picker: only the rows near the view are in the DOM, in the popover and in the phone sheet", async ({ page }) => {
+  await signUp(page, "Zoe Zone", `${uniq("zoe")}@unsplit.test`);
+  await page.goto("/account/preferences");
+  const zones: string[] = await page.evaluate(() => Intl.supportedValuesOf("timeZone"));
+  const last = zones[zones.length - 1];
+  const trigger = page.getByRole("combobox", { name: "Time zone", exact: true });
+  const options = page.getByRole("option");
+  const option = (zone: string) => page.getByRole("option", { name: zone, exact: true });
+
+  // popover: a few dozen rows of the 400+, and the keys still reach every one
+  await trigger.click();
+  await expect(option(zones[0])).toHaveAttribute("aria-selected", "true");
+  await expect(option(zones[0])).toHaveAttribute("aria-setsize", String(zones.length));
+  for (let i = 0; i < 25; i++) await page.keyboard.press("ArrowDown");
+  await expect(option(zones[25])).toHaveAttribute("aria-selected", "true");
+  await expect(option(zones[25])).toBeInViewport();
+  await page.keyboard.press("End");
+  await expect(option(last)).toHaveAttribute("aria-selected", "true");
+  await expect(option(last)).toBeInViewport();
+  expect(await options.count()).toBeLessThan(120);
+  // End from a row that is in the DOM only because it is highlighted (the last row of a chunk of ten, the list scrolled away):
+  // cmdk moves the highlight to the first row if that row leaves the DOM in the same commit.
+  const edge = Math.floor((zones.length - 11) / 10) * 10 - 1; // the last row of the chunk before the one End keeps for the row ten above the last: cmdk jumps only when the highlighted row is the last to leave the DOM
+  for (let i = zones.length - 1; i > edge; i--) await page.keyboard.press("ArrowUp");
+  await expect(option(zones[edge])).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("listbox").evaluate((el) => el.scrollTo(0, 0));
+  await expect(option(zones[15])).toBeAttached();
+  await page.keyboard.press("End");
+  await expect(option(last)).toHaveAttribute("aria-selected", "true");
+  // keys that arrive back to back (queued repeats, a macro) and end in a jump: End still lands on the last row
+  await page.keyboard.press("Home");
+  for (let i = 0; i < 100; i++) await page.keyboard.press("ArrowDown");
+  await expect(option(zones[75])).toHaveCount(0); // the burst below moves the highlight into rows that are not in the DOM yet
+  await Promise.all([...Array(21).fill("ArrowUp"), "End"].map((key) => page.keyboard.press(key)));
+  await expect(option(last)).toHaveAttribute("aria-selected", "true");
+  // a search starts at its top, though cmdk scrolls to the row that was highlighted (the last zone is still listed for "p")
+  await page.keyboard.type("p");
+  await expect(options.first()).toHaveAttribute("aria-selected", "true");
+  await expect(options.first()).toBeInViewport();
+  await page.keyboard.press("Backspace");
+  // a search ranks the whole list, not only the rows in the DOM; Enter takes the highlighted row
+  await page.keyboard.type("london");
+  await expect(option("Europe/London")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveText("Europe/London");
+  await expect(trigger).toBeFocused();
+
+  // under 640px: the sheet opens on the chosen row, with only the rows around it in the DOM
+  await page.setViewportSize({ width: 500, height: 800 });
+  await trigger.click();
+  const list = page.getByRole("listbox", { name: "Time zone" });
+  const chosen = list.getByRole("option", { selected: true });
+  await expect(chosen).toHaveText("Europe/London");
+  await expect(chosen).toHaveAttribute("aria-setsize", String(zones.length));
+  expect(await list.getByRole("option").count()).toBeLessThan(100);
+  const offCentre = await chosen.evaluate((el) => {
+    const row = el.getBoundingClientRect();
+    const box = el.closest('[role="listbox"]')!.getBoundingClientRect();
+    return Math.abs(row.top + row.height / 2 - (box.top + box.height / 2));
+  });
+  expect(offCentre).toBeLessThan(2);
+  // a row that holds keyboard focus stays in the DOM when the list is scrolled away from it
+  await chosen.focus();
+  await list.evaluate((el) => el.scrollTo(0, 0));
+  await expect(list.locator('[aria-posinset="1"]')).toBeInViewport();
+  await expect(chosen).toBeFocused();
+  // the rows follow the scroll to the last one
+  await list.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(list.locator(`[aria-posinset="${zones.length}"]`)).toBeInViewport();
+  expect(await list.getByRole("option").count()).toBeLessThan(100);
+  // a search starts at its first match, wherever the list was scrolled to
+  await expect(list.getByRole("option", { name: "America/Chicago" })).toHaveCount(0);
+  const search = page.getByRole("searchbox", { name: "Search time zones" });
+  await search.fill("america");
+  await expect(list.getByRole("option", { name: "America/Adak" })).toBeInViewport();
+  // and it reaches a row that was not in the DOM before it, typed the way a zone is shown; choosing it closes the sheet
+  await search.fill("America/Chic");
+  await list.getByRole("option", { name: "America/Chicago" }).click();
+  await expect(list).toBeHidden();
+  await expect(trigger).toHaveText("America/Chicago");
 });

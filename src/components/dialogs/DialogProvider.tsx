@@ -51,14 +51,14 @@ export function DialogProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={api}>
       {children}
-      {/* Nothing shows while a chunk loads; the dialog then opens with its usual animation. */}
-      <Suspense fallback={null}>
-        {expense ? <AddExpenseDialog key={expense.key} options={expense.opts} onClose={closeExpense} /> : null}
-        {settle ? <SettleUpDialog key={settle.key} options={settle.opts} onClose={() => setSettle(null)} /> : null}
-        {group ? <CreateGroupDialog key={group} onClose={() => setGroup(null)} /> : null}
-        {friend ? <AddFriendDialog key={friend} onClose={() => setFriend(null)} /> : null}
-        {convert ? <ConvertCurrencyDialog key={convert.key} options={convert.opts} onClose={() => setConvert(null)} /> : null}
-      </Suspense>
+      {/* Nothing shows while a chunk loads; the dialog then opens with its usual animation. A boundary
+          each: under one shared boundary, a dialog loading over one already open (Cmd+K, then another
+          action) hid the open one for that moment, and focus could not go back into it. */}
+      <Suspense fallback={null}>{expense ? <AddExpenseDialog key={expense.key} options={expense.opts} onClose={closeExpense} /> : null}</Suspense>
+      <Suspense fallback={null}>{settle ? <SettleUpDialog key={settle.key} options={settle.opts} onClose={() => setSettle(null)} /> : null}</Suspense>
+      <Suspense fallback={null}>{group ? <CreateGroupDialog key={group} onClose={() => setGroup(null)} /> : null}</Suspense>
+      <Suspense fallback={null}>{friend ? <AddFriendDialog key={friend} onClose={() => setFriend(null)} /> : null}</Suspense>
+      <Suspense fallback={null}>{convert ? <ConvertCurrencyDialog key={convert.key} options={convert.opts} onClose={() => setConvert(null)} /> : null}</Suspense>
     </Ctx.Provider>
   );
 }

@@ -84,14 +84,18 @@ export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-/** `title` is plain text (escaped here); `bodyHtml` is HTML, so escape any user text in it first. */
-export function layout(title: string, bodyHtml: string, ctaUrl?: string, ctaLabel?: string): string {
+/**
+ * `title` is plain text (escaped here); `bodyHtml` is HTML, so escape any user text in it first.
+ * `settingsNote`: for the emails the notification settings govern (kind "activity"), a footer saying so
+ * with a link to them. Invites and friend reminders go out whatever those settings say, so they carry no such line.
+ */
+export function layout(title: string, bodyHtml: string, ctaUrl?: string, ctaLabel?: string, settingsNote = false): string {
   return `<!doctype html><html><body style="margin:0;background:#f7f7f8;font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#17171c">
   <div style="max-width:520px;margin:32px auto;background:#fff;border:1px solid #e4e4e9;border-radius:14px;padding:28px">
     <div style="font-weight:700;font-size:18px;margin-bottom:16px">UnSplit</div>
     <h1 style="font-size:20px;margin:0 0 12px">${escapeHtml(title)}</h1>
     <div style="font-size:15px;line-height:22px;color:#5f5f6b">${bodyHtml}</div>
-    ${ctaUrl ? `<p style="margin-top:20px"><a href="${ctaUrl}" style="display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:600">${escapeHtml(ctaLabel ?? "Open UnSplit")}</a></p>` : ""}
-    <p style="font-size:12px;color:#8a8a96;margin-top:24px">You get this email because of your UnSplit notification settings. Change them in Account → Notifications.</p>
+    ${ctaUrl ? `<p style="margin-top:20px"><a href="${ctaUrl}" style="display:inline-block;background:#1f7a55;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:600">${escapeHtml(ctaLabel ?? "Open UnSplit")}</a></p>` : ""}
+    ${settingsNote ? `<p style="font-size:12px;color:#5f5f6b;margin-top:24px">You get this email because of your UnSplit notification settings. Change them in <a href="${siteUrl()}/account/notifications" style="color:inherit">More → Email notifications</a>.</p>` : ""}
   </div></body></html>`;
 }

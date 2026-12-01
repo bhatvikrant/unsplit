@@ -52,7 +52,7 @@ function sharesOrThrow(total: number, currency: string, payers: { userId: Id<"us
   const allowedSet = new Set<string>(allowed);
   try {
     const shares = buildShares(total, payers, spec);
-    for (const s of shares) if (!allowedSet.has(s.userId)) throw new ConvexError("Someone in this split isn't part of the group");
+    for (const s of shares) if (!allowedSet.has(s.userId)) throw new ConvexError("Someone in this split isn’t part of the group");
     return shares;
   } catch (e) {
     if (e instanceof SplitError) throw new ConvexError(splitErrorMessage(e, currency));
@@ -397,7 +397,7 @@ export const update = mutation({
     const old = await ctx.db.get(args.id);
     if (!old) throw new ConvexError("Expense not found");
     if (old.deletedAt) throw new ConvexError("Restore this expense before editing it");
-    if (old.isPayment) throw new ConvexError("Payments can't be edited. Delete it and record a new one.");
+    if (old.isPayment) throw new ConvexError("Payments can’t be edited. Delete it and record a new one.");
     await assertExpenseAccess(ctx, old, me._id);
 
     // Moving between scopes: new scope must be one the user can write to.

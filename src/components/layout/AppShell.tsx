@@ -1,11 +1,12 @@
 import { m, useReducedMotion } from "framer-motion";
 import { Activity, LayoutDashboard, Plus, ReceiptText, CircleEllipsis } from "lucide-react";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation, useSearchParams, type NavLinkProps } from "react-router";
 import { RowSkeleton } from "@/components/common/Misc";
 import { DialogProvider, useDialogs } from "@/components/dialogs/DialogProvider";
 import { CommandPaletteContext } from "@/lib/commandPalette";
 import { takeHandoff } from "@/lib/handoff";
+import { focusOnce } from "@/lib/return-focus";
 import { useMe } from "@/lib/hooks";
 import { warm, warmLazyChunks } from "@/lib/lazy";
 import { applyTheme } from "@/lib/theme";
@@ -19,8 +20,9 @@ import { TopBar } from "./TopBar";
 // The palette and cmdk are not in the app shell's chunk (see lib/lazy.ts).
 const CommandPalette = lazy(warm(() => import("./CommandPalette").then((x) => ({ default: x.CommandPalette }))));
 
+// The ring is inset: the bar runs to the screen's edges, where anything drawn outside a link is cut off.
 const tabClass = ({ isActive }: { isActive: boolean }) =>
-  cn("flex h-full flex-col items-center justify-center gap-0.5 text-[10.5px] font-medium", isActive ? "text-brand" : "text-text-faint");
+  cn("flex h-full flex-col items-center justify-center gap-0.5 rounded-lg text-[10.5px] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset active:opacity-70", isActive ? "text-brand" : "text-text-faint");
 
 /** A tab bar item fills its cell; tapping the tab already open scrolls its page back to the top. */
 function Tab({ to, end, children }: { to: string; end?: boolean; children: ReactNode }) {
@@ -29,7 +31,7 @@ function Tab({ to, end, children }: { to: string; end?: boolean; children: React
   const onClick: NavLinkProps["onClick"] = (e) => {
     if (!active) return;
     e.preventDefault();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   return (
     <NavLink to={to} end={end} className={tabClass} onClick={onClick}>
@@ -91,10 +93,12 @@ function CommandPaletteProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
+      // Autofill can send a key-down with no key.
+      const k = e.key?.toLowerCase();
       if ((e.metaKey || e.ctrlKey) && k === "k") {
         e.preventDefault();
-        setOpen((o) => !o);
+        // A held key repeats: the palette flickered, and reopened mid-exit it took its own field as the opener.
+        if (!e.repeat) setOpen((o) => !o);
       } else if (k === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !isTypingTarget(e.target)) {
         e.preventDefault();
         setOpen(true);
@@ -158,6 +162,35 @@ function PageTransition() {
   );
 }
 
+/**
+ * A keyboard's first stop: past the sidebar and the top bar, into the page. Not a real "#main"
+ * navigation, which the router would take as a new location (a scroll, and an extra Back entry).
+ */
+function SkipLink() {
+  return (
+    <a
+      href="#main"
+      className="sr-only rounded-[10px] bg-surface text-sm font-medium text-text shadow-pop outline-none focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-50 focus-visible:px-4 focus-visible:py-2 focus-visible:ring-[3px] focus-visible:ring-ring"
+      onClick={(e) => {
+        e.preventDefault();
+        const main = document.getElementById("main");
+        if (main) focusOnce(main);
+      }}
+    >
+      Skip to content
+    </a>
+  );
+}
+
+/**
+ * Safari scrolls to a focused text field, and Chrome to a textarea, without its scroll-margin (index.css), so Tab could leave one under a bar.
+ * shortcut: Ctrl or Cmd still down when Tab comes up is read as a tab or app switch that moved no focus, so letting the modifier go first still reveals; compare the key-down's target with the key-up's if that ever matters.
+ */
+function revealField(e: ReactKeyboardEvent<HTMLElement>) {
+  const t = e.target;
+  if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && t instanceof Element && t.matches("input, textarea") && e.currentTarget.contains(t)) t.scrollIntoView({ block: "nearest" });
+}
+
 export function AppShell() {
   // The dialogs and pages split out of this chunk are fetched once the shell is idle (lib/lazy.ts).
   useEffect(() => {
@@ -172,6 +205,7 @@ export function AppShell() {
     <DialogProvider>
       <CommandPaletteProvider>
         <ShortcutActions />
+        <SkipLink />
         <div className="page-pattern flex min-h-dvh">
           <Sidebar />
           <div className="min-w-0 flex-1">
@@ -179,14 +213,17 @@ export function AppShell() {
             <header className="bg-background sticky top-0 z-20 border-b">
               <TopBar />
             </header>
-            <main className="px-4 pt-4 pb-[calc(var(--tabbar-h)+1.5rem)] sm:px-6 lg:px-8 lg:pt-5 lg:pb-12" id="main">
+            <main className="px-4 pt-4 pb-[calc(var(--tabbar-h)+1.5rem)] outline-none sm:px-6 lg:px-8 lg:pt-5 lg:pb-12" id="main" onKeyUp={revealField}>
               <div className="mx-auto w-full max-w-[1040px]">
                 <OfflineBanner />
-                <InstallBanner />
-                {/* Above the outlet, so a lazy page's chunk loads behind the current page (see pages/lazy.ts). */}
-                <Suspense fallback={<RowSkeleton />}>
-                  <PageTransition />
-                </Suspense>
+                {/* One node for an open modal to hide: the banner's live region keeps <main> out of aria-hidden, so a page swapped in behind the modal would otherwise be readable. */}
+                <div>
+                  <InstallBanner />
+                  {/* Above the outlet, so a lazy page's chunk loads behind the current page (see pages/lazy.ts). */}
+                  <Suspense fallback={<RowSkeleton />}>
+                    <PageTransition />
+                  </Suspense>
+                </div>
               </div>
             </main>
           </div>

@@ -13,13 +13,14 @@ import { NotFound, RouteError } from "@/pages/NotFound";
 import { Privacy } from "@/pages/Privacy";
 
 export const router = createBrowserRouter([
-  { path: "/", element: <RedirectIfAuthed><Landing /></RedirectIfAuthed> },
-  { path: "/login", element: <RedirectIfAuthed><Login /></RedirectIfAuthed> },
+  // Outside the shell too, a page that throws shows the app's own error screen, not the router's bare default.
+  { path: "/", element: <RedirectIfAuthed><Landing /></RedirectIfAuthed>, errorElement: <RouteError /> },
+  { path: "/login", element: <RedirectIfAuthed><Login /></RedirectIfAuthed>, errorElement: <RouteError /> },
   { path: "/signup", element: <Navigate to="/login" replace /> },
-  { path: "/privacy", element: <Privacy /> },
-  { path: "/join/:code", element: <Join /> },
+  { path: "/privacy", element: <Privacy />, errorElement: <RouteError /> },
+  { path: "/join/:code", element: <Join />, errorElement: <RouteError /> },
   // entries sent over by UnMoney, to become one expense (src/lib/handoff.ts)
-  { path: "/expenses/new", element: <HandoffLanding /> },
+  { path: "/expenses/new", element: <HandoffLanding />, errorElement: <RouteError /> },
   {
     element: (
       <RequireAuth>
