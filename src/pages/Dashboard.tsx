@@ -59,6 +59,7 @@ export function Dashboard() {
     <div>
       <PageHeader
         title={me ? `${greeting(now)}, ${me.name.split(" ")[0]}` : "Dashboard"}
+        tabTitle="Dashboard"
         subtitle={formatDate(now.getTime(), "weekday")}
       />
 
@@ -87,7 +88,7 @@ export function Dashboard() {
             <div className="relative grid grid-cols-1 gap-5 sm:grid-cols-[1.4fr_1fr_1fr] sm:items-end lg:grid-cols-[1.4fr_1fr_1fr_auto]">
               <div>
                 <div className="text-detail font-medium text-white">
-                  {nets.length === 0 ? "Overall" : nets.every((n) => n.net < 0) ? "Overall, you owe" : nets.every((n) => n.net > 0) ? "Overall, you're owed" : "Overall"}
+                  {nets.length === 0 ? "Overall" : nets.every((n) => n.net < 0) ? "Overall, you owe" : nets.every((n) => n.net > 0) ? "Overall, you’re owed" : "Overall"}
                 </div>
                 {nets.length === 0 ? (
                   <div className="mt-1 flex items-center gap-2.5 text-[32px] leading-none font-semibold tracking-[-0.03em]">
@@ -113,12 +114,13 @@ export function Dashboard() {
                 <HeroStat label="You owe" tone="owe">
                   {currencies.filter((c) => totals[c].owe > 0).length === 0 ? <span className="text-white/70">nothing</span> : currencies.filter((c) => totals[c].owe > 0).map((c) => <Money key={c} minor={totals[c].owe} currency={c} className="block" />)}
                 </HeroStat>
-                <HeroStat label="You're owed" tone="owed">
+                <HeroStat label="You’re owed" tone="owed">
                   {currencies.filter((c) => totals[c].owed > 0).length === 0 ? <span className="text-white/70">nothing</span> : currencies.filter((c) => totals[c].owed > 0).map((c) => <Money key={c} minor={totals[c].owed} currency={c} className="block" />)}
                 </HeroStat>
               </div>
               <div className="flex gap-2 sm:col-span-3 lg:col-span-1 lg:self-center">
-                <Button onClick={() => dialogs.settleUp()} className="bg-white/15 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)] backdrop-blur-sm hover:bg-white/25">
+                {/* A dark tint, not a light one: white on a lightened hero is 3.1 to 4.2:1 across the accents, on this it is 4.95:1 or more. */}
+                <Button onClick={() => dialogs.settleUp()} className="bg-black/15 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)] backdrop-blur-sm hover:bg-black/25">
                   <HandCoins /> Settle up
                 </Button>
                 <Button onClick={() => dialogs.addExpense()} className="bg-white text-brand-ink shadow-[0_1px_2px_rgba(0,0,0,0.15)] hover:bg-white/90 dark:text-[#14543b]">
@@ -130,7 +132,7 @@ export function Dashboard() {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Section title="You owe" actions={<span className="text-text-faint text-xs">{owe.length === 0 ? "" : `${owe.length} ${owe.length === 1 ? "person" : "people"}`}</span>}>
-              {owe.length === 0 ? <p className="text-text-faint px-4 py-7 text-center text-sm">You don't owe anyone.</p> : (
+              {owe.length === 0 ? <p className="text-text-faint px-4 py-7 text-center text-sm">You don’t owe anyone.</p> : (
                 <ul className="p-1">
                   {owe.map((f) => (
                     <FriendLine key={f.user._id} user={f.user} balances={Object.fromEntries(Object.entries(f.balances).filter(([, v]) => v < 0))} action="Settle up" onAction={() => dialogs.settleUp({ friendId: f.user._id, payerId: me?._id, payeeId: f.user._id })} />
@@ -138,7 +140,7 @@ export function Dashboard() {
                 </ul>
               )}
             </Section>
-            <Section title="You're owed" actions={<span className="text-text-faint text-xs">{owed.length === 0 ? "" : `${owed.length} ${owed.length === 1 ? "person" : "people"}`}</span>}>
+            <Section title="You’re owed" actions={<span className="text-text-faint text-xs">{owed.length === 0 ? "" : `${owed.length} ${owed.length === 1 ? "person" : "people"}`}</span>}>
               {owed.length === 0 ? <p className="text-text-faint px-4 py-7 text-center text-sm">Nobody owes you.</p> : (
                 <ul className="p-1">
                   {owed.map((f) => (
@@ -184,7 +186,7 @@ export function Dashboard() {
               className="mt-4"
               title="Recent"
               actions={
-                <Link to="/expenses" className="text-text-faint hover:text-text inline-flex items-center gap-1 text-xs font-medium">
+                <Link to="/expenses" className="text-text-faint hover:text-text relative inline-flex items-center gap-1 text-xs font-medium after:absolute after:-inset-3.5 pointer-fine:after:hidden">
                   All expenses <ArrowRight className="size-3.5" />
                 </Link>
               }

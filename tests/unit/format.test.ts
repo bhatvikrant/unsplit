@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, monthShort, relativeTime } from "@/lib/format";
+import { errorMessage, formatDate, monthShort, relativeTime } from "@/lib/format";
+import { UNKNOWN_ERROR } from "@/offline/types";
 
 const thisYear = new Date().getFullYear();
 const at = (y: number, m: number, d: number, h = 15, min = 14) => new Date(y, m - 1, d, h, min).getTime();
@@ -27,5 +28,15 @@ describe("relativeTime", () => {
     y.setHours(9, 5, 0, 0);
     expect(relativeTime(y.getTime())).toBe("Yesterday at 9:05 AM");
     expect(relativeTime(at(2024, 3, 7))).toBe("7 Mar 2024");
+  });
+});
+
+describe("errorMessage", () => {
+  it("shows what the server said, and nothing of a fault it hides", () => {
+    expect(errorMessage({ data: "Group not found" })).toBe("Group not found");
+    expect(errorMessage(new Error("[CONVEX M(expenses:add)] [Request ID: abc123] Server Error\nUncaught Error: Amount must be positive\n    at handler"))).toBe("Amount must be positive");
+    // production hides the detail: only the function name and a request id are left
+    expect(errorMessage(new Error("[CONVEX M(expenses:add)] [Request ID: abc123] Server Error\n  Called by client"))).toBe(UNKNOWN_ERROR);
+    expect(errorMessage("nope")).toBe(UNKNOWN_ERROR);
   });
 });

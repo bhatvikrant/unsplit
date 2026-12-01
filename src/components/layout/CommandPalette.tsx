@@ -87,7 +87,7 @@ function PaletteBody({ close }: { close: () => void }) {
   const friendHits = (friends ?? []).filter((f) => matches(f.user.name, f.user.email)).slice(0, limit);
 
   return (
-    <CommandPrimitive label="Search expenses" shouldFilter={false} loop className="flex flex-col">
+    <CommandPrimitive label="Search expenses" shouldFilter={false} loop className="flex flex-col outline-none">
       {/* Phones: a native-style search view, the field in the sheet's top bar with Cancel on its right. */}
       <div className={phone ? "bg-surface sticky top-0 z-10 flex items-center gap-1 px-3 pb-2" : "flex items-center gap-2.5 border-b px-4"}>
         <div className={phone ? "bg-surface-2 flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] px-3" : "contents"}>
@@ -110,7 +110,7 @@ function PaletteBody({ close }: { close: () => void }) {
           <kbd className="text-text-faint bg-surface-2 hidden rounded px-1.5 py-0.5 font-sans text-caption font-medium sm:block">esc</kbd>
         )}
       </div>
-      <CommandPrimitive.List className={phone ? "scroll-py-1" : "max-h-[min(60dvh,420px)] scroll-py-1 overflow-y-auto"}>
+      <CommandPrimitive.List className={phone ? "scroll-py-1 outline-none" : "max-h-[min(60dvh,420px)] scroll-py-1 overflow-y-auto outline-none"}>
         {query ? (
           <Group heading="Expenses">
             <Item value={`search:${query}`} onSelect={() => run(() => navigate(`/expenses?q=${encodeURIComponent(query)}`))} hint="enter">
@@ -191,7 +191,7 @@ function PaletteBody({ close }: { close: () => void }) {
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-command-palette="" showCloseButton={false} size="full" sheetClassName="pb-0 [--sheet-px:0px]" className="top-[18%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
+      <DialogContent data-command-palette="" showCloseButton={false} size="full" sheetClassName="pb-0 [--sheet-px:0px]" className="top-[18%] translate-y-0 gap-0 overflow-hidden p-0 supports-[top:round(1%,1px)]:top-[round(18%,1px)] sm:max-w-xl">
         <DialogTitle className="sr-only">Search</DialogTitle>
         <DialogDescription className="sr-only">Search expenses, jump to a group, friend or page, or run an action.</DialogDescription>
         <PaletteBody close={() => onOpenChange(false)} />

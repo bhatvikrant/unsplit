@@ -1,10 +1,11 @@
 import { HandCoins, Menu, Plus, Search } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useCommandPalette } from "@/lib/commandPalette";
 import { IS_MAC } from "@/lib/platform";
+import { handOnFocus } from "@/lib/return-focus";
 import { Logo } from "./Logo";
 import { useQuickActions } from "./quickActions";
 import { SidebarContent } from "./Sidebar";
@@ -21,6 +22,7 @@ import { UserMenu } from "./UserMenu";
  */
 export function TopBar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const palette = useCommandPalette();
   const quick = useQuickActions();
 
@@ -28,11 +30,19 @@ export function TopBar() {
     <div className="mx-auto flex h-14 w-full max-w-[1040px] items-center gap-2.5 px-4 sm:px-6 lg:px-8">
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="lg:hidden" aria-label="Open menu">
+          <Button ref={menuButton} variant="outline" size="icon" className="lg:hidden" aria-label="Open menu">
             <Menu />
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="flex w-[288px] flex-col gap-4 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <SheetContent
+          side="left"
+          // A "+" in the menu opens a dialog as the menu closes: focus stays with that dialog, which goes back to the menu button when it closes.
+          onCloseAutoFocus={(e) => {
+            if (document.activeElement === document.body) return;
+            e.preventDefault();
+            handOnFocus(menuButton.current);
+          }}
+          className="flex w-[calc(288px+env(safe-area-inset-left))] flex-col gap-4 pr-3 pl-[calc(0.75rem+env(safe-area-inset-left))] pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <div className="px-2 py-1.5">
             <Logo />

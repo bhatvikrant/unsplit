@@ -71,7 +71,7 @@ describe("exact split auto-fill", () => {
     const r = resolveExact(s, ["a", "b"], 1000, "INR");
     expect(r.leftMinor).toBe(-500);
     expect(r.auto).toEqual({ b: 0 });
-    expect(() => computeOwed(1000, toSpec(s, "INR", { ids: ["a", "b"], totalMinor: 1000 }))).toThrow(/don't add up/);
+    expect(() => computeOwed(1000, toSpec(s, "INR", { ids: ["a", "b"], totalMinor: 1000 }))).toThrow(/don’t add up/);
   });
 
   it("rejects amounts that aren't money", () => {

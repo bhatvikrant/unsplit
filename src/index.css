@@ -40,8 +40,10 @@
   --warning-soft: #fbf1dc;
   --warning-ink: #7a4f0f;
   --danger: #c9452c;
+  --on-danger: #ffffff;
 
-  --ring: rgba(31, 122, 85, 0.35);
+  /* Focus rings are neutral in every accent: the ink of --line, strong enough for 3:1 on each surface and tint. */
+  --ring: rgba(27, 26, 23, 0.56);
   --shadow-card: 0 0 0 1px rgba(27, 26, 23, 0.05), 0 1px 2px rgba(27, 26, 23, 0.05), 0 6px 18px -6px rgba(27, 26, 23, 0.08);
   --shadow-pop: 0 0 0 1px rgba(27, 26, 23, 0.06), 0 12px 40px -8px rgba(27, 26, 23, 0.25), 0 2px 6px rgba(27, 26, 23, 0.06);
   --shadow-btn: 0 1px 2px rgba(27, 26, 23, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18);
@@ -114,8 +116,10 @@
   --warning-soft: rgba(224, 168, 74, 0.14);
   --warning-ink: #f0c674;
   --danger: #f07a62;
+  /* this fill is light: white on it is 2.7:1, the page colour 6.8:1 */
+  --on-danger: var(--bg);
 
-  --ring: rgba(63, 180, 122, 0.4);
+  --ring: rgba(255, 255, 255, 0.44);
   --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
   --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 60px -10px rgba(0, 0, 0, 0.7);
   --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -171,7 +175,6 @@
   --brand-soft: color-mix(in oklch, var(--brand) 12%, white);
   --brand-ink: oklch(from var(--brand) calc(l - 0.12) c h);
   --on-brand: #fff;
-  --ring: color-mix(in oklch, var(--brand) 35%, transparent);
   --shadow-hero: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 14px 40px -14px color-mix(in oklch, var(--brand) 55%, transparent);
   --hero-from: var(--brand);
   --hero-mid: oklch(from var(--brand) calc(l + 0.02) c h);
@@ -182,7 +185,6 @@
   --brand-soft: color-mix(in oklch, var(--brand) 14%, transparent);
   --brand-ink: oklch(from var(--brand) calc(l + 0.15) calc(c * 0.7) h);
   --on-brand: oklch(from var(--brand) 0.2 calc(c * 0.4) h);
-  --ring: color-mix(in oklch, var(--brand) 40%, transparent);
   --shadow-hero: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 20px 50px -16px rgba(0, 0, 0, 0.7);
   --hero-from: oklch(from var(--brand) min(calc(l - 0.26), 0.42) c h);
   --hero-mid: oklch(from var(--brand) min(calc(l - 0.17), 0.5) c h);
@@ -267,7 +269,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: #ffffff;
+  --color-destructive-foreground: var(--on-danger);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -332,7 +334,14 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+    /* The focus grey at rest too, so transition-colors has no text colour to fade the outline in from. */
+    outline-color: var(--ring);
+  }
+  /* Anything focusable with no ring of its own shows focus in the same grey, not the browser's colour. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   html {
     @apply font-sans;
@@ -350,15 +359,38 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    /* A long unbroken string (a pasted link in a note, a name with no spaces) wraps inside its box instead of widening the page. */
+    overflow-wrap: break-word;
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
     /* Under a notch or camera cut-out in landscape, and on any platform that still runs the page
        under its status bar (viewport-fit=cover); zero where the status bar is its own strip. */
     padding-top: env(safe-area-inset-top);
   }
+  /* A phone held sideways: every page clear of the notch or Dynamic Island and the rounded corners.
+     On #root, not body: an open dialog, sheet or menu sets body's padding to 0 (react-remove-scroll). */
+  #root {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
   /* The phone tab bar: 3.5rem of tabs + its top border + the home-indicator area of an installed iPhone app. */
   :root {
     --tabbar-h: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  }
+  /* No tab bar from lg, where the sidebar takes its place (AppShell): toasts then keep their own offset. */
+  @media (width >= 64rem) {
+    :root {
+      --tabbar-h: 0px;
+    }
+  }
+  /* Keyboard focus never parks a control of the page under the top bar (TopBar's 3.5rem and its border) or the phone tab bar,
+     whose round button rises above its edge (hence 1rem). On the control, not scroll-padding on html: that moves the page
+     whenever focus lands in the top bar itself. Only while the keyboard is in use (main.tsx marks the root on a press): a
+     label, a pressed tab or a sheet handing focus back to its trigger focuses with a plain focus(), and keyboard focus can
+     show on that control, so without the mark a press could move the page. */
+  :root:not([data-pointer]) #main :focus-visible {
+    scroll-margin-top: calc(3.5rem + 1px + 8px);
+    scroll-margin-bottom: calc(var(--tabbar-h) + 1rem);
   }
   /* No double-tap-to-zoom delay on controls. */
   a,
@@ -366,7 +398,10 @@
   input,
   select,
   textarea,
-  [role="button"] {
+  label,
+  [role="button"],
+  [role="menuitem"],
+  [role="option"] {
     touch-action: manipulation;
   }
   /* A long press on a control shows neither a text selection nor the link preview sheet;
@@ -391,6 +426,10 @@
   input::-webkit-date-and-time-value {
     text-align: left;
   }
+  /* Chrome's calendar button is a Tab stop inside a date field: its ring in the focus grey, not the browser's blue. */
+  input::-webkit-calendar-picker-indicator {
+    outline-color: var(--ring);
+  }
   label :is(input, textarea) {
     user-select: text;
     -webkit-user-select: text;
@@ -402,6 +441,12 @@
   .tnum,
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+  /* Headings wrap into even lines instead of leaving one word on the last. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -437,8 +482,93 @@
   }
 }
 
+/*
+  A 40px hit area for a small control under a mouse (ui/button.tsx sizes, the dialog and sheet close
+  buttons): the invisible box grows on each side the control is short of 40px, and not at all on a touch
+  screen, where the coarse: sizes are 44px already. The control must be positioned.
+*/
+@utility hit-40 {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 40px) / 2));
+  }
+}
+
+/*
+  Toasts (sonner). Its x is 20px and its action button ("Undo", "Update") 24px tall: on a touch screen each
+  takes a 44px hit area centred on it, the control itself staying where it is. Only where they show: toasts
+  stacked behind the front one keep invisible buttons, which must not grow.
+*/
+@media (pointer: coarse) {
+  [data-sonner-toast] [data-button] {
+    position: relative;
+  }
+  [data-sonner-toast]:is([data-front="true"], [data-expanded="true"]) :is([data-close-button], [data-button])::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+  }
+}
+/* sonner draws its focus rings in translucent black, which cannot be seen on its dark toasts. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] :is([data-button], [data-close-button]):focus-visible {
+  box-shadow: 0 0 0 3px var(--ring);
+  outline: none;
+}
+/* The toast is a stop of its own (Alt+T, then Tab): sonner's shadow, its 2px black ring swapped for the app's. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"]:focus-visible {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 0 0 3px var(--ring);
+}
+
 @utility hero-gradient {
   background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-mid) 60%, var(--hero-to) 100%);
+  /* The grey ring cannot be seen on the brand colour: focus here is a white line set off by a gap. */
+  --ring: transparent;
+  & :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
+/*
+  Whole pixels for dialogs and sheets. Half of an odd height, and 94% of most screen heights, end in a
+  fraction of a pixel. A dialog moved by one draws its hairlines over two rows of a 1x screen, and in
+  Chromium so does whatever scrolls inside a sheet whose top edge sits on one. So ui/dialog, alert-dialog,
+  responsive-dialog, drawer and picker place and size themselves with these: the same lengths, rounded to
+  a pixel. A browser without round() (Chrome before 125) or calc-size() keeps the exact ones.
+*/
+:root {
+  /* A centred dialog: its corner at the middle of the screen, moved back by half its own size. */
+  --dialog-center: 50%;
+  --dialog-back: -50%;
+  /* A sheet's share of the visible height (lib/visible-viewport.ts): a form's, then a picker's. */
+  --sheet-h: calc(var(--sheet-vv-h, 100dvh) * 0.94);
+  --sheet-h-picker: calc(var(--sheet-vv-h, 100dvh) * 0.88);
+  /* The height of a box as tall as its content, which one line of 15px text makes 22.5px. */
+  --h-content: auto;
+}
+@supports (top: round(down, 50%, 1px)) {
+  :root {
+    --dialog-center: round(down, 50%, 1px);
+    --dialog-back: round(-50%, 1px);
+    --sheet-h: round(down, calc(var(--sheet-vv-h, 100dvh) * 0.94), 1px);
+    --sheet-h-picker: round(down, calc(var(--sheet-vv-h, 100dvh) * 0.88), 1px);
+  }
+}
+/* Not Safari: it takes calc-size() on a fixed box as plain auto, and draws a sheet on a half pixel sharp anyway. */
+@supports (height: calc-size(auto, size)) and (not (-webkit-hyphens: none)) {
+  :root {
+    --h-content: calc-size(auto, round(up, size, 1px));
+  }
+}
+
+/*
+  A searchable picker's popover (ui/picker.tsx, dialogs/pickers.tsx) is no taller than the room Radix found
+  beside its trigger, less a gap to the screen's edge: on a short screen it ran off the screen, its last rows
+  out of reach. The search field keeps its height (ui/command.tsx is a column) and the list takes what is left.
+*/
+[data-slot="popover-content"] > [cmdk-root] {
+  max-height: calc(var(--radix-popover-content-available-height) - 0.5rem);
 }
 
 /*
@@ -568,12 +698,22 @@ body:has([data-slot="dialog-content"][data-command-palette]) [data-slot="dialog-
     --tw-exit-translate-y: 0;
     --tw-exit-scale: 1;
   }
+  /* The side sheet only slides, so with the slide gone it takes the fade. */
+  [data-slot="sheet-content"] {
+    --tw-enter-opacity: 0;
+    --tw-exit-opacity: 0;
+  }
   /* Bottom sheets (ui/responsive-dialog.tsx): no slide, a short fade. */
   [data-vaul-drawer] {
     animation: sheet-fade-in 150ms var(--ease) both !important;
   }
   [data-vaul-drawer][data-state="closed"] {
     animation-name: sheet-fade-out !important;
+  }
+  /* Their scrim: vaul's own fade (so a drag still dims it), on the sheet's clock. */
+  [data-vaul-overlay] {
+    animation-duration: 150ms !important;
+    animation-timing-function: var(--ease) !important;
   }
   /* The motion kit: rows, faces, bars and the bell just show; digits and pressed buttons stay put. */
   .settle-row,

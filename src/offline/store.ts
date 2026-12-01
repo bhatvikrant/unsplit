@@ -31,6 +31,8 @@ export class OfflineStore {
   opsVersion = 0;
   /** Bumped when any server value changes; the name directory depends on this. */
   serverVersion = 0;
+  /** How many times the cache has been emptied (`wipe`): what a caller remembers about cached pages from before then is stale. */
+  wipes = 0;
   isHydrated = false;
   readonly hydrated: Promise<void>;
 
@@ -225,8 +227,11 @@ export class OfflineStore {
     this.dir = null;
     this.opsVersion++;
     this.serverVersion++;
+    this.wipes++;
     this.notify();
     await Promise.all([idb.clear("queries"), idb.clear("outbox"), idb.clear("meta")]);
+    // The receipts, avatars and covers the service worker kept (vite.config.ts, "convex-files") go with the session too.
+    if (typeof caches !== "undefined") void caches.delete("convex-files").catch(() => {});
     if (me) await idb.put("queries", queryKey("users:me", {}), me);
   }
 }

@@ -28,7 +28,7 @@ export function AddToHomeScreenDialog({ open, onOpenChange }: { open: boolean; o
         </DialogHeader>
         <ol className="mt-2 space-y-4">
           <Step icon={Share}>
-            Tap <b>Share</b> in the browser's toolbar.
+            Tap <b>Share</b> in the browser’s toolbar.
           </Step>
           <Step icon={SquarePlus}>
             Scroll down and choose <b>Add to Home Screen</b>, then tap <b>Add</b>.

@@ -24,14 +24,17 @@ type Waiter = { resolve: (v: unknown) => void; reject: (e: unknown) => void; opt
  */
 const OFFLINE_GRACE_MS = 4000;
 
+// Read after "… couldn’t be synced:" and as the sync status on the More page. The change is dropped by then, so it does not say "try again".
+const NO_REASON = "The server couldn’t save it.";
+
 function errorText(e: unknown): string {
-  if (e instanceof ConvexError) return typeof e.data === "string" ? e.data : "Something went wrong";
+  if (e instanceof ConvexError) return typeof e.data === "string" ? e.data : NO_REASON;
   if (e instanceof Error) {
     const m = e.message.match(/Uncaught (?:ConvexError|Error): ([^\n]+)/);
     if (m) return m[1];
-    return e.message.length > 200 ? "Something went wrong" : e.message;
+    return e.message.length > 200 || e.message.includes("Server Error") ? NO_REASON : e.message;
   }
-  return "Something went wrong";
+  return NO_REASON;
 }
 
 export class SyncEngine {
@@ -152,7 +155,7 @@ export class SyncEngine {
     };
     const durable = await this.store.enqueue(op);
     if (!durable && !this.isConnected()) {
-      toast.warning("This change couldn't be saved on this device. Keep the app open until you're back online, or it will be lost.", { id: "outbox-volatile", duration: 8000 });
+      toast.warning("This change couldn’t be saved on this device. Keep the app open until you’re back online, or it will be lost.", { id: "outbox-volatile", duration: 8000 });
     }
     if (!this.isConnected()) {
       void this.drain();
@@ -196,7 +199,7 @@ export class SyncEngine {
         const op = this.store.outbox[0];
         const args = rewriteIds(op.args, this.store.idMap);
         if (containsTempId(args) || containsTempId(op.extra?.userId)) {
-          await this.fail(op, "it depends on an earlier change that didn't go through");
+          await this.fail(op, "it depends on an earlier change that didn’t go through");
           continue;
         }
         const spec = SPECS[op.fn];
@@ -237,8 +240,8 @@ export class SyncEngine {
     } else {
       // Nobody is waiting (it was queued offline): say so, since the UI showed it as done.
       const label = spec?.label ?? "A change";
-      const what = typeof op.args.description === "string" && op.args.description ? `${label} "${op.args.description}"` : label;
-      toast.error(`${what} couldn't be synced: ${reason}`, { duration: 8000 });
+      const what = typeof op.args.description === "string" && op.args.description ? `${label} “${op.args.description}”` : label;
+      toast.error(`${what} couldn’t be synced: ${reason}`, { duration: 8000 });
     }
     this.status = { ...this.status, lastError: reason };
   }

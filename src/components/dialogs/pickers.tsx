@@ -57,7 +57,7 @@ export function CurrencyPicker({ value, onChange, className, compact, symbol, id
         )}
       </PopoverTrigger>
       <PopoverContent className="w-[260px] p-0" align="start">
-        <Command>
+        <Command label="Search currency">
           <CommandInput placeholder="Search currency…" />
           <CommandList>
             <CommandEmpty>No currency found.</CommandEmpty>
@@ -127,7 +127,7 @@ export function CategoryPicker({ value, onChange }: { value: string; onChange: (
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-[280px] p-0" align="start">
-        <Command>
+        <Command label="Search categories">
           <CommandInput placeholder="Search categories…" />
           <CommandList className="max-h-72">
             <CommandEmpty>No match.</CommandEmpty>

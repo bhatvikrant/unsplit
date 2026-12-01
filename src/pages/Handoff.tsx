@@ -13,7 +13,7 @@ export function HandoffLanding() {
   const [ok] = useState(() => {
     const h = parseHandoff(hash);
     if (h) stashHandoff(h);
-    else toast.error("Couldn't read the expense UnMoney sent over");
+    else toast.error("Couldn’t read the expense UnMoney sent over");
     return Boolean(h);
   });
   void ok;
