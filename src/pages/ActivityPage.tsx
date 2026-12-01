@@ -525,8 +525,9 @@ function ActivityFeed() {
   const plain = useQuery(api.activity.feed, kind !== "all" || period !== "any" ? { limit: PAGE } : "skip");
   const markRead = useMutation(api.activity.markAllRead);
   // Rows that come in unread keep their highlight while the page is open: marking them read (below) must not strip it before it is seen.
-  // Collected as pages come in, not once: the first page kept on this device (all read on the last visit) renders before the server's.
+  // Collected as pages come in, not once: the first page kept on this device (as the last visit left it, as a rule all read) renders before the server's.
   // shortcut: a row that arrives while a mark-read is on its way is laid over as read (offline/overlay.ts) before it is seen here, so it shows plain; read the server's own flag if that matters.
+  // shortcut: the copy on this device can hold a row left unread here and read since (on another device, or by a mark-read that finished after the page was left), so it is highlighted once more; collect from the server's answer only if that matters.
   const seenUnread = useRef(new Set<string>());
   // From the plain first page too: marking read covers the rows a filter hides, and they would show plain once it is cleared.
   for (const p of [...pages, plain]) for (const i of p?.items ?? []) if (!i.read) seenUnread.current.add(i._id);
