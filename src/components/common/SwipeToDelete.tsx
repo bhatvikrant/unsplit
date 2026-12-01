@@ -112,7 +112,8 @@ export function SwipeToDelete({
         aria-hidden={!open}
         onClick={onDelete}
         className={cn(
-          "bg-destructive absolute inset-y-0 right-0 flex w-[88px] flex-col items-center justify-center gap-0.5 text-xs font-medium text-white",
+          // The ring is inset and in the label's colour: the wrapper clips an outline, and the grey ring cannot be seen on this fill.
+          "bg-destructive absolute inset-y-0 right-0 flex w-[88px] flex-col items-center justify-center gap-0.5 text-xs font-medium text-destructive-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-destructive-foreground focus-visible:ring-inset",
           !open && !dragging && "invisible",
         )}
       >
@@ -120,7 +121,8 @@ export function SwipeToDelete({
         {label}
       </button>
       <m.div
-        style={{ x, touchAction: "pan-y" }}
+        // pinch-zoom named too: "pan-y" alone tells the browser not to zoom a pinch that starts on a row, and rows fill these pages.
+        style={{ x, touchAction: "pan-y pinch-zoom" }}
         drag="x"
         dragDirectionLock
         dragConstraints={{ left: -REVEAL, right: 0 }}

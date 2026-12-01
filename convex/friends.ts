@@ -60,11 +60,11 @@ export const add = mutation({
     return await idempotent(ctx, me._id, args.clientKey, async () => {
     const email = normalizeEmail(args.email);
     const name = args.name?.trim();
-    if (email && !isValidEmail(email)) throw new ConvexError("That email doesn't look right");
+    if (email && !isValidEmail(email)) throw new ConvexError("That email doesn’t look right");
     if (!name && !email) throw new ConvexError("Enter a name or an email");
-    if (email && email === me.email) throw new ConvexError("That's your own email");
+    if (email && email === me.email) throw new ConvexError("That’s your own email");
     const friendId = await findOrCreateUser(ctx, { name, email, invitedBy: me._id });
-    if (friendId === me._id) throw new ConvexError("You can't add yourself");
+    if (friendId === me._id) throw new ConvexError("You can’t add yourself");
     const existed = await friendshipOf(ctx, me._id, friendId);
     if (existed) return { friendId, alreadyFriends: true };
     await ensureFriendship(ctx, me._id, friendId, me._id);
@@ -115,7 +115,7 @@ export const sendInviteEmail = internalAction({
       text: `${c.byName} added you on UnSplit, a free app for splitting shared costs. Sign in with Google using this email address to see what you share: ${link}`,
       html: layout(
         `${c.byName} added you on UnSplit`,
-        `<p>${escapeHtml(c.byName)} added you as a friend on UnSplit, a free app for splitting shared costs.</p><p>Sign in with Google using <strong>${escapeHtml(c.toEmail)}</strong> and everything they've shared with you will already be there.</p>`,
+        `<p>${escapeHtml(c.byName)} added you as a friend on UnSplit, a free app for splitting shared costs.</p><p>Sign in with Google using <strong>${escapeHtml(c.toEmail)}</strong> and everything they’ve shared with you will already be there.</p>`,
         link,
         "Join UnSplit",
       ),
@@ -144,7 +144,7 @@ export const logReminder = internalMutation({
 });
 
 const REMIND_FAILURE: Record<Exclude<SendResult, "queued">, string> = {
-  not_configured: "Email isn't set up on this deployment yet",
+  not_configured: "Email isn’t set up on this deployment yet",
   suppressed: "Emails to this address bounce, so UnSplit stopped sending to it",
   over_budget: "UnSplit has sent all the email it can today. Try again tomorrow.",
 };
@@ -155,9 +155,9 @@ export const remind = action({
   handler: async (ctx, { friendId }): Promise<{ sent: boolean; reason?: string }> => {
     const c = await ctx.runQuery(internal.friends.reminderContext, { friendId });
     const owed = Object.entries(c.balances).filter(([, v]) => v > 0);
-    if (owed.length === 0) return { sent: false, reason: "They don't owe you anything right now" };
+    if (owed.length === 0) return { sent: false, reason: "They don’t owe you anything right now" };
     if (!c.friendEmail) return { sent: false, reason: "This friend has no email address" };
-    if (!process.env.RESEND_API_KEY) return { sent: false, reason: "Email isn't set up on this deployment yet" };
+    if (!process.env.RESEND_API_KEY) return { sent: false, reason: "Email isn’t set up on this deployment yet" };
     await enforceLimit(ctx, "reminderEmail", c.meId, "Reminder");
     await enforceLimit(ctx, "reminderToFriend", `${c.meId}:${friendId}`, "Reminder");
     const amounts = owed.map(([cur, v]) => formatMoney(v, cur)).join(" and ");

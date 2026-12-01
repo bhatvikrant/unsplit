@@ -60,7 +60,7 @@ export async function compressImage(file: File, maxEdge = RECEIPT_EDGE): Promise
 
 /** Shrinks an image and posts it to a fresh Convex upload URL. Throws a plain message the UI can show. */
 export async function uploadImage(getUploadUrl: () => Promise<string>, file: File, maxEdge: number): Promise<{ storageId: Id<"_storage">; file: File }> {
-  if (!/^image\//.test(file.type)) throw new Error("That file isn't an image");
+  if (!/^image\//.test(file.type)) throw new Error("That file isn’t an image");
   const small = await compressImage(file, maxEdge);
   if (small.size > MAX_UPLOAD) throw new Error("Image is larger than 10 MB even after shrinking");
   const url = await getUploadUrl();

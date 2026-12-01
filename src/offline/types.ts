@@ -31,8 +31,11 @@ export type SyncStatus = {
   lastError: string | null;
 };
 
+/** For a failure with no message of its own to show: a server fault (Convex hides its details in production) or an unknown throw. */
+export const UNKNOWN_ERROR = "That didn’t work. Try again in a moment.";
+
 export class OfflineError extends Error {
-  constructor(message = "You're offline. This needs a connection; try again once you're back online.") {
+  constructor(message = "You’re offline. This needs a connection; try again once you’re back online.") {
     super(message);
     this.name = "OfflineError";
   }

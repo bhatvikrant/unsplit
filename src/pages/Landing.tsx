@@ -29,7 +29,7 @@ export function Landing() {
           <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
             <h1 className="text-text max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Shared costs, settled without the spreadsheet.</h1>
             <p className="text-text-muted mt-5 max-w-xl text-lg">
-              UnSplit tracks who paid for what and who owes whom, across every group you're in. Every feature is free. No limits, no ads, nothing locked.
+              UnSplit tracks who paid for what and who owes whom, across every group you’re in. Every feature is free. No limits, no ads, nothing locked.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" asChild>

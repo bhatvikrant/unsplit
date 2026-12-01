@@ -59,7 +59,7 @@ export class SplitError extends Error {
 }
 
 function gapError(subject: string, gapMinor: number, field: string): SplitError {
-  return new SplitError(`${subject} don't add up to the total`, field, { subject, minor: gapMinor });
+  return new SplitError(`${subject} don’t add up to the total`, field, { subject, minor: gapMinor });
 }
 
 /** The error in words, with any gap shown as money ("Amounts are ₹1,236.00 short of the total"). */
@@ -76,7 +76,7 @@ function keysOf(obj: Record<string, number>): string[] {
 /** The owed side only. Throws SplitError on invalid input. */
 export function computeOwed(totalMinor: number, spec: SplitSpec): Record<string, number> {
   if (!Number.isInteger(totalMinor)) throw new SplitError("Amount must be a whole number of minor units", "amount");
-  if (totalMinor < 0) throw new SplitError("Amount can't be negative", "amount");
+  if (totalMinor < 0) throw new SplitError("Amount can’t be negative", "amount");
 
   switch (spec.method) {
     case "equal": {
@@ -132,7 +132,7 @@ export function computeOwed(totalMinor: number, spec: SplitSpec): Record<string,
       const out: Record<string, number> = {};
       ps.forEach((id, i) => {
         const v = base[i] + adj[i];
-        if (v < 0) throw new SplitError("A person's share can't be negative", "adjustments");
+        if (v < 0) throw new SplitError("A person’s share can’t be negative", "adjustments");
         out[id] = v;
       });
       return out;
@@ -153,7 +153,7 @@ export function computeOwed(totalMinor: number, spec: SplitSpec): Record<string,
       if (items.length === 0) throw new SplitError("Add at least one item", "items");
       for (const [i, it] of items.entries()) {
         if (!Number.isInteger(it.amountMinor) || it.amountMinor < 0) throw new SplitError(`Item ${i + 1} needs a valid price`, "items");
-        if (uniq(it.assigneeIds).length === 0) throw new SplitError(`"${it.name || `Item ${i + 1}`}" isn't assigned to anyone`, "items");
+        if (uniq(it.assigneeIds).length === 0) throw new SplitError(`“${it.name || `Item ${i + 1}`}” isn’t assigned to anyone`, "items");
       }
       for (const [k, v] of Object.entries({ taxMinor, tipMinor, discountMinor })) {
         if (!Number.isInteger(v) || v < 0) throw new SplitError(`${k.replace("Minor", "")} must be a positive amount`, k);
@@ -175,7 +175,7 @@ export function computeOwed(totalMinor: number, spec: SplitSpec): Record<string,
       const out: Record<string, number> = {};
       ids.forEach((id, i) => (out[id] = subtotal[id] + extraParts[i]));
       // Guard against a discount larger than someone's subtotal producing negatives.
-      if (ids.some((id) => out[id] < 0)) throw new SplitError("Discount is larger than some people's items", "discountMinor");
+      if (ids.some((id) => out[id] < 0)) throw new SplitError("Discount is larger than some people’s items", "discountMinor");
       return out;
     }
   }

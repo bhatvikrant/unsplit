@@ -70,3 +70,10 @@ export function useVisibleViewport(active = true) {
  * height and bottom of its own when the keyboard opens, measured from the layout viewport.
  */
 export const sheetBottomClass = "bottom-[var(--sheet-vv-gap,0px)]!"
+
+/**
+ * vaul leaves focus on the trigger when a sheet opens (so no keyboard pops up on a phone), which
+ * strands a keyboard or a screen reader behind the scrim. The sheet itself takes focus instead. A
+ * field with autoFocus already has it by then, and this never runs.
+ */
+export const focusSheet = (e: Event) => (e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true })

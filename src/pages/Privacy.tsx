@@ -1,16 +1,18 @@
 import { Link } from "react-router";
 import { Logo } from "@/components/layout/Logo";
+import { useDocumentTitle } from "@/lib/hooks";
 
 const processors = [
   { name: "Convex", url: "https://www.convex.dev/", what: "Hosts the database, backend functions and file storage. Everything you enter in UnSplit (accounts, groups, expenses, receipts, avatars) lives here." },
   { name: "Vercel", url: "https://vercel.com/", what: "Serves the web app. It sees your IP address and browser details in ordinary access logs." },
-  { name: "Resend", url: "https://resend.com/", what: "Delivers email: invites, reminders and activity notifications. It receives the recipient's address and the message." },
+  { name: "Resend", url: "https://resend.com/", what: "Delivers email: invites, reminders and activity notifications. It receives the recipient’s address and the message." },
   { name: "Anthropic", url: "https://www.anthropic.com/", what: "Reads receipt photos when you use Scan receipt. Only the image you choose to scan is sent, and only when you press the button." },
   { name: "Google", url: "https://policies.google.com/privacy", what: "Handles sign-in. Google tells us your name, email address and profile picture." },
   { name: "Frankfurter", url: "https://frankfurter.dev/", what: "Supplies exchange rates for currency conversion. It receives the currency codes and the date, nothing about you." },
 ];
 
 export function Privacy() {
+  useDocumentTitle("Privacy");
   return (
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5">
@@ -19,7 +21,7 @@ export function Privacy() {
       </header>
       <main className="text-text-muted mx-auto max-w-3xl px-5 pb-16 text-subhead leading-relaxed">
         <h1 className="text-text text-3xl font-semibold tracking-tight">Privacy</h1>
-        <p className="mt-2 text-sm">Last updated 15 October 2026</p>
+        <p className="mt-2 text-sm">Last updated 30 November 2026</p>
 
         <h2 className="text-text mt-10 text-lg font-semibold">What UnSplit stores</h2>
         <p className="mt-2">
@@ -44,7 +46,7 @@ export function Privacy() {
 
         <h2 className="text-text mt-10 text-lg font-semibold">Who can see what you add</h2>
         <p className="mt-2">
-          Members of a group see that group's expenses and comments. A friend sees the expenses the two of you share and the balance between you. Nobody else can see your data, and there is no public profile.
+          Members of a group see that group’s expenses and comments. A friend sees the expenses the two of you share and the balance between you. Nobody else can see your data, and there is no public profile.
         </p>
 
         <h2 className="text-text mt-10 text-lg font-semibold">Email</h2>
@@ -54,12 +56,12 @@ export function Privacy() {
 
         <h2 className="text-text mt-10 text-lg font-semibold">Your data is yours</h2>
         <p className="mt-2">
-          Export everything as CSV or JSON from your account page at any time. Deleting your account removes your name, email, avatar, sessions and friendships straight away. Expenses you were part of stay in your groups, attributed to a deleted user, so your friends' balances still add up.
+          Export everything as CSV or JSON from your account page at any time. Deleting your account removes your name, email, avatar, sessions and friendships straight away. Expenses you were part of stay in your groups, attributed to a deleted user, so your friends’ balances still add up.
         </p>
 
         <h2 className="text-text mt-10 text-lg font-semibold">Cookies and local storage</h2>
         <p className="mt-2">
-          UnSplit keeps your sign-in token in your browser's local storage so you stay logged in. That is the only thing it stores on your device, and there are no third-party cookies.
+          UnSplit keeps your sign-in token in your browser’s local storage so you stay logged in. So that it works without a connection, it also keeps a copy of your groups, expenses and receipt photos on this device, and a few preferences such as the look you chose. Signing out removes the copy of your data. There are no third-party cookies.
         </p>
 
         <h2 className="text-text mt-10 text-lg font-semibold">Contact</h2>

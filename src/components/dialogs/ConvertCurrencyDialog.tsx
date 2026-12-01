@@ -62,13 +62,14 @@ export function ConvertCurrencyDialog({ options, onClose }: { options: ConvertOp
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        className="sm:max-w-md"
+        // Taller than a short window, it scrolls inside instead of running off both ends. The cap in whole pixels, as the dialog is placed (index.css).
+        className="max-h-[90dvh] overflow-y-auto supports-[top:round(1%,1px)]:max-h-[round(down,90dvh,1px)] sm:max-w-md"
         size="full"
         action={{ label: busy ? "Converting…" : "Convert", onClick: () => void run(), disabled: busy || loading || convertible.length === 0 }}
       >
         <DialogHeader>
           <DialogTitle>Convert to one currency</DialogTitle>
-          <DialogDescription>Every expense here, including settled ones, is rewritten at today's rate. Everyone sees the converted amounts. The original amounts stay on each expense.</DialogDescription>
+          <DialogDescription>Every expense here, including settled ones, is rewritten at today’s rate. Everyone sees the converted amounts. The original amounts stay on each expense.</DialogDescription>
         </DialogHeader>
         <div className="mt-2 space-y-4">
           <Field label="Convert everything to" htmlFor="target">
@@ -79,7 +80,7 @@ export function ConvertCurrencyDialog({ options, onClose }: { options: ConvertOp
               <Loader2 className="size-4 animate-spin" /> Fetching rates…
             </div>
           ) : error ? (
-            <p className="text-danger text-sm">{error}</p>
+            <p role="alert" className="text-danger text-sm">{error}</p>
           ) : data && data.lines.length === 0 ? (
             <p className="text-text-muted text-sm">Everything here is already in {target}. Nothing to convert.</p>
           ) : data ? (
@@ -96,7 +97,7 @@ export function ConvertCurrencyDialog({ options, onClose }: { options: ConvertOp
                         <span className="text-text-faint block text-xs">{formatRate(l.currency, target, l.rate)}</span>
                       </span>
                     ) : (
-                      <span className="text-warning text-xs">no rate available</span>
+                      <span className="text-warning-ink text-xs">no rate available</span>
                     )}
                   </li>
                 ))}

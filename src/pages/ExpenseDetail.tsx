@@ -15,9 +15,10 @@ import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, formatDate, relativeTime } from "@/lib/format";
-import { useMe } from "@/lib/hooks";
+import { useDocumentTitle, useMe } from "@/lib/hooks";
+import { isPlainEnter } from "@/lib/utils";
 import { useConfirm } from "@/components/common/ConfirmDialog";
-import { NotFound } from "./NotFound";
+import { Unavailable } from "./NotFound";
 
 const SPLIT_LABEL: Record<string, string> = { equal: "equally", exact: "by exact amounts", percent: "by percentages", shares: "by shares", adjustment: "with adjustments", reimbursement: "as a reimbursement", itemized: "item by item" };
 
@@ -42,9 +43,10 @@ export function ExpenseDetail() {
     const t = setTimeout(() => expense === undefined && setFailed(true), 8000);
     return () => clearTimeout(t);
   }, [expense]);
+  useDocumentTitle(expense?.description);
 
   if (expense === undefined) {
-    if (error || failed) return <NotFound />;
+    if (error || failed) return <Unavailable />;
     return <RowSkeleton count={3} />;
   }
   const e = expense;
@@ -116,7 +118,7 @@ export function ExpenseDetail() {
                   if (!(await confirm({ title: `Delete this ${e.isPayment ? "payment" : "expense"}?`, description: "Balances update right away. Anyone involved can restore it later from Deleted items.", action: "Delete" }))) return;
                   try {
                     await remove({ id: e._id });
-                    toast.success("Deleted", { action: { label: "Undo", onClick: () => restore({ id: e._id }).catch((err) => toast.error(errorMessage(err))) } });
+                    toast.success("Deleted", { duration: 6000, action: { label: "Undo", onClick: () => restore({ id: e._id }).catch((err) => toast.error(errorMessage(err))) } });
                     navigate(back);
                   } catch (err) {
                     setError(errorMessage(err));
@@ -228,8 +230,9 @@ export function ExpenseDetail() {
 
       {e.receiptUrl ? (
         <Section title="Receipt">
-          <a href={e.receiptUrl} target="_blank" rel="noreferrer" className="block p-3">
-            <img src={e.receiptUrl} alt="Receipt" className="max-h-96 rounded-xl shadow-card object-contain" />
+          {/* A box of fixed height, so the comments below do not jump when the photo arrives. */}
+          <a href={e.receiptUrl} target="_blank" rel="noreferrer" className="flex h-96 items-start justify-center p-3">
+            <img src={e.receiptUrl} alt="Receipt" className="max-h-full max-w-full rounded-xl shadow-card object-contain" />
           </a>
         </Section>
       ) : null}
@@ -258,7 +261,7 @@ export function ExpenseDetail() {
                         <button
                           type="button"
                           aria-label="Delete comment"
-                          className="text-text-faint hover:text-danger -my-2 ml-auto px-2 py-2 text-xs coarse:min-h-11"
+                          className="text-text-faint hover:text-danger -my-2 ml-auto px-2 py-2 text-xs coarse:min-h-11 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
                           onClick={async () => {
                             if (!(await confirm({ title: "Delete this comment?", action: "Delete" }))) return;
                             removeComment({ commentId: c._id }).catch((err) => toast.error(errorMessage(err)));
@@ -276,13 +279,15 @@ export function ExpenseDetail() {
           ))}
         </ul>
         <form onSubmit={post} className="flex gap-2 border-t p-3">
-          <Textarea aria-label="Add a comment" rows={1} placeholder="Add a comment" value={comment} onChange={(ev) => setComment(ev.target.value)} className="min-h-9" onKeyDown={(ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); void post(ev); } }} />
+          <Textarea aria-label="Add a comment" enterKeyHint="send" rows={1} placeholder="Add a comment" value={comment} onChange={(ev) => setComment(ev.target.value)} className="min-h-9" onKeyDown={(ev) => { if (isPlainEnter(ev) && !ev.shiftKey) { ev.preventDefault(); void post(ev); } }} />
           <Button type="submit" size="icon" disabled={posting || !comment.trim()} aria-label="Post comment">
             <Send />
           </Button>
         </form>
       </Section>
 
+      {/* Empty for an expense made offline until it syncs: no bare header meanwhile. */}
+      {e.history.length > 0 ? (
       <Section title="History">
         <ul className="divide-y text-sm">
           {e.history.map((h) => {
@@ -298,6 +303,7 @@ export function ExpenseDetail() {
           })}
         </ul>
       </Section>
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useQuery } from "@/lib/convex";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigationType } from "react-router";
 import { api } from "@convex/_generated/api";
 import { formatMoney } from "@convex/lib/money";
 
@@ -31,4 +32,30 @@ export function useLastDefined<T>(value: T | undefined): T | undefined {
   const [last, setLast] = useState(value);
   if (value !== undefined && value !== last) setLast(value);
   return value ?? last;
+}
+
+/**
+ * How many Back or Forward moves landed on another history entry while the caller stayed mounted:
+ * two visits of one route (the palette while on the page, the Back button's list) share an
+ * instance. Used as a key, or compared, it starts the entry arrived at from what that entry kept,
+ * in the commit where the scroll is restored (ScrollRestoration in App.tsx). A link to the page
+ * while on it does not count: the page stays as it is.
+ */
+export function usePopCount() {
+  const { key } = useLocation();
+  const pop = useNavigationType() === "POP";
+  const [seen, setSeen] = useState({ key, n: 0 });
+  if (seen.key !== key) setSeen({ key, n: seen.n + (pop ? 1 : 0) });
+  return seen.n;
+}
+
+/** The tab's title while this page is open ("Profile · UnSplit"); back to "UnSplit" when it leaves. */
+export function useDocumentTitle(title: string | undefined) {
+  useEffect(() => {
+    if (!title) return;
+    document.title = `${title} · UnSplit`;
+    return () => {
+      document.title = "UnSplit";
+    };
+  }, [title]);
 }

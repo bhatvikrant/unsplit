@@ -1,4 +1,5 @@
 import { format, formatDistanceToNowStrict, isThisYear, isToday, isYesterday } from "date-fns";
+import { UNKNOWN_ERROR } from "@/offline/types";
 
 /** Dates read day-first everywhere: "19 Oct", "19 Oct 2026", "Sunday, 19 October 2026". */
 export function formatDate(ms: number, style: "short" | "long" | "monthDay" | "weekday" | "time" = "short"): string {
@@ -73,7 +74,8 @@ export function errorMessage(e: unknown): string {
   if (e instanceof Error) {
     const m = e.message.match(/Uncaught (?:ConvexError|Error): ([^\n]+)/);
     if (m) return m[1];
-    return e.message.length > 200 ? "Something went wrong" : e.message;
+    // "[CONVEX M(fn)] [Request ID: …] Server Error": a fault on the server, with nothing in it for the reader.
+    return e.message.length > 200 || e.message.includes("Server Error") ? UNKNOWN_ERROR : e.message;
   }
-  return "Something went wrong";
+  return UNKNOWN_ERROR;
 }

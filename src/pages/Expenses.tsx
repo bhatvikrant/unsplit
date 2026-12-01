@@ -1,19 +1,19 @@
 import { useMutation, useQuery } from "@/lib/convex";
 import { Plus, ReceiptText, Repeat, Search, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { api } from "@convex/_generated/api";
 import { REPEAT_LABELS } from "@convex/lib/recurring";
 import { GroupAvatar } from "@/components/common/Avatars";
-import { ExpenseList, ExpenseRow } from "@/components/common/ExpenseList";
+import { ExpenseList, ExpenseRow, LoadMore } from "@/components/common/ExpenseList";
 import { EmptyState, PageHeader, RowSkeleton, Section } from "@/components/common/Misc";
 import { useConfirm } from "@/components/common/ConfirmDialog";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { errorMessage, formatDate, relativeTime } from "@/lib/format";
-import { useMe } from "@/lib/hooks";
+import { useMe, usePopCount } from "@/lib/hooks";
 import { usePagedExpenses } from "@/lib/usePagedExpenses";
 
 export function AllExpenses() {
@@ -54,7 +54,7 @@ export function AllExpenses() {
       >
         <div className="relative flex-1">
           <Search className="text-text-faint pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-          <Input aria-label="Search expenses" placeholder="Search by description or notes" className="pl-9" value={text} onChange={(e) => setText(e.target.value)} />
+          <Input enterKeyHint="search" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} aria-label="Search expenses" placeholder="Search by description or notes" className="pl-9" value={text} onChange={(e) => setText(e.target.value)} />
         </div>
         {q ? (
           <Button type="button" variant="ghost" onClick={() => setParams({})}>
@@ -62,7 +62,9 @@ export function AllExpenses() {
           </Button>
         ) : null}
       </form>
+      {/* Keyed by the search: Back from a search mounts the list afresh, its rows at full height instead of growing in, so the scroll position is restored against the whole list. */}
       <ExpenseList
+        key={q}
         items={items}
         hasMore={hasMore}
         onLoadMore={loadMore}
@@ -70,7 +72,7 @@ export function AllExpenses() {
         showGroup
         empty={
           q ? (
-            <EmptyState icon={Search} title="No matches" description={`Nothing matches "${q}".`} />
+            <EmptyState icon={Search} title="No matches" description={`Nothing matches “${q}”.`} />
           ) : (
             <EmptyState icon={ReceiptText} title="No expenses yet" description="Add your first shared expense." action={<Button onClick={() => dialogs.addExpense()}><Plus /> Add expense</Button>} />
           )
@@ -108,7 +110,7 @@ export function RecurringExpenses() {
                     variant="ghost"
                     size="xs"
                     onClick={async () => {
-                      if (!(await confirm({ title: `Stop repeating "${it.description}"?`, description: "Expenses already posted stay. No new ones are added.", action: "Stop repeating" }))) return;
+                      if (!(await confirm({ title: `Stop repeating “${it.description}”?`, description: "Expenses already posted stay. No new ones are added.", action: "Stop repeating" }))) return;
                       try {
                         await cancel({ id: it._id });
                       } catch (err) {
@@ -128,7 +130,17 @@ export function RecurringExpenses() {
   );
 }
 
+const TRASH_PAGE = 50;
+// Rows on the page for each history entry, so Back from an expense lands where the list was left (see ScrollRestoration in App.tsx).
+// shortcut: kept in memory, so a reload starts from the first page again, as the paged lists do; keep it in sessionStorage if that matters.
+const trashShown = new Map<string, number>();
+
 export function TrashPage() {
+  // Back or Forward between two visits of this page stays on this route, so nothing remounts: a new instance then starts from the rows that entry kept, as in ActivityPage.
+  return <TrashList key={usePopCount()} />;
+}
+
+function TrashList() {
   const me = useMe();
   const deletedExpenses = useQuery(api.expenses.deleted);
   const deletedGroups = useQuery(api.groups.listDeleted);
@@ -138,6 +150,13 @@ export function TrashPage() {
   // Offline, one list may be cached and the other never fetched: show what we have.
   const loading = deletedExpenses === undefined && deletedGroups === undefined;
   const expenses = deletedExpenses ?? [];
+  // The query returns the whole list (500 rows at most); they are put on the page 50 at a time, as the paged lists are.
+  const { key } = useLocation();
+  const [shown, setShown] = useState(() => trashShown.get(key) ?? TRASH_PAGE);
+  // Kept for the entry on show, not only on "Show more": "Deleted items" chosen while on Trash is a new entry on the same page.
+  useEffect(() => {
+    trashShown.set(key, shown);
+  }, [key, shown]);
   const groups = deletedGroups ?? [];
   const empty = expenses.length === 0 && groups.length === 0;
   return (
@@ -181,7 +200,7 @@ export function TrashPage() {
           {expenses.length > 0 ? (
             <Section title="Expenses">
               <ul className="divide-y">
-                {expenses.map((it) => (
+                {expenses.slice(0, shown).map((it) => (
                   <ExpenseRow
                     key={it._id}
                     item={it}
@@ -206,6 +225,10 @@ export function TrashPage() {
                   />
                 ))}
               </ul>
+              {expenses.length > shown ? (
+                // Keyed by the page: a new sentinel reports again if it is still in view on a tall screen, and focus on "Show more" goes to the last row above the new ones.
+                <LoadMore key={shown} onLoadMore={() => setShown(shown + TRASH_PAGE)} />
+              ) : null}
             </Section>
           ) : null}
         </>

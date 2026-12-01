@@ -23,7 +23,7 @@ export async function optionalUserId(ctx: Ctx): Promise<Id<"users"> | null> {
 }
 
 export function pairKeyOf(a: Id<"users">, b: Id<"users">): string {
-  if (a === b) throw new ConvexError("Can't share an expense with yourself");
+  if (a === b) throw new ConvexError("Can’t share an expense with yourself");
   return a < b ? `${a}:${b}` : `${b}:${a}`;
 }
 
@@ -53,7 +53,7 @@ export async function assertGroupMember(
   const group = await ctx.db.get(groupId);
   if (!group) throw new ConvexError("Group not found");
   if (group.deletedAt && !opts.allowDeleted) throw new ConvexError("This group was deleted");
-  if (!(await isGroupMember(ctx, groupId, userId))) throw new ConvexError("You're not in this group");
+  if (!(await isGroupMember(ctx, groupId, userId))) throw new ConvexError("You’re not in this group");
   return group;
 }
 
@@ -68,7 +68,7 @@ export async function friendshipOf(ctx: Ctx, a: Id<"users">, b: Id<"users">) {
 
 export async function assertFriends(ctx: Ctx, a: Id<"users">, b: Id<"users">): Promise<Doc<"friendships">> {
   const f = await friendshipOf(ctx, a, b);
-  if (!f) throw new ConvexError("You're not friends with this person yet");
+  if (!f) throw new ConvexError("You’re not friends with this person yet");
   return f;
 }
 
@@ -106,12 +106,12 @@ export async function friendIdsOf(ctx: Ctx, userId: Id<"users">): Promise<Id<"us
 /** Can this user see / edit this expense? Group member, or one of the pair. */
 export async function assertExpenseAccess(ctx: Ctx, expense: Doc<"expenses">, userId: Id<"users">): Promise<void> {
   if (expense.groupId) {
-    if (!(await isGroupMember(ctx, expense.groupId, userId))) throw new ConvexError("You don't have access to this expense");
+    if (!(await isGroupMember(ctx, expense.groupId, userId))) throw new ConvexError("You don’t have access to this expense");
     return;
   }
   if (expense.pairKey) {
     const [a, b] = pairUsers(expense.pairKey);
-    if (a !== userId && b !== userId) throw new ConvexError("You don't have access to this expense");
+    if (a !== userId && b !== userId) throw new ConvexError("You don’t have access to this expense");
     return;
   }
   throw new ConvexError("Expense has no scope");

@@ -14,7 +14,7 @@ export function nextOccurrence(dateMs: number, interval: RepeatInterval): number
 }
 
 export const REPEAT_LABELS: Record<RepeatInterval, string> = {
-  never: "Doesn't repeat",
+  never: "Doesn’t repeat",
   weekly: "Every week",
   fortnightly: "Every two weeks",
   monthly: "Every month",

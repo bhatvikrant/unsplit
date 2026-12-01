@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { downloadFile, errorMessage, formatDate, toCsv } from "@/lib/format";
 import { useConfirm } from "@/components/common/ConfirmDialog";
 import { usePagedExpenses } from "@/lib/usePagedExpenses";
-import { NotFound } from "./NotFound";
+import { Unavailable } from "./NotFound";
 
 export function FriendPage() {
   const { id } = useParams();
@@ -30,11 +30,12 @@ export function FriendPage() {
   const { items, hasMore, loadMore, loadingMore } = usePagedExpenses({ friendId });
   const [failed, setFailed] = useState(false);
   const [reminding, setReminding] = useState(false);
+  const [exporting, setExporting] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => friend === undefined && setFailed(true), 8000);
     return () => clearTimeout(t);
   }, [friend]);
-  if (friend === undefined) return failed ? <NotFound /> : <RowSkeleton />;
+  if (friend === undefined) return failed ? <Unavailable /> : <RowSkeleton />;
 
   const theyOwe = Object.values(friend.total).some((v) => v > 0);
   const settled = Object.values(friend.total).every((v) => v === 0);
@@ -48,7 +49,7 @@ export function FriendPage() {
         subtitle={
           <span className="flex flex-wrap items-center gap-x-2">
             <BalanceSummary balances={friend.total} subjectName={friend.user.name.split(" ")[0]} className="items-start" />
-            <span>· {friend.user.isPlaceholder ? "Hasn't joined UnSplit yet" : friend.user.email ?? `Friends since ${formatDate(friend.since)}`}</span>
+            <span className="truncate">· {friend.user.isPlaceholder ? "Hasn’t joined UnSplit yet" : friend.user.email ?? `Friends since ${formatDate(friend.since)}`}</span>
           </span>
         }
         actions={
@@ -96,13 +97,13 @@ export function FriendPage() {
                 size="sm"
                 className="justify-start"
                 disabled={!theyOwe || reminding}
-                title={theyOwe ? undefined : "They don't owe you anything"}
+                aria-describedby={theyOwe ? undefined : "remind-why"}
                 onClick={async () => {
                   setReminding(true);
                   try {
                     const r = await remind({ friendId });
                     if (r.sent) toast.success("Reminder sent");
-                    else toast.error(r.reason ?? "Couldn't send");
+                    else toast.error(r.reason ?? "Couldn’t send");
                   } catch (e) {
                     toast.error(errorMessage(e));
                   } finally {
@@ -114,21 +115,27 @@ export function FriendPage() {
               </Button>
               <InfoHint text="Emails them what they owe you across every group and shared expense, with a link to settle up." />
             </div>
+            {/* Said in the page, not in a title: a disabled button shows no tooltip and takes no focus. */}
+            {theyOwe ? null : <p id="remind-why" className="text-text-faint pl-8 text-xs">They don’t owe you anything</p>}
             <Button
               variant="ghost"
               size="sm"
               className="justify-start"
+              disabled={exporting}
               onClick={async () => {
+                setExporting(true);
                 try {
                   requireOnline();
                   const { headers, rows } = await convex.query(api.exports.csv, { friendId });
                   downloadFile(`${friend.user.name.replace(/[^\w-]+/g, "_")}.csv`, toCsv(headers, rows), "text/csv");
                 } catch (e) {
                   toast.error(errorMessage(e));
+                } finally {
+                  setExporting(false);
                 }
               }}
             >
-              <Download /> Export as spreadsheet
+              <Download /> {exporting ? "Exporting…" : "Export as spreadsheet"}
             </Button>
             <Button variant="ghost" size="sm" className="justify-start" onClick={() => dialogs.convertCurrency({ friendId })}>
               <RefreshCw /> Convert non-group expenses
@@ -138,7 +145,7 @@ export function FriendPage() {
               size="sm"
               className="text-text-muted justify-start"
               disabled={!settled}
-              title={settled ? undefined : "Settle up first"}
+              aria-describedby={settled ? undefined : "remove-why"}
               onClick={async () => {
                 if (!(await confirm({ title: `Remove ${friend.user.name} from your friends?`, description: "Shared expenses are kept.", action: "Remove" }))) return;
                 try {
@@ -151,6 +158,7 @@ export function FriendPage() {
             >
               <UserMinus /> Remove friend
             </Button>
+            {settled ? null : <p id="remove-why" className="text-text-faint pl-8 text-xs">Settle up first</p>}
           </div>
         </aside>
       </div>
