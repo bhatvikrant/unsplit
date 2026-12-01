@@ -27,8 +27,8 @@ export function Money({
       className={cn(
         // One piece: the page lets long words break (index.css), and a number must not.
         "tnum whitespace-nowrap",
-        t === "positive" && "text-positive",
-        t === "negative" && "text-negative",
+        t === "positive" && "text-owed",
+        t === "negative" && "text-owe",
         t === "muted" && "text-text-muted",
         className,
       )}
@@ -68,7 +68,7 @@ export function BalanceSummary({
   return (
     <span className={cn("inline-flex flex-col items-end gap-0.5 text-sm", className)}>
       {entries.map(([currency, amount]) => (
-        <span key={currency} className={cn("whitespace-nowrap", amount > 0 ? "text-positive" : "text-negative")}>
+        <span key={currency} className={cn("whitespace-nowrap", amount > 0 ? "text-owed" : "text-owe")}>
           {!compact && (
             <span className="text-text-muted">
               {amount > 0 ? (subjectName ? `${who} owes you` : "you are owed") : subjectName ? `you owe ${who}` : "you owe"}{" "}
@@ -98,9 +98,9 @@ export function BalanceChip({ balances, className, plain }: { balances: Record<s
           key={currency}
           className={cn(
             "tnum text-[12px] leading-4 font-semibold whitespace-nowrap",
-            amount > 0 ? "text-positive" : "text-negative",
+            amount > 0 ? "text-owed" : "text-owe",
             !plain && "rounded-full px-2 py-0.5",
-            !plain && (amount > 0 ? "bg-positive-soft" : "bg-negative-soft"),
+            !plain && (amount > 0 ? "bg-owed-soft" : "bg-owe-soft"),
           )}
         >
           <Money minor={amount} currency={currency} signDisplay="always" />

@@ -188,7 +188,7 @@ export function GroupPage() {
                     <div className="bg-surface-2 col-start-2 col-end-4 mt-1.5 h-1 overflow-hidden rounded-full">
                       {main && main[1] !== 0 ? (
                         <div
-                          className={cn("h-full origin-left rounded-full transition-transform duration-300 ease-out-strong", main[1] > 0 ? "bg-positive" : "bg-negative")}
+                          className={cn("h-full origin-left rounded-full transition-transform duration-300 ease-out-strong", main[1] > 0 ? "bg-owed" : "bg-owe")}
                           style={{ transform: `scaleX(${Math.max(0.06, Math.abs(main[1]) / maxNet)})` }}
                         />
                       ) : null}
