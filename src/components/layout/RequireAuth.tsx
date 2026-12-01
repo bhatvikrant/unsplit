@@ -1,8 +1,6 @@
 import { useConvexAuth as useTokenAuth } from "@convex-dev/auth/react";
-import { useConvexAuth } from "convex/react";
 import { Navigate, useLocation } from "react-router";
 import type { ReactNode } from "react";
-import { useOfflineStatus } from "@/offline/context";
 import { Logo } from "./Logo";
 
 export function FullPageLoader() {
@@ -16,19 +14,15 @@ export function FullPageLoader() {
 }
 
 /**
- * Two views of "signed in": the token stored on this device, and the server
- * having accepted it. Online we wait for the server. Offline the stored token
- * is all there is, so it decides; if it turns out to be stale, the refresh on
- * reconnect fails, the token is cleared and this redirects to login.
+ * The token stored on this device decides, online or off: the app opens at
+ * once on what the device kept, without waiting for the server to accept it.
+ * If the token turns out to be stale, the refresh fails, the token is cleared
+ * and this redirects to login.
  */
 function useAuthDecision(): "loading" | "in" | "out" {
   const token = useTokenAuth();
-  const server = useConvexAuth();
-  const { offline } = useOfflineStatus();
-  if (server.isAuthenticated) return "in";
-  if (!token.isLoading && !token.isAuthenticated) return "out";
-  if (token.isAuthenticated && offline) return "in";
-  return "loading";
+  if (token.isAuthenticated) return "in";
+  return token.isLoading ? "loading" : "out";
 }
 
 export function RequireAuth({ children }: { children: ReactNode }) {
