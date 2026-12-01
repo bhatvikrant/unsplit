@@ -11,7 +11,7 @@ export function Logo({ className, size = 26, wordmark = true }: { className?: st
         <rect width="512" height="512" rx="150" className="fill-brand" />
         <path d="M320 192a64 64 0 1 0-64 64a64 64 0 1 1-64 64" fill="none" className="stroke-on-brand" strokeWidth="52" strokeLinecap="round" />
       </svg>
-      {wordmark ? <span className="text-text text-headline font-semibold tracking-tight">unsplit</span> : null}
+      {wordmark ? <span className="text-text text-headline font-semibold tracking-tight">UnSplit</span> : null}
     </span>
   );
 }

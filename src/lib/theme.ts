@@ -9,7 +9,7 @@ import type { Style } from "@convex/schema";
  * of the brand family (hover, soft, ink, hero) from --brand; "green" is the stock brand, left to index.css.
  */
 export const ACCENTS: Record<Style["accent"], { label: string; light: string; dark: string }> = {
-  // in the order UnMoney and Unfuel show theirs (Ink, Coral, Amber, a green, Sky, Iris): the Style page walks this list
+  // in the order UnMoney and UnFuel show theirs (Ink, Coral, Amber, a green, Sky, Iris): the Style page walks this list
   ink: { label: "Ink", light: "oklch(0.25 0.005 80)", dark: "oklch(0.93 0.005 80)" },
   coral: { label: "Coral", light: "oklch(0.56 0.2 25)", dark: "oklch(0.68 0.2 25)" },
   amber: { label: "Amber", light: "oklch(0.55 0.17 60)", dark: "oklch(0.67 0.17 60)" },
