@@ -121,7 +121,7 @@ export function ExpenseRow({
           <span className="text-text-faint text-xs">{item.isPayment ? "" : "no balance"}</span>
         ) : (
           <>
-            <div className={cn("text-label font-medium", net > 0 ? "text-positive" : "text-negative")}>{item.isPayment ? (net > 0 ? "you paid" : "you received") : net > 0 ? "you lent" : "you borrowed"}</div>
+            <div className={cn("text-label font-medium", net > 0 ? "text-owed" : "text-owe")}>{item.isPayment ? (net > 0 ? "you paid" : "you received") : net > 0 ? "you lent" : "you borrowed"}</div>
             <Money minor={net} currency={item.currency} abs tone={net > 0 ? "positive" : "negative"} className="text-[14.5px] font-semibold tracking-[-0.01em]" />
           </>
         )}

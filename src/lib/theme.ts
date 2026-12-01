@@ -68,6 +68,9 @@ export function applyTheme(style: Style = current) {
   // only the dark theme has rules for it, so it can stay on while the page is light
   if (style.trueBlack) root.dataset.black = "";
   else delete root.dataset.black;
+  // only B has a rule (index.css): unset, or a look saved before the choice existed, is A
+  if (style.colorSet === "B") root.dataset.colorset = "B";
+  else delete root.dataset.colorset;
   const dark = style.theme === "dark" || (style.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   root.classList.toggle("dark", dark);
   // a value this build does not know (cached by a newer one) draws as the stock look

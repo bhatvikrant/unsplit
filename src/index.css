@@ -137,6 +137,25 @@
 }
 
 /*
+  The colour of an amount: owed to you, or owed by you (text-owed, text-owe and their soft fills). Apart from
+  positive and negative, which also say "synced", "copied" and "went wrong" and must keep their meaning:
+  Style › Owed / owe colours (data-colorset="B" on <html>) swaps these two only. They follow the mode, since
+  --income and --expense do.
+*/
+:root {
+  --owed: var(--income);
+  --owed-soft: var(--income-soft);
+  --owe: var(--expense);
+  --owe-soft: var(--expense-soft);
+}
+:root[data-colorset="B"] {
+  --owed: var(--expense);
+  --owed-soft: var(--expense-soft);
+  --owe: var(--income);
+  --owe-soft: var(--income-soft);
+}
+
+/*
   Style page (src/lib/theme.ts sets data-tint with --tint-h, data-pattern, data-corners and data-black on
   <html>, and for an accent other than the stock green data-accent with --brand). A tinted page keeps every
   text pairing: in light the page and the raised surfaces take the hue and cards stay white; in dark each
@@ -289,6 +308,10 @@
 
   --color-income: var(--income);
   --color-expense: var(--expense);
+  --color-owed: var(--owed);
+  --color-owed-soft: var(--owed-soft);
+  --color-owe: var(--owe);
+  --color-owe-soft: var(--owe-soft);
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);

@@ -461,6 +461,17 @@ export function StyleSettings() {
             <button key={k} type="button" role="radio" aria-checked={s.accent === k} aria-label={ACCENTS[k].label} title={ACCENTS[k].label} onClick={() => save({ accent: k })} className={swatch(s.accent === k)} style={{ background: `light-dark(${ACCENTS[k].light}, ${ACCENTS[k].dark})` }} />
           ))}
         </SwatchRow>
+        {/* UnMoney's "Income / expense colours", in this app's words: the two colours an amount can take, either way round */}
+        <StaticRow
+          label="Owed / owe colours"
+          hint={(s.colorSet ?? "A") === "A" ? "Owed green, owe red" : "Owed red, owe green"}
+          right={
+            <Picker id="colorset" value={s.colorSet ?? "A"} onValueChange={(v) => save({ colorSet: v as "A" | "B" })} aria-label="Owed / owe colours" className="w-32 shrink-0">
+              <PickerItem value="A">Set A</PickerItem>
+              <PickerItem value="B">Set B</PickerItem>
+            </Picker>
+          }
+        />
       </MenuSection>
 
       <MenuSection title="Page">

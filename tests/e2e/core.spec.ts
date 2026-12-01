@@ -254,6 +254,10 @@ test("friend page, non-group expense, account settings", async ({ page }) => {
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-accent", "coral");
   await expect(html).toHaveAttribute("data-pattern", "dots");
+  // the owed and owe colours the other way round: only amounts change, so the attribute is what there is to see here
+  await page.getByRole("combobox", { name: "Owed / owe colours" }).click();
+  await page.getByRole("option", { name: "Set B" }).click();
+  await expect(html).toHaveAttribute("data-colorset", "B");
   // saved on the account: the look survives a reload
   await page.reload();
   await expect(html).toHaveAttribute("data-accent", "coral");

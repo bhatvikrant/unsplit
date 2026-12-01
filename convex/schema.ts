@@ -46,6 +46,9 @@ export const style = v.object({
   tint: v.union(v.literal("plain"), v.literal("sand"), v.literal("sage"), v.literal("mist"), v.literal("rose")),
   pattern: v.union(v.literal("none"), v.literal("dots"), v.literal("grid"), v.literal("waves"), v.literal("plus"), v.literal("glow")),
   corners: v.union(v.literal("sharp"), v.literal("soft"), v.literal("round")),
+  // Which of the two money colours an amount owed to you takes: A is green (and red for what you owe), B the other way round.
+  // Optional: looks saved before the choice existed have none, and read as A.
+  colorSet: v.optional(v.union(v.literal("A"), v.literal("B"))),
 });
 export type Style = Infer<typeof style>;
 
