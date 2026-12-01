@@ -14,7 +14,7 @@ export const DEFAULT_NOTIF_PREFS = {
   monthlySummary: false,
 };
 
-export const DEFAULT_STYLE: Style = { theme: "system", trueBlack: false, accent: "green", tint: "plain", pattern: "none", corners: "soft" };
+export const DEFAULT_STYLE: Style = { theme: "system", trueBlack: false, accent: "green", tint: "plain", pattern: "none", corners: "soft", colorSet: "A" };
 
 export type PublicUser = {
   _id: Id<"users">;

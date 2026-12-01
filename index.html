@@ -17,6 +17,7 @@
         var hue = { sand: 80, sage: 155, mist: 245, rose: 10 }[s.tint];
         if (hue !== undefined) { h.dataset.tint = ""; h.style.setProperty("--tint-h", hue); }
         if (s.trueBlack) h.dataset.black = "";
+        if (s.colorSet === "B") h.dataset.colorset = "B";
       } catch (e) {}
     </script>
     <!-- Open the connection to the Convex deployment while the bundle is still downloading. -->

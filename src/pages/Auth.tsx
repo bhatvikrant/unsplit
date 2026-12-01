@@ -223,10 +223,10 @@ function GroupPeek({ delay }: { delay: number }) {
         </div>
         <div className="tabular flex items-center justify-between border-y px-3.5 py-2 text-xs">
           <span className="text-text-muted">
-            you are owed <Ticker minor={balance.owed} className="text-positive font-medium" />
+            you are owed <Ticker minor={balance.owed} className="text-owed font-medium" />
           </span>
           <span className="text-text-muted">
-            you owe <Ticker minor={balance.owe} className="text-negative font-medium" />
+            you owe <Ticker minor={balance.owe} className="text-owe font-medium" />
           </span>
         </div>
         <div className="text-text-faint px-3.5 pt-2.5 pb-1 text-caption font-semibold tracking-[0.06em] uppercase">Today</div>
