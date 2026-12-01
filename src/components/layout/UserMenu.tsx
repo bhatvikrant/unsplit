@@ -12,7 +12,7 @@ import { useMe } from "@/lib/hooks";
 import { applyTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-/** Signs out and returns to the landing page. Always asked about first, as UnMoney and Unfuel ask: plainly when nothing is lost, as a warning when offline changes would be. */
+/** Signs out and returns to the landing page. Always asked about first, as UnMoney and UnFuel ask: plainly when nothing is lost, as a warning when offline changes would be. */
 export function useLogOut() {
   const { signOut } = useAuthActions();
   const { store } = useOffline();

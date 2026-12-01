@@ -11,3 +11,9 @@ Convex agent skills for common tasks can be installed by running
 `npx convex ai-files install`.
 
 <!-- convex-ai-end -->
+
+## UI work
+
+Before writing or changing any UI, read [DESIGN.md](DESIGN.md), then the topic files under
+`docs/design/` that the task touches. They list every component, variant and colour token that
+exists; anything not listed there does not exist.

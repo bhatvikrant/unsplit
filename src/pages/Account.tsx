@@ -159,7 +159,7 @@ function InstallRow() {
 
 /**
  * The More tab: who you are, then a short menu of pages. Each setting lives on its own page so the
- * menu stays scannable on a phone. The order is the one UnMoney and Unfuel keep: who is signed in (with
+ * menu stays scannable on a phone. The order is the one UnMoney and UnFuel keep: who is signed in (with
  * sync and installing), this app's own pages, Preferences, Data, Account, then the version.
  */
 export function AccountPage() {
@@ -407,7 +407,7 @@ export function PreferencesSettings() {
 const swatchFocus = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 // the chosen one gets a ring outside it, which shows on any colour
 const swatchChosen = "ring-2 ring-text ring-offset-2 ring-offset-card";
-// 28px as in UnMoney and Unfuel, so six sit beside the label on a phone; on a touch screen the hit area is 44px, centred on the dot
+// 28px as in UnMoney and UnFuel, so six sit beside the label on a phone; on a touch screen the hit area is 44px, centred on the dot
 const swatchDot = "relative size-7 shrink-0 rounded-full coarse:after:absolute coarse:after:-inset-2";
 
 /** A choice shown as what it looks like: its name (and the one chosen) on the left, the swatches on the right, under the name when the row is too narrow for both. */
@@ -427,7 +427,7 @@ function SwatchRow({ label, chosen, children }: { label: string; chosen?: string
 
 /**
  * The look, saved on the account (AppShell draws it, src/lib/theme.ts) so every device matches. The page is
- * laid out as UnMoney's and Unfuel's are: the mode and the accent, then a "Page" group, in the same order.
+ * laid out as UnMoney's and UnFuel's are: the mode and the accent, then a "Page" group, in the same order.
  */
 export function StyleSettings() {
   const me = useMe();
