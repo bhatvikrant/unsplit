@@ -12,7 +12,7 @@ import { GroupAvatar, UserAvatar } from "@/components/common/Avatars";
 import { Money } from "@/components/common/Money";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, useIsPhoneDialog } from "@/components/ui/responsive-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, SheetAction, useIsPhoneDialog } from "@/components/ui/responsive-dialog";
 import { Input } from "@/components/ui/input";
 import { Picker, PickerGroup, PickerItem, PickerLabel, PickerSeparator } from "@/components/ui/picker";
 import { RECEIPT_EDGE, uploadImage } from "@/lib/image";
@@ -365,7 +365,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
         sheetClassName="pb-0 [--sheet-px:0px]"
         onInteractOutside={(e) => dirty && e.preventDefault()}
         onEscapeKeyDown={(e) => dirty && e.preventDefault()}
-        action={{ label: busy ? "Saving…" : "Save", type: "submit", disabled: busy || loadingEdit || !scope || Boolean(preview && "error" in preview) }}
+        action={<SheetAction type="submit" disabled={busy || loadingEdit || !scope || Boolean(preview && "error" in preview)}>{busy ? "Saving…" : "Save"}</SheetAction>}
       >
         <form onSubmit={submit} className="flex flex-col">
           <DialogHeader className="sm:px-5 sm:pt-5">
@@ -469,8 +469,8 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                     size="full"
                     action={
                       sheetKind === "group"
-                        ? { label: groupForm.busy ? "Creating…" : "Create", onClick: () => void groupForm.submit(), disabled: !groupForm.canSubmit }
-                        : { label: friendForm.busy ? "Adding…" : "Add", onClick: () => void friendForm.submit(), disabled: !friendForm.canSubmit }
+                        ? <SheetAction onClick={() => void groupForm.submit()} disabled={!groupForm.canSubmit}>{groupForm.busy ? "Creating…" : "Create"}</SheetAction>
+                        : <SheetAction onClick={() => void friendForm.submit()} disabled={!friendForm.canSubmit}>{friendForm.busy ? "Adding…" : "Add"}</SheetAction>
                     }
                   >
                     <DialogHeader>
@@ -490,8 +490,8 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
               <div className="flex items-center justify-center gap-1.5">
                 <CurrencyPicker
                   value={currency}
-                  symbol
-                  onChange={(c) => {
+                  variant="symbol"
+                  onValueChange={(c) => {
                     setCurrency(c);
                     setCurrencyTouched(true);
                   }}
@@ -522,7 +522,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
               <div className="bg-surface shadow-ring focus-within:shadow-[0_0_0_2px_var(--text-muted),0_0_0_4px_var(--line-strong)] flex items-center gap-1 rounded-2xl p-1 transition-shadow">
                 <CategoryPicker
                   value={category}
-                  onChange={(c) => {
+                  onValueChange={(c) => {
                     setCategory(c);
                     setCategoryTouched(true);
                     categoryLocked.current = true;

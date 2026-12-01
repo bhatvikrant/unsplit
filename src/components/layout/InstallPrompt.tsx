@@ -52,7 +52,7 @@ export function AddToHomeScreenDialog({ open, onOpenChange, ios = true }: { open
 }
 
 /** Opens the browser's install dialog, or the iOS steps where there is none. Renders nothing elsewhere. */
-export function InstallButton({ children = "Install", ...props }: ComponentProps<typeof Button>) {
+export function InstallButton({ children = "Install", ...props }: Omit<ComponentProps<typeof Button>, "onClick">) {
   const { canPrompt, manual, install } = useInstall();
   const [help, setHelp] = useState(false);
   if (!canPrompt && !manual) return null;
@@ -71,7 +71,7 @@ export function InstallBanner() {
   const { installed, canPrompt, manual } = useInstall();
   const [dismissed, dismiss] = useInstallNudge();
   return (
-    <Collapse show={!installed && !dismissed && (canPrompt || manual)}>
+    <Collapse open={!installed && !dismissed && (canPrompt || manual)}>
       <div className="card mb-4 flex items-center gap-3 p-3 lg:hidden" data-testid="install-banner">
         <Logo wordmark={false} size={36} />
         <div className="min-w-0 flex-1">

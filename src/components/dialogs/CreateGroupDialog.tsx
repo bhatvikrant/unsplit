@@ -2,7 +2,7 @@ import { useQuery } from "@/lib/convex";
 import { useNavigate } from "react-router";
 import { api } from "@convex/_generated/api";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/responsive-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, SheetAction } from "@/components/ui/responsive-dialog";
 import { GroupFormFields, useGroupForm } from "./GroupForm";
 
 export function CreateGroupDialog({ onClose }: { onClose: () => void }) {
@@ -20,7 +20,7 @@ export function CreateGroupDialog({ onClose }: { onClose: () => void }) {
       <DialogContent
         className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
         size="full"
-        action={{ label: form.busy ? "Creating…" : "Create", onClick: () => void form.submit(), disabled: !form.canSubmit }}
+        action={<SheetAction onClick={() => void form.submit()} disabled={!form.canSubmit}>{form.busy ? "Creating…" : "Create"}</SheetAction>}
       >
         <DialogHeader>
           <DialogTitle>Start a group</DialogTitle>

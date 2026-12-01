@@ -263,7 +263,7 @@ export type PickerSheetProps = {
   /** The button that opens the sheet; rendered as-is with the open handler attached. */
   trigger: React.ReactElement
   title: React.ReactNode
-  value?: string
+  value: string
   onValueChange: (value: string) => void
   /** Adds a search field at the top for long lists; matching rows show as one flat list. */
   searchable?: boolean
@@ -275,7 +275,7 @@ export type PickerSheetProps = {
   children: React.ReactNode
 }
 
-function PickerSheet({ open, onOpenChange, trigger, title, value = "", onValueChange, searchable, searchPlaceholder = "Search", closeOnSelect = true, footer, children }: PickerSheetProps) {
+function PickerSheet({ open, onOpenChange, trigger, title, value, onValueChange, searchable, searchPlaceholder = "Search", closeOnSelect = true, footer, children }: PickerSheetProps) {
   const [query, setQuery] = React.useState("")
   // Choosing a row closes the sheet the way its own Close button does. Setting `open` to false
   // instead skips vaul's nested-close step, which leaves the sheet underneath (Add expense) shrunk
@@ -481,7 +481,7 @@ function SearchRows({ rows, value, onChoose }: { rows: Entry[]; value: string; o
 /* ---------- the Select-compatible picker ---------- */
 
 export type PickerProps = {
-  value?: string
+  value: string
   onValueChange: (value: string) => void
   placeholder?: string
   disabled?: boolean
@@ -496,7 +496,7 @@ export type PickerProps = {
   children: React.ReactNode
 }
 
-function Picker({ value = "", onValueChange, placeholder, disabled, title, searchable, searchPlaceholder, className, id, "aria-label": ariaLabel, children }: PickerProps) {
+function Picker({ value, onValueChange, placeholder, disabled, title, searchable, searchPlaceholder, className, id, "aria-label": ariaLabel, children }: PickerProps) {
   const phone = usePhone()
   const [open, setOpen] = React.useState(false)
 
