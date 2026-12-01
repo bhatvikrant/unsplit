@@ -38,11 +38,13 @@ export async function logIn(page: Page, email: string, password = PASSWORD) {
 export async function logOut(page: Page) {
   await page.getByRole("button", { name: /Alex|Bea|Chris|Dana|Tester|Moreno|Okafor/ }).first().click().catch(() => {});
   // Fallback: open the user menu by its avatar button (last button in the header).
-  const menuItem = page.getByRole("menuitem", { name: "Log out" });
+  const menuItem = page.getByRole("menuitem", { name: "Sign out" });
   if (!(await menuItem.isVisible().catch(() => false))) {
     await page.locator("header button").last().click();
   }
-  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  // signing out is asked about first
+  await page.getByRole("alertdialog").getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/$|\/login/);
 }
 

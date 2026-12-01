@@ -27,7 +27,7 @@ import { api } from "@convex/_generated/api";
 import type { Style } from "@convex/schema";
 import { UserAvatar } from "@/components/common/Avatars";
 import { Field, PageHeader, RowSkeleton, Section } from "@/components/common/Misc";
-import { InstallButton } from "@/components/layout/InstallPrompt";
+import { AddToHomeScreenDialog } from "@/components/layout/InstallPrompt";
 import { useLogOut } from "@/components/layout/UserMenu";
 import { CurrencyPicker } from "@/components/dialogs/pickers";
 import { Button } from "@/components/ui/button";
@@ -99,15 +99,6 @@ function LinkRow({ to, ...body }: RowProps & { to: string }) {
   );
 }
 
-/** A row that runs an action. */
-function ActionRow({ onClick, ...body }: RowProps & { onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className={cn(rowClass, pressClass)}>
-      <RowBody {...body} />
-    </button>
-  );
-}
-
 /** A row with its own control at the right (a button, a switch). */
 function StaticRow({ right, ...body }: RowProps & { right?: ReactNode }) {
   return (
@@ -136,21 +127,31 @@ function SyncLine() {
   );
 }
 
-/** "Install app", while UnSplit is not yet running as an installed app and the browser can install it. */
+/** "Install app", under the name; gone once UnSplit is running as an installed app. Where the browser has no install dialog, the steps. */
 function InstallRow() {
-  const { installed, canPrompt, manual } = useInstall();
-  if (installed || (!canPrompt && !manual)) return null;
+  const { installed, canPrompt, manual, install } = useInstall();
+  const [help, setHelp] = useState(false);
+  if (installed) return null;
   return (
-    <StaticRow
-      icon={<Smartphone />}
-      label="Install app"
-      hint="Opens full screen from your home screen and works offline"
-      right={
-        <InstallButton size="sm" variant={manual ? "outline" : "default"}>
-          {manual ? "How?" : "Install"}
-        </InstallButton>
-      }
-    />
+    <>
+      <StaticRow
+        icon={<Smartphone />}
+        label="Install app"
+        hint="Opens full screen from your home screen and works offline"
+        right={
+          canPrompt ? (
+            <Button size="sm" onClick={() => void install()}>
+              Install
+            </Button>
+          ) : (
+            <Button size="sm" variant="outline" onClick={() => setHelp(true)}>
+              How?
+            </Button>
+          )
+        }
+      />
+      <AddToHomeScreenDialog ios={manual} open={help} onOpenChange={setHelp} />
+    </>
   );
 }
 
@@ -158,7 +159,8 @@ function InstallRow() {
 
 /**
  * The More tab: who you are, then a short menu of pages. Each setting lives on its own page so the
- * menu stays scannable on a phone.
+ * menu stays scannable on a phone. The order is the one UnMoney and Unfuel keep: who is signed in (with
+ * sync and installing), this app's own pages, Preferences, Data, Account, then the version.
  */
 export function AccountPage() {
   const me = useMe();
@@ -191,17 +193,17 @@ export function AccountPage() {
         <InstallRow />
       </MenuSection>
 
-      <MenuSection title="Settings">
-        <LinkRow to="/account/profile" icon={<UserRound />} label="Profile" hint="Name and photo" />
-        <LinkRow to="/account/preferences" icon={<Coins />} label="Preferences" hint="Default currency, time zone" value={me.defaultCurrency} />
-        <LinkRow to="/account/style" icon={<Palette />} label="Style" hint="Dark mode, accent colour, background, corners" />
-        <LinkRow to="/account/notifications" icon={<Mail />} label="Email notifications" value={notifOn === 0 ? "Off" : notifOn === prefs.length ? "All on" : `${notifOn} of ${prefs.length} on`} />
-      </MenuSection>
-
       <MenuSection title="Expenses">
         <LinkRow to="/expenses/recurring" icon={<Repeat />} label="Recurring expenses" hint="Rent, subscriptions, anything that repeats" />
         <LinkRow to="/charts" icon={<BarChart3 />} label="Spending charts" hint="Your share by month and category" />
         <LinkRow to="/trash" icon={<Trash2 />} label="Deleted items" hint="Restore expenses, groups and payments" />
+      </MenuSection>
+
+      <MenuSection title="Preferences">
+        <LinkRow to="/account/profile" icon={<UserRound />} label="Profile" hint="Name and photo" />
+        <LinkRow to="/account/preferences" icon={<Coins />} label="Preferences" hint="Default currency, time zone" value={me.defaultCurrency} />
+        <LinkRow to="/account/style" icon={<Palette />} label="Style" hint="Dark mode, accent colour, background, corners" />
+        <LinkRow to="/account/notifications" icon={<Mail />} label="Email notifications" value={notifOn === 0 ? "Off" : notifOn === prefs.length ? "All on" : `${notifOn} of ${prefs.length} on`} />
       </MenuSection>
 
       <MenuSection title="Data">
@@ -216,48 +218,75 @@ export function AccountPage() {
         </a>
       </MenuSection>
 
+      {/* a button on each row, not the row itself: these end a session or the account, so a stray tap on the list does nothing */}
       <MenuSection title="Account">
-        <ActionRow icon={<LogOut />} label="Log out" hint="Your expenses stay on the server" onClick={() => void logOut()} />
-        <ActionRow
-          icon={<MonitorSmartphone />}
-          label="Log out of all devices"
-          hint="Every device, this one included, has to sign in again"
-          onClick={async () => {
-            if (!(await confirm({ title: "Log out of all devices?", description: "Every device signed in to UnSplit, including this one, has to sign in again.", action: "Log out everywhere", destructive: false }))) return;
-            try {
-              await signOutEverywhere();
-              await signOut();
-              navigate("/");
-            } catch (e) {
-              toast.error(errorMessage(e));
-            }
-          }}
+        <StaticRow
+          icon={<LogOut />}
+          label="Sign out"
+          hint="Your expenses stay on the server"
+          right={
+            <Button variant="outline" size="sm" onClick={() => void logOut()}>
+              Sign out
+            </Button>
+          }
         />
-        <ActionRow
+        <StaticRow
+          icon={<MonitorSmartphone />}
+          label="Sign out of all devices"
+          hint="Every device, this one included, has to sign in again"
+          right={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                if (!(await confirm({ title: "Sign out of all devices?", description: "Every device signed in to UnSplit, including this one, has to sign in again.", action: "Sign out everywhere", destructive: false }))) return;
+                try {
+                  await signOutEverywhere();
+                  await signOut();
+                  navigate("/");
+                } catch (e) {
+                  toast.error(errorMessage(e));
+                }
+              }}
+            >
+              Sign out all
+            </Button>
+          }
+        />
+        <StaticRow
           icon={<Trash2 />}
           tone="danger"
           label="Delete account"
           hint="Settle up with everyone first. Shared expenses stay, without your name."
-          onClick={async () => {
-            if (
-              deleting.current ||
-              !(await confirm({
-                title: "Delete your account?",
-                description: "This can’t be undone. Your name is removed from shared expenses, but the expenses stay so other people’s balances stay correct. You’ll be signed out and your login removed.",
-                action: "Delete account",
-              }))
-            )
-              return;
-            deleting.current = true;
-            try {
-              await deleteAccount();
-              await signOut();
-              navigate("/");
-            } catch (e) {
-              deleting.current = false;
-              toast.error(errorMessage(e));
-            }
-          }}
+          right={
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={async () => {
+                if (
+                  deleting.current ||
+                  !(await confirm({
+                    title: "Delete your account?",
+                    description: "This can’t be undone. Your name is removed from shared expenses, but the expenses stay so other people’s balances stay correct. You’ll be signed out and your login removed.",
+                    action: "Delete account",
+                    typed: "DELETE",
+                  }))
+                )
+                  return;
+                deleting.current = true;
+                try {
+                  await deleteAccount();
+                  await signOut();
+                  navigate("/");
+                } catch (e) {
+                  deleting.current = false;
+                  toast.error(errorMessage(e));
+                }
+              }}
+            >
+              Delete
+            </Button>
+          }
         />
       </MenuSection>
 
@@ -378,72 +407,91 @@ export function PreferencesSettings() {
 const swatchFocus = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 // the chosen one gets a ring outside it, which shows on any colour
 const swatchChosen = "ring-2 ring-text ring-offset-2 ring-offset-card";
+// 28px as in UnMoney and Unfuel, so six sit beside the label on a phone; on a touch screen the hit area is 44px, centred on the dot
+const swatchDot = "relative size-7 shrink-0 rounded-full coarse:after:absolute coarse:after:-inset-2";
 
-/** The look, saved on the account (AppShell draws it, src/lib/theme.ts) so every device matches. */
+/** A choice shown as what it looks like: its name (and the one chosen) on the left, the swatches on the right, under the name when the row is too narrow for both. */
+function SwatchRow({ label, chosen, children }: { label: string; chosen?: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5">
+      <div>
+        <div className="text-text text-sm font-medium">{label}</div>
+        {chosen ? <div className="text-text-muted text-xs">{chosen}</div> : null}
+      </div>
+      <div role="radiogroup" aria-label={label} className="flex gap-2">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The look, saved on the account (AppShell draws it, src/lib/theme.ts) so every device matches. The page is
+ * laid out as UnMoney's and Unfuel's are: the mode and the accent, then a "Page" group, in the same order.
+ */
 export function StyleSettings() {
   const me = useMe();
   const update = useMutation(api.users.update);
   if (!me) return <RowSkeleton />;
   const s = me.style;
   const save = (patch: Partial<Style>) => update({ style: { ...s, ...patch } }).catch((e) => toast.error(errorMessage(e)));
-  const swatch = (on: boolean) => cn("size-8 shrink-0 rounded-full coarse:size-11", swatchFocus, on && swatchChosen);
+  const swatch = (on: boolean) => cn(swatchDot, swatchFocus, on && swatchChosen);
 
   return (
-    <div className="max-w-2xl">
-      <PageHeader back={BACK} title="Style" />
-      <Section>
-        <div className="space-y-4 p-4">
-          <Field label="Mode" htmlFor="mode">
-            <Picker id="mode" value={s.theme} onValueChange={(v) => save({ theme: v as Style["theme"] })} aria-label="Mode" className="w-full max-w-xs">
+    <div className="max-w-2xl space-y-6">
+      <PageHeader back={BACK} title="Style" className="mb-0" />
+      <MenuSection>
+        <StaticRow
+          label="Mode"
+          right={
+            <Picker id="mode" value={s.theme} onValueChange={(v) => save({ theme: v as Style["theme"] })} aria-label="Mode" className="w-32 shrink-0">
               <PickerItem value="system">System</PickerItem>
               <PickerItem value="light">Light</PickerItem>
               <PickerItem value="dark">Dark</PickerItem>
             </Picker>
-          </Field>
-          {/* with Light chosen there is no dark page for it to change */}
-          {s.theme === "light" ? null : (
-            <label className="flex items-center justify-between gap-3 text-sm">
-              <span>
-                <span className="font-medium">True black</span>
-                <span className="text-text-muted block text-xs">A pure black page in dark mode.</span>
-              </span>
-              <Switch size="touch" checked={s.trueBlack} onCheckedChange={(v) => save({ trueBlack: v })} />
-            </label>
-          )}
-          <Field label="Accent colour" hint={ACCENTS[s.accent].label}>
-            <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap gap-2">
-              {/* each swatch in the strength its mode uses */}
-              {keysOf(ACCENTS).map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={s.accent === k} aria-label={ACCENTS[k].label} title={ACCENTS[k].label} onClick={() => save({ accent: k })} className={swatch(s.accent === k)} style={{ background: `light-dark(${ACCENTS[k].light}, ${ACCENTS[k].dark})` }} />
-              ))}
-            </div>
-          </Field>
-          <Field label="Background" hint={TINTS[s.tint].label}>
-            <div role="radiogroup" aria-label="Background" className="flex flex-wrap gap-2">
-              {/* the tint itself is too faint to tell apart at this size, so each swatch shows its hue stronger */}
-              {keysOf(TINTS).map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={s.tint === k} aria-label={TINTS[k].label} title={TINTS[k].label} onClick={() => save({ tint: k })} className={cn(swatch(s.tint === k), "border")} style={{ background: TINTS[k].hue === undefined ? "var(--surface-2)" : `oklch(0.8 0.07 ${TINTS[k].hue})` }} />
-              ))}
-            </div>
-          </Field>
-          <Field label="Pattern" hint={PATTERNS[s.pattern] + (s.pattern === "glow" ? ", in the accent colour" : "")}>
-            <div role="radiogroup" aria-label="Pattern" className="grid grid-cols-6 gap-2">
-              {keysOf(PATTERNS).map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={s.pattern === k} aria-label={PATTERNS[k]} title={PATTERNS[k]} onClick={() => save({ pattern: k })} data-pattern={k} className={cn("page-pattern bg-background h-12 rounded-md border", swatchFocus, s.pattern === k && swatchChosen)} />
-              ))}
-            </div>
-          </Field>
-          <Field label="Corners" htmlFor="corners">
-            <Picker id="corners" value={s.corners} onValueChange={(v) => save({ corners: v as Style["corners"] })} aria-label="Corners" className="w-full max-w-xs">
+          }
+        />
+        {/* with Light chosen there is no dark page for it to change */}
+        {s.theme === "light" ? null : (
+          <StaticRow label="True black" hint="A pure black page in dark mode" right={<Switch size="touch" aria-label="True black" checked={s.trueBlack} onCheckedChange={(v) => save({ trueBlack: v })} />} />
+        )}
+        <SwatchRow label="Accent colour">
+          {/* each swatch in the strength its mode uses */}
+          {keysOf(ACCENTS).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={s.accent === k} aria-label={ACCENTS[k].label} title={ACCENTS[k].label} onClick={() => save({ accent: k })} className={swatch(s.accent === k)} style={{ background: `light-dark(${ACCENTS[k].light}, ${ACCENTS[k].dark})` }} />
+          ))}
+        </SwatchRow>
+      </MenuSection>
+
+      <MenuSection title="Page">
+        <SwatchRow label="Background" chosen={TINTS[s.tint].label}>
+          {/* the tint itself is too faint to tell apart at this size, so each swatch shows its hue stronger */}
+          {keysOf(TINTS).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={s.tint === k} aria-label={TINTS[k].label} title={TINTS[k].label} onClick={() => save({ tint: k })} className={cn(swatch(s.tint === k), "border")} style={{ background: TINTS[k].hue === undefined ? "var(--surface-2)" : `oklch(0.8 0.07 ${TINTS[k].hue})` }} />
+          ))}
+        </SwatchRow>
+        <div className="px-4 py-3">
+          <div className="text-text text-sm font-medium">Pattern</div>
+          <div className="text-text-muted text-xs">{PATTERNS[s.pattern] + (s.pattern === "glow" ? ", in the accent colour" : "")}</div>
+          <div role="radiogroup" aria-label="Pattern" className="mt-2.5 grid grid-cols-6 gap-2">
+            {keysOf(PATTERNS).map((k) => (
+              <button key={k} type="button" role="radio" aria-checked={s.pattern === k} aria-label={PATTERNS[k]} title={PATTERNS[k]} onClick={() => save({ pattern: k })} data-pattern={k} className={cn("page-pattern bg-background h-12 rounded-md border", swatchFocus, s.pattern === k && swatchChosen)} />
+            ))}
+          </div>
+        </div>
+        <StaticRow
+          label="Corners"
+          right={
+            <Picker id="corners" value={s.corners} onValueChange={(v) => save({ corners: v as Style["corners"] })} aria-label="Corners" className="w-32 shrink-0">
               {keysOf(CORNERS).map((k) => (
                 <PickerItem key={k} value={k}>
                   {CORNERS[k]}
                 </PickerItem>
               ))}
             </Picker>
-          </Field>
-        </div>
-      </Section>
+          }
+        />
+      </MenuSection>
     </div>
   );
 }
