@@ -26,7 +26,7 @@ test("dialogs rest on whole pixels", async ({ page }) => {
   const dialogs = {
     "Add a friend": () => page.getByRole("button", { name: "Add a friend" }).first().click(),
     "the search palette": () => page.keyboard.press("ControlOrMeta+k"),
-    "a confirmation": () => page.getByRole("button", { name: /Log out of all devices/ }).click(),
+    "a confirmation": () => page.getByRole("button", { name: "Sign out all" }).click(),
   };
   // A pixel apart: whatever a dialog's height, the space left around it is odd at one of the two.
   for (const height of [900, 901]) {

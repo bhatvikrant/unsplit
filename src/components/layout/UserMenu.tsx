@@ -12,16 +12,22 @@ import { useMe } from "@/lib/hooks";
 import { applyTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-/** Logs out and returns to the landing page, after a warning when offline changes would be lost. */
+/** Signs out and returns to the landing page. Always asked about first, as UnMoney and Unfuel ask: plainly when nothing is lost, as a warning when offline changes would be. */
 export function useLogOut() {
   const { signOut } = useAuthActions();
   const { store } = useOffline();
   const confirm = useConfirm();
   const navigate = useNavigate();
+  const email = useMe()?.email;
   return async () => {
     // Counted from the database, so changes queued in another tab of this browser are not thrown away unasked.
     const pending = await store.pendingOnDisk();
-    if (pending > 0 && !(await confirm({ title: "Log out anyway?", description: `${pending} change${pending === 1 ? "" : "s"} haven’t synced yet and would be lost.`, action: "Log out" }))) return;
+    const ok = await confirm(
+      pending > 0
+        ? { title: "Sign out anyway?", description: `${pending} change${pending === 1 ? "" : "s"} haven’t synced yet and would be lost.`, action: "Sign out" }
+        : { title: "Sign out?", description: `Your expenses stay safe on the server. This device forgets them until you sign in${email ? ` as ${email}` : ""} again.`, action: "Sign out", destructive: false },
+    );
+    if (!ok) return;
     try {
       await signOut();
     } catch (e) {
@@ -81,7 +87,7 @@ export function UserMenu({ className, onNavigate }: { className?: string; onNavi
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => void logOut()}>
-          <LogOut /> Log out
+          <LogOut /> Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
