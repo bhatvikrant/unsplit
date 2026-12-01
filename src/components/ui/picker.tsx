@@ -517,7 +517,7 @@ function Picker({ value, onValueChange, placeholder, disabled, title, searchable
             disabled={disabled}
             data-slot="picker-trigger"
             className={cn(
-              "bg-surface shadow-card text-text hover:bg-surface-2 focus-visible:ring-ring flex h-9 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm outline-none select-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
+              "bg-surface shadow-card text-text hover:bg-surface-2 focus-visible:ring-ring flex h-9 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-sm coarse:min-h-11 outline-none select-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
               !chosen && "text-text-faint",
               className,
             )}
