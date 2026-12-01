@@ -285,7 +285,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
       } else if (r.totalMinor) {
         setAmount(minorToDecimalString(r.totalMinor, cur));
         toast.success("Read the total. No line items found.");
-      } else toast.error("Couldn't read anything useful from that receipt");
+      } else toast.error("Couldn’t read anything useful from that receipt");
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -360,7 +360,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        className="max-h-[92dvh] overflow-y-auto p-0 sm:max-w-lg"
+        className="max-h-[92dvh] overflow-y-auto p-0 supports-[top:round(1%,1px)]:max-h-[round(down,92dvh,1px)] sm:max-w-lg"
         size="full"
         sheetClassName="pb-0 [--sheet-px:0px]"
         onInteractOutside={(e) => dirty && e.preventDefault()}
@@ -375,7 +375,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
             <p className="text-text-faint col-span-full row-start-2 min-h-4 pb-1.5 text-center text-xs leading-4 sm:hidden" aria-live="polite">
               {myNet !== null && myNet !== 0 ? (
                 <>
-                  You'll {myNet > 0 ? "lend" : "borrow"} <Money minor={myNet} currency={currency} abs className="text-text font-medium" />
+                  You’ll {myNet > 0 ? "lend" : "borrow"} <Money minor={myNet} currency={currency} abs className="text-text font-medium" />
                 </>
               ) : null}
             </p>
@@ -401,7 +401,9 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                   placeholder="Choose a group or friend"
                   aria-label="Group or friend"
                   title="With"
-                  className={cn("h-9 w-auto max-w-[280px] min-w-40 rounded-full pr-3 pl-1.5 font-medium shadow-none", scope ? "bg-surface-2 hover:bg-surface-3" : "bg-brand-soft text-brand-ink hover:bg-brand-soft/80 data-[placeholder]:text-brand-ink")}
+                  // The dark: fills answer the Select trigger’s own dark:bg-input/30, which would leave this pill with no fill in dark.
+                  // Dark keeps the hairline (the fill alone is 1.1:1 on the dialog), and only without focus: a plain dark: shadow would replace the focus line.
+                  className={cn("h-9 w-auto max-w-[280px] min-w-40 rounded-full pr-3 pl-1.5 font-medium shadow-none dark:not-focus-visible:shadow-ring", scope ? "bg-surface-2 hover:bg-surface-3 dark:bg-surface-2 dark:hover:bg-surface-3" : "bg-brand-soft text-brand-ink hover:bg-brand-soft/80 dark:bg-brand-soft dark:hover:bg-brand-soft/80 data-[placeholder]:text-brand-ink")}
                 >
                   {groups && groups.length > 0 ? (
                     <PickerGroup>
@@ -509,13 +511,15 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                     onChange={(e) => setAmount(e.target.value)}
                     readOnly={split?.method === "itemized"}
                     autoFocus={!editing}
-                    className={cn("tnum placeholder:text-text-faint/50 col-start-1 row-start-1 w-full min-w-0 bg-transparent px-0.5 text-center text-[44px] leading-[1.15] font-semibold tracking-[-0.03em] outline-none", split?.method === "itemized" && "text-text-muted")}
+                    // Read-only while the items make the total: no caret then, so the field shows the ring instead.
+                    // The placeholder at 75%: the lightest step that keeps this 44px text at 3:1 in both themes.
+                    className={cn("tnum placeholder:text-text-faint/75 col-start-1 row-start-1 w-full min-w-0 bg-transparent px-0.5 text-center text-[44px] leading-[1.15] font-semibold tracking-[-0.03em] outline-none", split?.method === "itemized" && "text-text-muted rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring")}
                   />
                 </span>
                 {/* Balances the currency button, so the amount sits in the middle. */}
                 <span aria-hidden className="w-9 shrink-0" />
               </div>
-              <div className="bg-surface shadow-ring focus-within:shadow-[0_0_0_1px_var(--brand),0_0_0_4px_var(--ring)] flex items-center gap-1 rounded-2xl p-1 transition-shadow">
+              <div className="bg-surface shadow-ring focus-within:shadow-[0_0_0_2px_var(--text-muted),0_0_0_4px_var(--line-strong)] flex items-center gap-1 rounded-2xl p-1 transition-shadow">
                 <CategoryPicker
                   value={category}
                   onChange={(c) => {
@@ -603,7 +607,8 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
 
             {/* Details */}
             <FormCard title="Details">
-              <div data-row="" className="relative has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-inset">
+              {/* focus-within, not has-[input:focus-visible]: Safari never matches :focus-visible on a date input, so the row showed no focus there. */}
+              <div data-row="" className="relative focus-within:ring-[3px] focus-within:ring-ring focus-within:ring-inset">
                 <RowButton icon={<CalendarDays />} label="Date" value={dateLabel(date)} tabIndex={-1} aria-hidden className="pointer-events-none" />
                 {/* The real control: an invisible date input over the whole row, so a tap opens the system date picker. */}
                 <input
@@ -708,7 +713,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
           <DialogFooter className="bg-bg rounded-b-2xl border-t px-5 py-4">
             {myNet !== null && myNet !== 0 ? (
               <span className="text-text-faint self-center text-xs sm:mr-auto">
-                You'll {myNet > 0 ? "lend" : "borrow"} <Money minor={myNet} currency={currency} abs className="text-text font-medium" />
+                You’ll {myNet > 0 ? "lend" : "borrow"} <Money minor={myNet} currency={currency} abs className="text-text font-medium" />
               </span>
             ) : null}
             <Button type="button" variant="outline" onClick={onClose}>

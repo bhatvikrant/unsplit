@@ -26,8 +26,8 @@ import { COVER_EDGE, uploadImage } from "@/lib/image";
 import { useLastDefined, useMe } from "@/lib/hooks";
 import { useConfirm } from "@/components/common/ConfirmDialog";
 import { usePagedExpenses } from "@/lib/usePagedExpenses";
-import { cn } from "@/lib/utils";
-import { NotFound } from "./NotFound";
+import { cn, isPlainEnter } from "@/lib/utils";
+import { Unavailable } from "./NotFound";
 
 type GroupType = "home" | "trip" | "couple" | "other";
 
@@ -62,7 +62,7 @@ export function GroupNav({ groupId, current }: { groupId: Id<"groups">; current:
           to={it.to}
           aria-current={current === it.key ? "page" : undefined}
           className={cn(
-            "relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-t-lg px-1 pt-2 pb-2.5 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-100 focus-visible:ring-[3px] focus-visible:ring-ring active:bg-surface-2 coarse:min-h-11 sm:flex-none sm:px-3",
+            "relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-t-lg px-1 pt-2 pb-2.5 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-100 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset active:bg-surface-2 coarse:min-h-11 sm:flex-none sm:px-3",
             current === it.key ? "text-text [&>svg]:text-brand" : "text-text-muted hover:text-text",
           )}
         >
@@ -91,20 +91,24 @@ export function GroupPage() {
   const requireOnline = useRequireOnline();
   const { items, hasMore, loadMore, loadingMore } = usePagedExpenses({ groupId });
   const [copied, setCopied] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
-  if (group === undefined) return failed ? <NotFound /> : <RowSkeleton />;
+  if (group === undefined) return failed ? <Unavailable /> : <RowSkeleton />;
   const byId = new Map(group.members.map((m) => [m._id, m]));
   const name = (id: string) => (id === me?._id ? "You" : byId.get(id as Id<"users">)?.name ?? "Someone");
   const inviteLink = `${window.location.origin}/join/${group.inviteCode}`;
   const maxNet = Math.max(1, ...group.members.flatMap((x) => Object.values(group.memberNets[x._id] ?? {}).map(Math.abs)));
 
   const exportCsv = async () => {
+    setExporting(true);
     try {
       requireOnline();
       const { headers, rows } = await convex.query(api.exports.csv, { groupId });
       downloadFile(`${group.name.replace(/[^\w-]+/g, "_")}.csv`, toCsv(headers, rows), "text/csv");
     } catch (e) {
       toast.error(errorMessage(e));
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -246,19 +250,21 @@ export function GroupPage() {
                       setCopied(true);
                       setTimeout(() => setCopied(false), 1500);
                     },
-                    () => toast.error("Couldn't copy the link"),
+                    () => toast.error("Couldn’t copy the link"),
                   )
                 }
               >
                 {copied ? <Check className="text-positive" /> : <Copy />}
               </Button>
+              {/* Always mounted, so the text arriving is announced: the tick alone says nothing to a screen reader. */}
+              <span role="status" className="sr-only">{copied ? "Link copied" : ""}</span>
             </div>
             )}
           </Section>
 
           <div className="flex flex-col gap-0.5 px-1">
-            <Button variant="ghost" size="sm" className="justify-start" onClick={() => void exportCsv()}>
-              <Download /> Export as spreadsheet
+            <Button variant="ghost" size="sm" className="justify-start" disabled={exporting} onClick={() => void exportCsv()}>
+              <Download /> {exporting ? "Exporting…" : "Export as spreadsheet"}
             </Button>
             {!group.deletedAt ? (
               <Button variant="ghost" size="sm" className="justify-start" onClick={() => dialogs.convertCurrency({ groupId })}>
@@ -276,7 +282,7 @@ export function GroupTotals() {
   const { groupId, group, failed } = useGroup();
   const [month, setMonth] = useState<string>("all");
   const totals = useLastDefined(useQuery(api.groups.totals, { groupId, month: month === "all" ? undefined : month, tzOffset: new Date().getTimezoneOffset() }));
-  if (group === undefined) return failed ? <NotFound /> : <RowSkeleton />;
+  if (group === undefined) return failed ? <Unavailable /> : <RowSkeleton />;
   const metrics = [
     ["groupSpending", "Total group spending"],
     ["youPaid", "Total you paid for"],
@@ -347,6 +353,7 @@ export function GroupSettings() {
   const [defaultOn, setDefaultOn] = useState(false);
   const [saving, setSaving] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const deleting = useRef(false);
   const loaded = useRef(false);
 
@@ -363,7 +370,7 @@ export function GroupSettings() {
   // A default split can only be equal, by percentages or by shares.
   const defaultState = split && (split.method === "equal" || split.method === "percent" || split.method === "shares" ? split : { ...split, method: "equal" as const });
 
-  if (group === undefined) return failed ? <NotFound /> : <RowSkeleton />;
+  if (group === undefined) return failed ? <Unavailable /> : <RowSkeleton />;
 
   const save = async (patch: Omit<Parameters<typeof update>[0], "groupId">) => {
     setSaving(true);
@@ -391,11 +398,14 @@ export function GroupSettings() {
   };
 
   const onCover = async (file: File) => {
+    setUploading(true);
     try {
       const { storageId } = await uploadImage(uploadUrl, file, COVER_EDGE);
       await save({ coverId: storageId });
     } catch (e) {
       toast.error(errorMessage(e));
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -422,8 +432,8 @@ export function GroupSettings() {
                     if (f) void onCover(f);
                   }}
                 />
-                <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
-                  Upload cover
+                <Button type="button" variant="outline" size="sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
+                  {uploading ? "Uploading…" : "Upload cover"}
                 </Button>
                 {group.coverUrl ? (
                   <Button type="button" variant="ghost" size="sm" onClick={async () => (await confirm({ title: "Remove the cover photo?", action: "Remove" })) && save({ coverId: null })}>
@@ -433,11 +443,11 @@ export function GroupSettings() {
               </div>
             </div>
             <Field label="Name" htmlFor="gname">
-              <Input id="gname" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} onBlur={() => { if (!name.trim()) setName(group.name); else if (name !== group.name) void save({ name }); }} />
+              <Input id="gname" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} onBlur={() => { if (!name.trim()) setName(group.name); else if (name !== group.name) void save({ name }); }} onKeyDown={(e) => isPlainEnter(e) && e.currentTarget.blur()} />
             </Field>
             <div className="space-y-1.5">
               <div className="flex items-center gap-1 text-sm font-medium">
-                Type <InfoHint text="Only picks the group's icon. Splits, balances and settings work the same for every type." />
+                Type <InfoHint text="Only picks the group’s icon. Splits, balances and settings work the same for every type." />
               </div>
               <RadioGroup
                 aria-label="Type"
@@ -449,8 +459,9 @@ export function GroupSettings() {
                 className="grid grid-cols-4 gap-2"
               >
                 {(Object.keys(GROUP_TYPE_LABELS) as GroupType[]).map((t) => (
-                  <label key={t} className="pressable shadow-ring hover:bg-surface-2 has-data-[state=checked]:bg-brand-soft has-data-[state=checked]:text-brand-ink has-data-[state=checked]:shadow-[0_0_0_1px_var(--brand)] flex cursor-pointer items-center justify-center rounded-[10px] px-2 py-2 text-sm font-medium">
-                    <RadioGroupItem value={t} className="sr-only" />
+                  <label key={t} className="pressable relative shadow-ring hover:bg-surface-2 has-data-[state=checked]:bg-brand-soft has-data-[state=checked]:text-brand-ink has-data-[state=checked]:shadow-[0_0_0_1px_var(--brand)] has-focus-visible:ring-[3px] has-focus-visible:ring-ring flex cursor-pointer items-center justify-center rounded-[10px] px-2 py-2 text-sm font-medium coarse:min-h-11">
+                    {/* The radio fills its card: on focus the browser then scrolls the whole card clear of the bars, not a dot in its middle (index.css, scroll-margin). Its dot takes no press: Safari keeps Shift+Tab on a radio pressed there. */}
+                    <RadioGroupItem value={t} className="absolute inset-0 size-full opacity-0 [&_svg]:pointer-events-none" />
                     {GROUP_TYPE_LABELS[t]}
                   </label>
                 ))}
@@ -468,7 +479,7 @@ export function GroupSettings() {
                   <div className="truncate text-sm font-medium">
                     {m.name} {m._id === me?._id ? <span className="text-text-faint font-normal">(you)</span> : null}
                   </div>
-                  <div className="text-text-faint truncate text-xs">{m.isPlaceholder ? "Hasn't joined yet" : m.email}</div>
+                  <div className="text-text-faint truncate text-xs">{m.isPlaceholder ? "Hasn’t joined yet" : m.email}</div>
                 </div>
                 <BalanceSummary balances={group.memberNets[m._id] ?? {}} compact className="text-xs" />
                 {group.members.length > 1 ? (
@@ -480,7 +491,7 @@ export function GroupSettings() {
                     onClick={async () => {
                       const leaving = m._id === me?._id;
                       const ok = await confirm({
-                        title: leaving ? `Leave "${group.name}"?` : `Remove ${m.name} from the group?`,
+                        title: leaving ? `Leave “${group.name}”?` : `Remove ${m.name} from the group?`,
                         description: leaving ? "You can only come back through an invite link." : "They lose access to the group. Past expenses stay as they are.",
                         action: leaving ? "Leave" : "Remove",
                       });
@@ -553,7 +564,7 @@ export function GroupSettings() {
                 <UserPlus /> Invite
               </Button>
             </form>
-            <p className="text-text-faint text-xs">Members can only be removed once they're settled up in this group.</p>
+            <p className="text-text-faint text-xs">Members can only be removed once they’re settled up in this group.</p>
           </div>
         </Section>
 
@@ -571,25 +582,25 @@ export function GroupSettings() {
                 <span className="font-medium">Default split</span>
                 <span className="text-text-muted block text-xs">New expenses in this group start with this split instead of equal.</span>
               </span>
-              <Switch size="touch" checked={defaultOn} onCheckedChange={(v) => { setDefaultOn(v); if (!v) void save({ defaultSplit: null }); }} />
+              <Switch size="touch" checked={defaultOn} onCheckedChange={(v) => { setDefaultOn(v); if (!v && group.defaultSplit) void save({ defaultSplit: null }); }} />
             </label>
             {defaultOn && defaultState ? (
-              <div className="mt-3 space-y-3">
+              <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); void saveDefaultSplit(); }}>
                 <FormCard>
                   <SplitMethodRow state={defaultState} onChange={setSplit} ids={memberIds} currency={group.lastCurrency ?? "USD"} methods={["equal", "percent", "shares"]} />
                 </FormCard>
                 <SplitEditor state={defaultState} onChange={setSplit} people={group.members} currency={group.lastCurrency ?? "USD"} totalMinor={null} preview={null} />
-                <Button size="sm" onClick={() => void saveDefaultSplit()} disabled={saving}>
+                <Button type="submit" size="sm" disabled={saving}>
                   Save default split
                 </Button>
-              </div>
+              </form>
             ) : null}
           </div>
         </Section>
 
         <Section title="Whiteboard">
           <div className="space-y-2 p-4">
-            <Textarea rows={4} maxLength={5000} placeholder="Notes for everyone in the group: the address, the wifi password, who's bringing what…" value={whiteboard} onChange={(e) => setWhiteboard(e.target.value)} />
+            <Textarea aria-label="Whiteboard" rows={4} maxLength={5000} placeholder="Notes for everyone in the group: the address, the wifi password, who’s bringing what…" value={whiteboard} onChange={(e) => setWhiteboard(e.target.value)} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && whiteboard !== group.whiteboard) void save({ whiteboard }); }} />
             <Button size="sm" variant="secondary" disabled={saving || whiteboard === group.whiteboard} onClick={() => save({ whiteboard })}>
               Save whiteboard
             </Button>
@@ -600,7 +611,7 @@ export function GroupSettings() {
           <div className="flex flex-wrap items-center gap-2 p-4 text-sm">
             {/* Its own full-width line on phones; beside Copy and Reset there it shrank to "http…". */}
             <code className="bg-surface min-w-0 flex-1 basis-full truncate rounded px-2 py-1.5 text-xs sm:basis-0">{`${window.location.host}/join/${group.inviteCode}`}</code>
-            <Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(`${window.location.origin}/join/${group.inviteCode}`).then(() => toast.success("Link copied"), () => toast.error("Couldn't copy the link"))}>
+            <Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(`${window.location.origin}/join/${group.inviteCode}`).then(() => toast.success("Link copied"), () => toast.error("Couldn’t copy the link"))}>
               <Copy /> Copy
             </Button>
             <Button
@@ -626,7 +637,7 @@ export function GroupSettings() {
               variant="destructive"
               size="sm"
               onClick={async () => {
-                if (deleting.current || !(await confirm({ title: `Delete "${group.name}"?`, description: "Everyone in the group loses these balances until someone restores it from Deleted items.", action: "Delete group" }))) return;
+                if (deleting.current || !(await confirm({ title: `Delete “${group.name}”?`, description: "Everyone in the group loses these balances until someone restores it from Deleted items.", action: "Delete group" }))) return;
                 deleting.current = true;
                 try {
                   await remove({ groupId });

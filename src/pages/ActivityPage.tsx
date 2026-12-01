@@ -1,11 +1,11 @@
-import { useMutation, useQuery } from "@/lib/convex";
+import { useMutation, useQueries, useQuery } from "@/lib/convex";
 import {
   Activity, Banknote, Bell, CalendarDays, CheckIcon, ChevronDown, ChevronRight, MessageCircle, Pencil, Plus, Receipt, Trash2, UserPlus, UserRound, Users, X,
   type LucideIcon,
 } from "lucide-react";
 import { endOfDay, endOfMonth, format, isThisYear, isToday, isYesterday, startOfDay, startOfMonth, startOfToday, startOfWeek, subMonths } from "date-fns";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { GroupAvatar, UserAvatar } from "@/components/common/Avatars";
@@ -15,10 +15,12 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { feedPages } from "@/lib/activityPages";
 import { fromDateInputValue, toDateInputValue } from "@/lib/format";
-import { useLastDefined, useMe } from "@/lib/hooks";
+import { useLastDefined, useMe, usePopCount } from "@/lib/hooks";
 import { usePhone } from "@/lib/media";
 import { cn } from "@/lib/utils";
+import { useOffline } from "@/offline/context";
 
 type Feed = NonNullable<ReturnType<typeof useQuery<typeof api.activity.feed>>>;
 type Item = Feed["items"][number];
@@ -98,7 +100,7 @@ const BADGE_TONE = {
 function TypeBadge({ type }: { type: Item["type"] }) {
   const { icon: Icon, tone } = BADGE[type] ?? { icon: Activity, tone: "cmt" as const };
   return (
-    <span className={cn("ring-surface absolute -right-1 -bottom-1 flex size-[18px] items-center justify-center rounded-full ring-2", BADGE_TONE[tone])} aria-hidden>
+    <span className={cn("ring-surface pointer-events-none absolute -right-1 -bottom-1 flex size-[18px] items-center justify-center rounded-full ring-2", BADGE_TONE[tone])} aria-hidden>
       <Icon className="size-2.5" strokeWidth={2.75} />
     </span>
   );
@@ -371,7 +373,7 @@ function ClusterBlock({ cluster, meId }: { cluster: Cluster; meId: Id<"users"> |
   return (
     <div className="border-bg border-t-[6px] first:border-t-0">
       {g && !g.deleted ? (
-        <Link to={`/groups/${g._id}`} className="hover:bg-surface-2/60 flex items-center gap-2 px-3.5 pt-2.5 pb-1.5">{head}</Link>
+        <Link to={`/groups/${g._id}`} className="hover:bg-surface-2/60 flex items-center gap-2 px-3.5 pt-2.5 pb-1.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset">{head}</Link>
       ) : (
         <div className="flex items-center gap-2 px-3.5 pt-2.5 pb-1.5">{head}</div>
       )}
@@ -435,13 +437,13 @@ function DateFilter({ period, custom, onChange }: { period: Period; custom: { fr
     <>
       <ul role="radiogroup" aria-label="Show activity from">
         {PERIODS.map((p) => (
-          <li key={p.value}>
+          <li key={p.value} role="none">
             <button
               type="button"
               role="radio"
               aria-checked={period === p.value}
               className={cn(
-                "flex w-full items-center justify-between text-left select-none",
+                "flex w-full items-center justify-between text-left outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset",
                 phone ? "border-line active:bg-surface-2 min-h-12 border-b px-4 text-subhead" : "hover:bg-surface-2 rounded-lg px-2.5 py-2 text-sm",
               )}
               onClick={() => { onChange(p.value); setOpen(false); }}
@@ -452,16 +454,17 @@ function DateFilter({ period, custom, onChange }: { period: Period; custom: { fr
           </li>
         ))}
       </ul>
-      <div className={cn(phone ? "safe-bottom px-4 pt-3 pb-4" : "border-line mt-1 border-t px-2.5 pt-2.5 pb-1")}>
+      <form onSubmit={(e) => { e.preventDefault(); onChange("custom", draft); setOpen(false); }} className={cn(phone ? "safe-bottom px-4 pt-3 pb-4" : "border-line mt-1 border-t px-2.5 pt-2.5 pb-1")}>
         <div className={cn("mb-1.5", phone ? "text-subhead" : "text-sm", period === "custom" && "text-brand")}>Custom range</div>
         <div className={cn("grid grid-cols-[2.5rem_1fr] items-center gap-x-2 gap-y-1.5", phone ? "text-subhead" : "text-footnote")}>
+          {/* Dark keeps the hairline of an Input (the fill alone is 1.1:1 on the menu), and only without focus: a plain dark: shadow would replace the focus line. */}
           <label htmlFor="activity-from" className="text-text-muted">From</label>
-          <Input id="activity-from" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none", phone ? "h-11" : "h-8 pointer-fine:text-footnote")} value={toDateInputValue(draft.from)} max={toDateInputValue(draft.to)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, from: fromDateInputValue(e.target.value, d.from) }))} />
+          <Input id="activity-from" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none dark:not-focus-within:shadow-ring", phone ? "h-11" : "h-8 pointer-fine:text-footnote")} value={toDateInputValue(draft.from)} max={toDateInputValue(draft.to)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, from: fromDateInputValue(e.target.value, d.from) }))} />
           <label htmlFor="activity-to" className="text-text-muted">To</label>
-          <Input id="activity-to" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none", phone ? "h-11" : "h-8 pointer-fine:text-footnote")} value={toDateInputValue(draft.to)} min={toDateInputValue(draft.from)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, to: fromDateInputValue(e.target.value, d.to) }))} />
+          <Input id="activity-to" type="date" className={cn("bg-surface-2 min-w-0 rounded-lg px-2 shadow-none dark:not-focus-within:shadow-ring", phone ? "h-11" : "h-8 pointer-fine:text-footnote")} value={toDateInputValue(draft.to)} min={toDateInputValue(draft.from)} onChange={(e) => e.target.value && setDraft((d) => ({ ...d, to: fromDateInputValue(e.target.value, d.to) }))} />
         </div>
-        <Button size={phone ? "lg" : "sm"} className={cn("mt-2 w-full", phone && "h-11")} onClick={() => { onChange("custom", draft); setOpen(false); }}>Apply range</Button>
-      </div>
+        <Button type="submit" size={phone ? "lg" : "sm"} className={cn("mt-2 w-full", phone && "h-11")}>Apply range</Button>
+      </form>
     </>
   );
   if (phone) {
@@ -489,43 +492,67 @@ function DateFilter({ period, custom, onChange }: { period: Period; custom: { fr
 }
 
 const PAGE = 40;
+// The filters and pages each history entry had, so Back from an expense lands where the list was left (see ScrollRestoration in App.tsx).
+// shortcut: kept in memory, so a reload starts from the first page again, as the paged lists do; keep it in sessionStorage if that matters.
+const kept = new Map<string, { kind: Kind | "all"; period: Period; custom: { from: number; to: number }; cursors: number[]; after?: number; before?: number }>();
 
 export function ActivityPage() {
+  // Back or Forward between two visits of this page (the palette while here, the Back button's list) stays on this route, so nothing remounts: a new instance then starts from what that entry kept. A link to this page while on it keeps the instance.
+  return <ActivityFeed key={usePopCount()} />;
+}
+
+function ActivityFeed() {
   const me = useMe();
-  const [kind, setKind] = useState<Kind | "all">("all");
-  const [period, setPeriod] = useState<Period>("any");
-  const [custom, setCustom] = useState(() => ({ from: startOfToday().getTime(), to: startOfToday().getTime() }));
-  const [cursors, setCursors] = useState<number[]>([]);
-  // Pages fetched by "Show more", kept as they land: `more` only ever holds the newest one.
-  const [extra, setExtra] = useState<Item[]>([]);
-  const landed = useRef<number | null>(null);
+  // Per account and per emptying of the offline store, as in usePagedExpenses: the pages kept before a sign-out are no longer on the device.
+  const entry = `${useOffline().store.wipes} ${me?._id} ${useLocation().key}`;
+  // A record is only good for the date range its pages were read under: "Today" kept before midnight starts as a new visit after it, from pages that are on the device.
+  const [was] = useState(() => {
+    const w = kept.get(entry);
+    const now = w && periodRange(w.period, w.custom);
+    return w && now?.after === w.after && now?.before === w.before ? w : undefined;
+  });
+  const [kind, setKind] = useState<Kind | "all">(was?.kind ?? "all");
+  const [period, setPeriod] = useState<Period>(was?.period ?? "any");
+  const [custom, setCustom] = useState(() => was?.custom ?? { from: startOfToday().getTime(), to: startOfToday().getTime() });
   const range = useMemo(() => periodRange(period, custom), [period, custom]);
-  const filterArgs = { kind: kind === "all" ? undefined : kind, after: range.after };
+  const [cursors, setCursors] = useState<number[]>(was?.cursors ?? []);
 
-  const first = useQuery(api.activity.feed, { limit: PAGE, before: range.before, ...filterArgs });
-  const more = useQuery(api.activity.feed, cursors.length > 0 ? { limit: PAGE, before: cursors[cursors.length - 1], ...filterArgs } : "skip");
-  const firstShown = useLastDefined(first);
+  // Every page on show is a live subscription, as in usePagedExpenses, so Back finds them all in the offline store's memory.
+  const pages = useQueries(api.activity.feed, feedPages(range, cursors, PAGE).map((p) => ({ ...p, kind: kind === "all" ? undefined : kind })));
+  // Under the pin the first page is read by other arguments, so the unpinned one stays subscribed too: its copy on this device is what a list with these filters starts from next time (offline too).
+  useQuery(api.activity.feed, cursors.length > 0 ? { ...feedPages(range, [], PAGE)[0], kind: kind === "all" ? undefined : kind } : "skip");
+  // A new visit starts with no filter, so under one the plain first page stays subscribed as well.
+  const plain = useQuery(api.activity.feed, kind !== "all" || period !== "any" ? { limit: PAGE } : "skip");
   const markRead = useMutation(api.activity.markAllRead);
-  // Rows unread when the page opened keep their highlight: marking them read (below) must not strip it before it is seen.
-  const unreadAtOpen = useRef<Set<string> | null>(null);
-  if (first && !unreadAtOpen.current) unreadAtOpen.current = new Set(first.items.filter((i) => !i.read).map((i) => i._id));
+  // Rows that come in unread keep their highlight while the page is open: marking them read (below) must not strip it before it is seen.
+  // Collected as pages come in, not once: the first page kept on this device (as the last visit left it, as a rule all read) renders before the server's.
+  // shortcut: a row that arrives while a mark-read is on its way is laid over as read (offline/overlay.ts) before it is seen here, so it shows plain; read the server's own flag if that matters.
+  // shortcut: the copy on this device can hold a row left unread here and read since (on another device, or by a mark-read that finished after the page was left), so it is highlighted once more; collect from the server's answer only if that matters.
+  const seenUnread = useRef(new Set<string>());
+  // From the plain first page too: marking read covers the rows a filter hides, and they would show plain once it is cleared.
+  for (const p of [...pages, plain]) for (const i of p?.items ?? []) if (!i.read) seenUnread.current.add(i._id);
+  // On any page on show: an unread row can sit under a page of one's own changes.
+  const anyUnread = pages.some((p) => p?.items.some((i) => !i.read));
+  // Failing to mark read only leaves the badge until next time: a refused change is dropped and its rows show unread again, so asking each time would never end.
+  const gaveUp = useRef(false);
   useEffect(() => {
-    // Failing to mark read only leaves the badge until next time.
-    if (first && first.items.some((i) => !i.read)) markRead().catch(() => {});
-  }, [first, markRead]);
-  useEffect(() => {
-    const cursor = cursors[cursors.length - 1];
-    if (!more || cursor === undefined || landed.current === cursor) return;
-    landed.current = cursor;
-    setExtra((x) => [...x, ...more.items]);
-  }, [more, cursors]);
+    if (anyUnread && !gaveUp.current) markRead().then(() => { gaveUp.current = false; }, () => { gaveUp.current = true; });
+  }, [anyUnread, markRead]);
 
+  // A second page re-reads the first (it gains its pin) and a new filter reads its own first page: until every page is in, the list stays as it was.
+  const all = useMemo(() => (pages.every(Boolean) ? pages.flatMap((p) => p?.items ?? []) : undefined), [pages]);
+  const shown = useLastDefined(all);
+  // Kept once every page is in, not when one is asked for: only pages already in the offline store's memory render in the first commit, which is when the scroll is restored.
+  useEffect(() => {
+    if (all) kept.set(entry, { kind, period, custom, cursors, after: range.after, before: range.before });
+  }, [entry, all, kind, period, custom, cursors, range]);
   const items = useMemo(() => {
-    if (!firstShown) return undefined;
-    const keep = unreadAtOpen.current;
-    return [...firstShown.items, ...extra].map((it) => (keep?.has(it._id) ? { ...it, read: false } : it));
-  }, [firstShown, extra]);
-  const last = cursors.length > 0 ? more : first;
+    const keep = seenUnread.current;
+    return shown?.map((it) => (keep.has(it._id) ? { ...it, read: false } : it));
+  }, [shown]);
+  const last = pages[pages.length - 1];
+  // The next page is on its way: the button stays (disabled) and the count keeps its "+", instead of both dropping out until it lands.
+  const loadingMore = cursors.length > 0 && !all;
   const days = useMemo(() => (items ? groupByDay(items) : []), [items]);
   const filtered = kind !== "all" || period !== "any";
 
@@ -534,8 +561,6 @@ export function ActivityPage() {
     if (next.period !== undefined) setPeriod(next.period);
     if (next.custom !== undefined) setCustom(next.custom);
     setCursors([]);
-    setExtra([]);
-    landed.current = null;
   };
   const noun = (n: number) => { const k = KINDS.find((x) => x.value === kind) ?? KINDS[0]; return n === 1 ? k.noun[0] : k.noun[1]; };
 
@@ -543,7 +568,8 @@ export function ActivityPage() {
     <div className="max-w-2xl">
       <PageHeader title="Recent activity" />
 
-      <div className="no-scrollbar -mx-4 mb-4 flex snap-x snap-proximity items-center gap-2 overflow-x-auto overscroll-x-contain px-4 sm:mx-0 sm:px-0" role="toolbar" aria-label="Filter activity">
+      {/* Padded on every side and pulled back by the same margin: a scroller clips what a chip draws outside itself, its focus outline included. */}
+      <div className="no-scrollbar -mx-4 -mt-1.5 mb-2.5 flex snap-x snap-proximity items-center gap-2 overflow-x-auto overscroll-x-contain px-4 py-1.5 sm:-mx-1.5 sm:px-1.5" role="toolbar" aria-label="Filter activity">
         <DateFilter period={period} custom={custom} onChange={(p, c) => select({ period: p, custom: c })} />
         <span className="bg-line-strong mx-0.5 h-5 w-px shrink-0" aria-hidden />
         {KINDS.map((k) => (
@@ -554,10 +580,10 @@ export function ActivityPage() {
       {filtered && items && items.length > 0 ? (
         <div className="text-text-muted mb-3 flex items-center justify-between px-1 text-footnote">
           <span>
-            <span className="text-text font-semibold">{items.length}{last?.nextBefore ? "+" : ""}</span> {noun(items.length)}
+            <span className="text-text font-semibold">{items.length}{last?.nextBefore || loadingMore ? "+" : ""}</span> {noun(items.length)}
             {period !== "any" ? <> · {periodLabel(period, custom)}</> : null}
           </span>
-          <button type="button" className="text-brand inline-flex items-center gap-1 font-semibold hover:underline" onClick={() => select({ kind: "all", period: "any" })}>
+          <button type="button" className="text-brand relative inline-flex items-center gap-1 font-semibold after:absolute after:-inset-x-3 after:-inset-y-3.5 pointer-fine:after:hidden hover:underline" onClick={() => select({ kind: "all", period: "any" })}>
             <X className="size-3.5" /> Clear
           </button>
         </div>
@@ -569,7 +595,7 @@ export function ActivityPage() {
         filtered ? (
           <EmptyState
             icon={Activity}
-            title={`No ${noun(2)} ${period === "any" ? "yet" : periodLabel(period, custom).toLowerCase()}`}
+            title={`No ${noun(2)} ${period === "any" ? "yet" : period === "custom" ? periodLabel(period, custom) : periodLabel(period, custom).toLowerCase()}`}
             description="Try a wider date range or a different type."
             action={
               <div className="flex gap-2">
@@ -582,14 +608,14 @@ export function ActivityPage() {
           <EmptyState icon={Activity} title="No activity yet" description="When you or your friends add expenses, settle up or change a group, it shows up here." />
         )
       ) : (
-        <div className={cn("flex flex-col gap-5", first === undefined && "opacity-60 transition-opacity")}>
+        <div className={cn("flex flex-col gap-5", !all && !loadingMore && "opacity-60 transition-opacity")}>
           {days.map((d) => <DaySection key={d.key} day={d} meId={me?._id} />)}
         </div>
       )}
-      {last?.nextBefore ? (
+      {last?.nextBefore || loadingMore ? (
         <div className="flex justify-center py-4">
-          <Button variant="outline" size="sm" onClick={() => setCursors((c) => [...c, last.nextBefore as number])}>
-            Show more
+          <Button variant="outline" size="sm" disabled={loadingMore} onClick={() => last?.nextBefore && setCursors((c) => [...c, last.nextBefore as number])}>
+            {loadingMore ? "Loading…" : "Show more"}
           </Button>
         </div>
       ) : null}

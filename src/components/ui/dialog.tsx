@@ -1,4 +1,5 @@
 import * as React from "react"
+import { OpenerContext, useOpener, useReturnFocus } from "@/lib/return-focus"
 import { cn } from "@/lib/utils"
 import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
@@ -6,9 +7,16 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { Button } from "@/components/ui/button"
 
 function Dialog({
+  children,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  // What had focus when the dialog opened, for DialogContent to hand back on close (lib/return-focus).
+  const opener = useOpener(props.open)
+  return (
+    <DialogPrimitive.Root data-slot="dialog" {...props}>
+      <OpenerContext value={opener}>{children}</OpenerContext>
+    </DialogPrimitive.Root>
+  )
 }
 
 function DialogTrigger({
@@ -53,13 +61,16 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const returnFocus = useReturnFocus()
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onCloseAutoFocus={returnFocus}
         className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl bg-surface p-6 shadow-pop duration-200 ease-out-strong outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97] sm:max-w-lg",
+          // Centred and sized on whole pixels (index.css, "Whole pixels for dialogs and sheets").
+          "fixed top-(--dialog-center) left-(--dialog-center) z-50 grid h-(--h-content) w-full max-w-[calc(100%-2rem)] translate-x-(--dialog-back) translate-y-(--dialog-back) gap-4 rounded-2xl bg-surface p-6 shadow-pop duration-200 ease-out-strong outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=closed]:duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97] sm:max-w-lg",
           className
         )}
         {...props}
@@ -68,7 +79,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="pressable text-text-faint hover:bg-surface-2 hover:text-text absolute top-4 right-4 flex size-7 items-center justify-center rounded-lg coarse:top-2 coarse:right-2 coarse:size-11 outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="pressable hit-40 text-text-faint hover:bg-surface-2 hover:text-text absolute top-4 right-4 flex size-7 items-center justify-center rounded-lg coarse:top-2 coarse:right-2 coarse:size-11 outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
             <span className="sr-only">Close</span>

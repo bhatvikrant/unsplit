@@ -59,7 +59,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-bg shadow-pop ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=closed]:animate-out data-[state=closed]:duration-250 data-[state=open]:animate-in data-[state=open]:duration-350",
+          "fixed z-50 flex flex-col gap-4 bg-bg shadow-pop outline-none ease-[cubic-bezier(0.32,0.72,0,1)] data-[state=closed]:animate-out data-[state=closed]:duration-250 data-[state=open]:animate-in data-[state=open]:duration-350",
           side === "right" &&
             "inset-y-0 right-0 h-full w-3/4 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
           side === "left" &&
@@ -74,7 +74,7 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="pressable text-text-faint hover:bg-surface-2 hover:text-text absolute top-[max(1rem,env(safe-area-inset-top))] right-4 flex size-7 items-center justify-center rounded-lg coarse:top-[max(0.5rem,env(safe-area-inset-top))] coarse:right-2 coarse:size-11 outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none">
+          <SheetPrimitive.Close className="pressable hit-40 text-text-faint hover:bg-surface-2 hover:text-text absolute top-[max(1rem,env(safe-area-inset-top))] right-4 flex size-7 items-center justify-center rounded-lg coarse:top-[max(0.5rem,env(safe-area-inset-top))] coarse:right-2 coarse:size-11 outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none">
             <XIcon className="size-4" />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>

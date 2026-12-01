@@ -65,68 +65,71 @@ export const sendForActivity = internalAction({
     const prefKey = PREF_FOR_TYPE[c.activity.type];
     if (!prefKey) return;
     const where = c.groupName ? ` in ${c.groupName}` : "";
+    // The body is HTML and layout() inserts it as is, so the names in it are escaped. The subject stays plain text.
+    const who = escapeHtml(c.actorName);
+    const whereHtml = escapeHtml(where);
     const amount = c.expense ? formatMoney(c.expense.amountMinor, c.expense.currency) : "";
     let subject = "";
     let body = "";
     let link = siteUrl();
     switch (c.activity.type) {
       case "expense_added":
-        subject = `${c.actorName} added "${c.expense?.description}" (${amount})${where}`;
-        body = `${c.actorName} added an expense${where}: <strong>${escapeHtml(c.expense?.description ?? "")}</strong> for ${amount}.`;
+        subject = `${c.actorName} added “${c.expense?.description}” (${amount})${where}`;
+        body = `${who} added an expense${whereHtml}: <strong>${escapeHtml(c.expense?.description ?? "")}</strong> for ${amount}.`;
         link = `${siteUrl()}/expenses/${c.expense?.id}`;
         break;
       case "expense_updated":
-        subject = `${c.actorName} updated "${c.expense?.description}"${where}`;
-        body = `${c.actorName} changed <strong>${escapeHtml(c.expense?.description ?? "")}</strong>${where}. It is now ${amount}.`;
+        subject = `${c.actorName} updated “${c.expense?.description}”${where}`;
+        body = `${who} changed <strong>${escapeHtml(c.expense?.description ?? "")}</strong>${whereHtml}. It is now ${amount}.`;
         link = `${siteUrl()}/expenses/${c.expense?.id}`;
         break;
       case "expense_deleted":
-        subject = `${c.actorName} deleted "${c.expense?.description}"${where}`;
-        body = `${c.actorName} deleted <strong>${escapeHtml(c.expense?.description ?? "")}</strong> (${amount})${where}. You can restore it from Deleted items.`;
+        subject = `${c.actorName} deleted “${c.expense?.description}”${where}`;
+        body = `${who} deleted <strong>${escapeHtml(c.expense?.description ?? "")}</strong> (${amount})${whereHtml}. You can restore it from Deleted items.`;
         break;
       case "expense_restored":
-        subject = `${c.actorName} restored "${c.expense?.description}"${where}`;
-        body = `${c.actorName} restored <strong>${escapeHtml(c.expense?.description ?? "")}</strong>${where}.`;
+        subject = `${c.actorName} restored “${c.expense?.description}”${where}`;
+        body = `${who} restored <strong>${escapeHtml(c.expense?.description ?? "")}</strong>${whereHtml}.`;
         break;
       case "payment_recorded":
         subject = `${c.actorName} recorded a payment of ${amount}${where}`;
-        body = `${c.actorName} recorded a payment of <strong>${amount}</strong>${where}.`;
+        body = `${who} recorded a payment of <strong>${amount}</strong>${whereHtml}.`;
         link = `${siteUrl()}/expenses/${c.expense?.id}`;
         break;
       case "payment_deleted":
         subject = `${c.actorName} removed a payment of ${amount}${where}`;
-        body = `${c.actorName} removed a payment of ${amount}${where}.`;
+        body = `${who} removed a payment of ${amount}${whereHtml}.`;
         break;
       case "comment_added":
-        subject = `${c.actorName} commented on "${c.expense?.description}"`;
-        body = `${c.actorName} wrote: <em>${escapeHtml(String((c.activity.payload as { content?: string })?.content ?? ""))}</em>`;
+        subject = `${c.actorName} commented on “${c.expense?.description}”`;
+        body = `${who} wrote: <em>${escapeHtml(String((c.activity.payload as { content?: string })?.content ?? ""))}</em>`;
         link = `${siteUrl()}/expenses/${c.expense?.id}`;
         break;
       case "member_added":
       case "group_created":
         subject = `${c.actorName} added you to ${c.groupName}`;
-        body = `${c.actorName} added you to the group <strong>${escapeHtml(c.groupName ?? "")}</strong>.`;
+        body = `${who} added you to the group <strong>${escapeHtml(c.groupName ?? "")}</strong>.`;
         link = `${siteUrl()}/groups/${c.activity.groupId}`;
         break;
       case "group_deleted":
         subject = `${c.actorName} deleted ${c.groupName}`;
-        body = `${c.actorName} deleted the group <strong>${escapeHtml(c.groupName ?? "")}</strong>. It can be restored from Deleted items.`;
+        body = `${who} deleted the group <strong>${escapeHtml(c.groupName ?? "")}</strong>. It can be restored from Deleted items.`;
         break;
       case "friend_added":
         subject = `${c.actorName} added you as a friend on UnSplit`;
-        body = `${c.actorName} added you as a friend. You can now share expenses.`;
+        body = `${who} added you as a friend. You can now share expenses.`;
         link = `${siteUrl()}/friends/${c.activity.actorId}`;
         break;
       case "currency_converted":
         subject = `${c.actorName} converted expenses${where} to one currency`;
-        body = `${c.actorName} converted all expenses${where} to ${escapeHtml(String((c.activity.payload as { target?: string })?.target ?? ""))}. Balances may have changed slightly.`;
+        body = `${who} converted all expenses${whereHtml} to ${escapeHtml(String((c.activity.payload as { target?: string })?.target ?? ""))}. Balances may have changed slightly.`;
         break;
       default:
         return;
     }
     for (const r of c.recipients) {
       if (!r.prefs[prefKey]) continue;
-      await sendEmail(ctx, { kind: "activity", to: r.email, subject, text: `${subject}\n\n${link}`, html: layout(subject, body, link, "Open in UnSplit") });
+      await sendEmail(ctx, { kind: "activity", to: r.email, subject, text: `${subject}\n\n${link}`, html: layout(subject, body, link, "Open in UnSplit", true) });
     }
   },
 });

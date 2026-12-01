@@ -6,7 +6,7 @@ import type { Style } from "@convex/schema";
  * text (the active tab, links) on the page. On the light page the darker one with white text; on the dark
  * page the brighter one with ink text. Every pairing is at least 4.5:1, measured on the stone page, a tinted
  * one and the raised surface (a step darker than unmoney's, whose page is white). index.css derives the rest
- * of the brand family (hover, soft, ink, ring, hero) from --brand; "green" is the stock brand, left to index.css.
+ * of the brand family (hover, soft, ink, hero) from --brand; "green" is the stock brand, left to index.css.
  */
 export const ACCENTS: Record<Style["accent"], { label: string; light: string; dark: string }> = {
   green: { label: "Forest", light: "#1f7a55", dark: "#3fb47a" },

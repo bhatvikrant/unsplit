@@ -26,7 +26,7 @@ export const scan = action({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new ConvexError("You need to be signed in");
     const key = process.env.ANTHROPIC_API_KEY;
-    if (!key) throw new ConvexError("Receipt scanning isn't set up on this deployment (ANTHROPIC_API_KEY missing)");
+    if (!key) throw new ConvexError("Receipt scanning isn’t set up on this deployment (ANTHROPIC_API_KEY missing)");
     await enforceLimit(ctx, "receiptScan", userId, "Receipt scanning");
     const blob = await ctx.storage.get(storageId);
     if (!blob) throw new ConvexError("Receipt image not found");
@@ -68,7 +68,7 @@ export const scan = action({
     try {
       parsed = JSON.parse(jsonText.slice(jsonText.indexOf("{"), jsonText.lastIndexOf("}") + 1));
     } catch {
-      throw new ConvexError("Couldn't read that receipt. Try a clearer photo.");
+      throw new ConvexError("Couldn’t read that receipt. Try a clearer photo.");
     }
     const currency = (typeof parsed.currency === "string" && parsed.currency.length === 3 ? parsed.currency.toUpperCase() : null) ?? fallbackCurrency ?? "USD";
     const dec = currencyDecimals(currency);

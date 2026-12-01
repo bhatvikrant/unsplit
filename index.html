@@ -8,15 +8,22 @@
     <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#131210" media="(prefers-color-scheme: dark)" />
     <!-- Dark mode is a class on <html>: the mode chosen on the Style page (src/lib/theme.ts caches it here)
-         or, on "system", the device's. Set before the first paint, so the page never flashes the other theme while the app loads. -->
+         or, on "system", the device's. The page tint and true black come from the same cache (hues as in
+         lib/theme.ts). All set before the first paint, so the page never flashes the stock look while the app loads. -->
     <script>
       try {
-        var t = JSON.parse(localStorage.getItem("unsplit:style") || "{}").theme;
-        if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+        var s = JSON.parse(localStorage.getItem("unsplit:style") || "{}"), h = document.documentElement, t = s.theme;
+        if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) h.classList.add("dark");
+        var hue = { sand: 80, sage: 155, mist: 245, rose: 10 }[s.tint];
+        if (hue !== undefined) { h.dataset.tint = ""; h.style.setProperty("--tint-h", hue); }
+        if (s.trueBlack) h.dataset.black = "";
       } catch (e) {}
     </script>
     <!-- Open the connection to the Convex deployment while the bundle is still downloading. -->
     <link rel="preconnect" href="%VITE_CONVEX_URL%" />
+    <!-- The Latin cut of Geist is on every screen, the boot wordmark below included, but the browser only
+         learns of it from the stylesheet. Vite rewrites this href to the hashed /assets file the CSS uses. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2" />
     <!-- Installed on a phone: full screen, our own title. The status bar is a solid strip in the
          theme colour above the page ("default"): with "black-translucent" the page ran under it and
          iOS 26 frosts that strip with a blur over whatever scrolls beneath, which looked broken. -->
@@ -27,12 +34,26 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="description" content="UnSplit: split shared expenses with friends, flatmates and travel groups. Free, no limits." />
     <title>UnSplit</title>
+    <!-- Link previews. The image is the full-bleed icon: chat apps flatten transparency to black, which
+         would blacken the rounded icon's corners. No og:url: this file answers every path, and a fixed
+         one would point a shared invite link at the home page. -->
+    <meta property="og:site_name" content="UnSplit" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="UnSplit" />
+    <meta property="og:description" content="Split shared expenses with friends, flatmates and travel groups. Free, no limits." />
+    <meta property="og:image" content="https://unsplit.vikrantbhat.com/icon-maskable-512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta name="twitter:card" content="summary" />
     <!-- Boot screen: the same pulsing logo as FullPageLoader, drawn from this file alone so a slow
          connection shows the app (in the right theme) while the ~350 KB bundle downloads, instead of
          a blank page for several seconds. React replaces it on its first render. -->
     <style>
       html { background: #f6f5f1; color: #1b1a17; }
       html.dark { background: #131210; color: #f3f1ec; }
+      html[data-tint] { background: oklch(0.965 0.014 var(--tint-h)); }
+      html.dark[data-tint] { background: oklch(0.185 0.014 var(--tint-h)); }
+      html.dark[data-black] { background: #000; }
       .boot { display: flex; min-height: 100vh; min-height: 100dvh; align-items: center; justify-content: center; }
       .boot-mark { display: inline-flex; align-items: center; gap: 10px; animation: boot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; font: 600 17px/1.5 "Geist Variable", system-ui, -apple-system, sans-serif; letter-spacing: -0.025em; }
       .boot-mark svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12)); }

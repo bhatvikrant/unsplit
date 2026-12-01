@@ -19,7 +19,7 @@ test("adds an expense and a comment offline, then syncs when back online", async
   if (withServiceWorker) await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
 
   await context.setOffline(true);
-  await expect(page.getByTestId("offline-banner")).toContainText("You're offline");
+  await expect(page.getByTestId("offline-banner")).toContainText("You’re offline");
 
   const dialog = await openAddExpense(page);
   await dialog.getByLabel("Description", { exact: true }).fill("Offline dinner");
@@ -76,7 +76,7 @@ test("deleting offline moves the expense to deleted items and the server agrees 
   await expect(page.getByRole("heading", { name: "Taxi home" })).toBeVisible();
 
   await context.setOffline(true);
-  await expect(page.getByTestId("offline-banner")).toContainText("You're offline");
+  await expect(page.getByTestId("offline-banner")).toContainText("You’re offline");
   await page.getByRole("button", { name: "Delete expense" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("Deleted").last()).toBeVisible();

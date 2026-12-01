@@ -36,9 +36,9 @@ export const recurringReminders = internalAction({
       await sendEmail(ctx, {
         kind: "activity",
         to: r.to,
-        subject: `Heads up: "${r.description}" (${amount}) posts tomorrow`,
-        text: `Hi ${r.name}, the recurring expense "${r.description}" for ${amount} will be added tomorrow.`,
-        html: layout("A recurring expense posts tomorrow", `<p>The recurring expense <strong>${escapeHtml(r.description)}</strong> for <strong>${amount}</strong> will be added tomorrow.</p>`, `${siteUrl()}/expenses/${r.expenseId}`, "View expense"),
+        subject: `Heads up: “${r.description}” (${amount}) posts tomorrow`,
+        text: `Hi ${r.name}, the recurring expense “${r.description}” for ${amount} will be added tomorrow.`,
+        html: layout("A recurring expense posts tomorrow", `<p>The recurring expense <strong>${escapeHtml(r.description)}</strong> for <strong>${amount}</strong> will be added tomorrow.</p>`, `${siteUrl()}/expenses/${r.expenseId}`, "View expense", true),
       });
     }
   },

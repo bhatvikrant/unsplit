@@ -1,4 +1,4 @@
-import { Authenticated, Unauthenticated, useMutation, useQuery } from "@/lib/convex";
+import { Authenticated, Unauthenticated, useMutation, useOfflineStatus, useQuery } from "@/lib/convex";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -12,20 +12,21 @@ export function Join() {
   const { code = "" } = useParams();
   const info = useQuery(api.groups.inviteInfo, { code });
   const join = useMutation(api.groups.joinByCode);
+  const { offline } = useOfflineStatus();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
       <Link to="/" className="mb-8">
         <Logo size={30} />
       </Link>
       <div className="card w-full max-w-sm p-6 text-center">
         {info === undefined ? (
-          <p className="text-text-muted text-sm">Checking this invite…</p>
+          <p className="text-text-muted text-sm">{offline ? "You’re offline. This invite will open when you’re back online." : "Checking this invite…"}</p>
         ) : info === null ? (
           <>
-            <h1 className="text-text text-lg font-semibold">This link doesn't work</h1>
+            <h1 className="text-text text-lg font-semibold">This link doesn’t work</h1>
             <p className="text-text-muted mt-2 text-sm">The invite may have been reset or the group deleted. Ask whoever sent it for a new link.</p>
             <Button className="mt-5" asChild>
               <Link to="/dashboard">Go to UnSplit</Link>
@@ -77,6 +78,6 @@ export function Join() {
           </>
         )}
       </div>
-    </div>
+    </main>
   );
 }
