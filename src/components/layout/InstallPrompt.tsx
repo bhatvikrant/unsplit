@@ -1,4 +1,4 @@
-import { Share, SquarePlus, X, type LucideIcon } from "lucide-react";
+import { EllipsisVertical, Share, SquarePlus, X, type LucideIcon } from "lucide-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Collapse } from "@/components/common/Misc";
 import { Button } from "@/components/ui/button";
@@ -17,8 +17,8 @@ function Step({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode 
   );
 }
 
-/** The iOS route: there is no install API, so walk the user through the Share menu. */
-export function AddToHomeScreenDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+/** Where there is no install API: the steps. On iOS (the default) through the Share menu, elsewhere through the browser's own menu. */
+export function AddToHomeScreenDialog({ open, onOpenChange, ios = true }: { open: boolean; onOpenChange: (open: boolean) => void; ios?: boolean }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm" size="fit" cancelLabel="Close">
@@ -26,15 +26,26 @@ export function AddToHomeScreenDialog({ open, onOpenChange }: { open: boolean; o
           <DialogTitle>Install UnSplit</DialogTitle>
           <DialogDescription>It then opens from your home screen like any other app, and works without a connection.</DialogDescription>
         </DialogHeader>
-        <ol className="mt-2 space-y-4">
-          <Step icon={Share}>
-            Tap <b>Share</b> in the browser’s toolbar.
-          </Step>
-          <Step icon={SquarePlus}>
-            Scroll down and choose <b>Add to Home Screen</b>, then tap <b>Add</b>.
-          </Step>
-        </ol>
-        <p className="text-text-faint mt-2 text-xs">On iPhone and iPad this works in Safari, and in Chrome or Edge on iOS 16.4 and later.</p>
+        {ios ? (
+          <>
+            <ol className="mt-2 space-y-4">
+              <Step icon={Share}>
+                Tap <b>Share</b> in the browser’s toolbar.
+              </Step>
+              <Step icon={SquarePlus}>
+                Scroll down and choose <b>Add to Home Screen</b>, then tap <b>Add</b>.
+              </Step>
+            </ol>
+            <p className="text-text-faint mt-2 text-xs">On iPhone and iPad this works in Safari, and in Chrome or Edge on iOS 16.4 and later.</p>
+          </>
+        ) : (
+          <ol className="mt-2 space-y-4">
+            <Step icon={EllipsisVertical}>Open your browser’s menu.</Step>
+            <Step icon={SquarePlus}>
+              Choose <b>Install app</b> or <b>Add to Home screen</b>.
+            </Step>
+          </ol>
+        )}
       </DialogContent>
     </Dialog>
   );

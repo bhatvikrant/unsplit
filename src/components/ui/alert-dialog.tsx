@@ -100,7 +100,8 @@ function AlertDialogFooter({
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
+        // 1fr 1fr rather than grid-cols-2 (minmax(0, 1fr)): a long label widens its button instead of overflowing it.
+        "flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-[1fr_1fr] sm:flex-row sm:justify-end",
         className
       )}
       {...props}
