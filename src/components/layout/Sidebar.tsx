@@ -6,6 +6,7 @@ import { GroupAvatar, UserAvatar } from "@/components/common/Avatars";
 import { BalanceChip } from "@/components/common/Money";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useFriends, useGroups } from "@/lib/hooks";
 import { useDesktop } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
@@ -54,8 +55,8 @@ function SectionHeading({ label, action, onAction }: { label: string; action: st
 }
 
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const groups = useQuery(api.groups.list);
-  const friends = useQuery(api.friends.list);
+  const groups = useGroups();
+  const friends = useFriends();
   const unread = useQuery(api.activity.unreadCount);
   const dialogs = useDialogs();
   // In the phone menu these open a dialog, so the menu closes first, as it does for a link.

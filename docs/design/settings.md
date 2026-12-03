@@ -1,6 +1,6 @@
 # Settings rows
 
-Source: `src/pages/Group.tsx:630` (rows in a `Section`), `src/pages/Account.tsx:60`
+Source: `src/pages/Group.tsx:641` (rows in a `Section`), `src/pages/Account.tsx:61`
 (`MenuSection`, `LinkRow`, `StaticRow`). Controls are in [forms.md](forms.md) and
 [pickers.md](pickers.md); `Section` is in [layout.md](layout.md).
 
@@ -16,7 +16,7 @@ Label and hint at the left, one control at the right. The control is a `Switch s
 a `Picker className="w-32 shrink-0"`, or a `Button size="sm"`.
 
 ```tsx
-// Correct: src/pages/Group.tsx:631
+// Correct: src/pages/Group.tsx:642
 <div className="flex items-center justify-between gap-3 p-4 text-sm">
   <span>
     <span className="font-medium">Delete this group</span>
@@ -32,9 +32,9 @@ a `Picker className="w-32 shrink-0"`, or a `Button size="sm"`.
 
 - A row holds one control. Two controls means two rows.
 - A setting applies the moment it changes; there is no Save button on a settings page. A
-  failed save is `toast.error(errorMessage(e))` (`src/pages/Account.tsx:601`).
+  failed save is `toast.error(errorMessage(e))` (`src/pages/Account.tsx:603`).
 - A control that does not apply right now is not rendered, never shown disabled
-  (`src/pages/Account.tsx:455` drops True black while the theme is Light).
+  (`src/pages/Account.tsx:457` drops True black while the theme is Light).
 - A destructive row goes in its own `Section title="Danger zone"`, last on the page, with a
   `Button variant="destructive" size="sm"` that asks through `useConfirm()` (overlays.md).
 
@@ -52,7 +52,7 @@ Account adds its rows in that file. A second file that needs them exports them f
 `Account.tsx` and imports them; never paste a copy.
 
 ```tsx
-// Correct: src/pages/Account.tsx:456
+// Correct: src/pages/Account.tsx:458
 <StaticRow label="True black" hint="A pure black page in dark mode" right={<Switch size="touch" aria-label="True black" checked={s.trueBlack} onCheckedChange={(v) => save({ trueBlack: v })} />} />
 
 // Incorrect: a second row component with the same look, written in the new page

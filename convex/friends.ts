@@ -20,7 +20,12 @@ export const list = query({
     const byFriend = new Map(friendships.map((f) => [otherOf(f, me), f]));
     const [balances, users] = await Promise.all([computeUserBalances(ctx, me), publicUsers(ctx, [...byFriend.keys()], me)]);
     return users
-      .map((u) => ({ user: u, balances: mapToRecord(balances.byFriend.get(u._id)), lastActivityAt: byFriend.get(u._id)?.lastActivityAt ?? 0 }))
+      .map((u) => {
+        const rec = mapToRecord(balances.byFriend.get(u._id));
+        // An archived friend is back in the lists for as long as there is a balance with them.
+        const archived = Boolean(byFriend.get(u._id)?.archivedBy?.includes(me)) && Object.values(rec).every((v) => v === 0);
+        return { user: u, balances: rec, archived, lastActivityAt: byFriend.get(u._id)?.lastActivityAt ?? 0 };
+      })
       .sort((a, b) => a.user.name.localeCompare(b.user.name));
   },
 });
@@ -49,6 +54,7 @@ export const get = query({
       breakdown,
       pairKey: friendship.pairKey,
       since: friendship._creationTime,
+      archived: Boolean(friendship.archivedBy?.includes(me)),
     };
   },
 });
@@ -89,6 +95,17 @@ export const remove = mutation({
     const rec = mapToRecord(balances.byFriend.get(friendId));
     if (Object.keys(rec).length > 0) throw new ConvexError("Settle up before removing this friend");
     await ctx.db.delete(f._id);
+  },
+});
+
+/** Archive or unarchive a friend for the caller alone; the friend's own lists are untouched. */
+export const setArchived = mutation({
+  args: { friendId: v.id("users"), archived: v.boolean() },
+  handler: async (ctx, { friendId, archived }) => {
+    const me = await requireUserId(ctx);
+    const f = await assertFriends(ctx, me, friendId);
+    const others = (f.archivedBy ?? []).filter((id) => id !== me);
+    await ctx.db.patch(f._id, { archivedBy: archived ? [...others, me] : others });
   },
 });
 

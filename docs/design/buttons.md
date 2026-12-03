@@ -61,7 +61,7 @@ Sizes: `default`, `sm`, `lg`, `xs`, `icon`, `icon-sm`, `icon-xs`, `icon-lg`. Not
 | `default` | 36px | Page headers, dialog footers, the top bar, empty states. Omit the prop. |
 | `sm` | 32px | Any button inside a card, a row, a banner or a `Section`. 27 call sites. |
 | `lg` | 40px | The landing page's call to action, and a full-width submit in a phone sheet. |
-| `xs` | 24px | A button that appears on row hover (`pages/Dashboard.tsx:259`). |
+| `xs` | 24px | A button that appears on row hover (`pages/Dashboard.tsx:257`). |
 | `icon` | 36px square | Icon-only, standing alone (top bar, a field's trailing action). |
 | `icon-sm` | 32px square | Icon-only, inside a row or a card header. |
 | `icon-xs`, `icon-lg` | 24px, 40px square | Defined, 0 call sites. Do not use them. |
@@ -139,5 +139,5 @@ and `coarse:min-h-11`. If it is a rectangle with a label, it is a `Button`.
 ## Known gaps in the code (do not copy)
 
 - The top bar pairs `outline` with the primary (`layout/TopBar.tsx:81`) while page headers pair
-  `secondary` with it (`pages/Group.tsx:145`, `pages/Friend.tsx:60`). Follow the tree above.
+  `secondary` with it (`pages/Group.tsx:145`, `pages/Friend.tsx:61`). Follow the tree above.
 - `Button` accepts any `className`, so the type system does not stop a colour override.

@@ -1,6 +1,7 @@
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useConvex, useMutation, useOfflineStatus, useRequireOnline } from "@/lib/convex";
 import {
+  Archive,
   BarChart3,
   ChevronRight,
   CloudCheck,
@@ -197,6 +198,7 @@ export function AccountPage() {
         <LinkRow to="/expenses/recurring" icon={<Repeat />} label="Recurring expenses" hint="Rent, subscriptions, anything that repeats" />
         <LinkRow to="/charts" icon={<BarChart3 />} label="Spending charts" hint="Your share by month and category" />
         <LinkRow to="/trash" icon={<Trash2 />} label="Deleted items" hint="Restore expenses, groups and payments" />
+        <LinkRow to="/archived" icon={<Archive />} label="Archived" hint="Groups and friends you took out of your lists" />
       </MenuSection>
 
       <MenuSection title="Preferences">
