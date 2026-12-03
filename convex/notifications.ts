@@ -26,6 +26,10 @@ const PREF_FOR_TYPE: Record<string, PrefKey | null> = {
   member_left: null,
   simplify_toggled: null,
   reminder_sent: null,
+  group_archived: null,
+  group_unarchived: null,
+  friend_archived: null,
+  friend_unarchived: null,
 };
 
 export const activityContext = internalQuery({

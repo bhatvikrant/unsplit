@@ -286,7 +286,10 @@ export const setArchived = mutation({
     const me = await requireUserId(ctx);
     const m = await getMembership(ctx, groupId, me);
     if (!m) throw new ConvexError("You’re not in this group");
+    if (Boolean(m.archivedAt) === archived) return; // already so: a replayed call logs nothing twice
     await ctx.db.patch(m._id, { archivedAt: archived ? Date.now() : undefined });
+    // No recipients: archiving is the caller's alone, so only their feed shows it.
+    await logActivity(ctx, { type: archived ? "group_archived" : "group_unarchived", actorId: me, groupId, notify: false });
   },
 });
 

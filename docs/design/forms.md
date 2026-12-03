@@ -111,7 +111,7 @@ A switch with no visible label text has `aria-label` (`pages/Account.tsx:458`).
 
 Use for ticking items in a list (people in a split, friends to add). An on/off value with its
 own row is a `Switch`. The one other use is a one-line option tucked into another control's
-footer (`src/components/dialogs/AddExpenseDialog.tsx:644`); never give a checkbox a row of its
+footer (`src/components/dialogs/AddExpenseDialog.tsx:645`); never give a checkbox a row of its
 own. No variants.
 Always inside a `<label>` that is 44px tall on touch: `coarse:min-h-11`, or `min-h-11` in a sheet.
 

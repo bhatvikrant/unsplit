@@ -134,7 +134,5 @@ hero: one per app is what makes it read as the headline number.
 
 ## Known gaps in the code (do not copy)
 
-- `pages/ActivityPage.tsx:92` puts `text-warning` on `bg-warning-soft`. The pair is
-  `bg-warning-soft text-warning-ink` (`layout/OfflineBanner.tsx:31`).
-- `dialogs/AddExpenseDialog.tsx:517` uses `text-text-faint/75`; `pages/Auth.tsx:119` uses `text-text/80`.
+- `dialogs/AddExpenseDialog.tsx:518` uses `text-text-faint/75`; `pages/Auth.tsx:119` uses `text-text/80`.
 - `components/common/Avatars.tsx:23` holds a five-hex avatar palette for `boring-avatars`.

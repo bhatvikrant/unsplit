@@ -27,4 +27,8 @@ test("archive: a group and a friend leave the lists, and come back", async ({ pa
   await dialog.getByLabel("Description").fill("Coffee");
   await saveExpense(page, dialog);
   await expect(bea).toBeVisible();
+
+  // Each of the three is in the person's own activity.
+  await page.goto("/activity");
+  for (const line of ["You archived the group", "You unarchived the group", "You archived Bea"]) await expect(page.getByText(line)).toBeVisible();
 });

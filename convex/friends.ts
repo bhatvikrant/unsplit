@@ -104,8 +104,11 @@ export const setArchived = mutation({
   handler: async (ctx, { friendId, archived }) => {
     const me = await requireUserId(ctx);
     const f = await assertFriends(ctx, me, friendId);
+    if (Boolean(f.archivedBy?.includes(me)) === archived) return; // already so: a replayed call logs nothing twice
     const others = (f.archivedBy ?? []).filter((id) => id !== me);
     await ctx.db.patch(f._id, { archivedBy: archived ? [...others, me] : others });
+    // To the caller only: the friend is not told.
+    await logActivity(ctx, { type: archived ? "friend_archived" : "friend_unarchived", actorId: me, subjectUserId: friendId, notify: false });
   },
 });
 
