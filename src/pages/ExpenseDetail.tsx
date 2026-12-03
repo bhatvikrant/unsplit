@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@/lib/convex";
-import { Pencil, Repeat, Send, Trash2, Undo2 } from "lucide-react";
+import { Pencil, Repeat, Send, Trash2, Undo2, Wallet } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, formatDate, relativeTime } from "@/lib/format";
+import { unMoneyEntryUrl } from "@/lib/handoff";
 import { useDocumentTitle, useMe } from "@/lib/hooks";
 import { isPlainEnter } from "@/lib/utils";
 import { useConfirm } from "@/components/common/ConfirmDialog";
@@ -200,6 +201,17 @@ export function ExpenseDetail() {
             ) : (
               <>You borrowed <Money minor={net} currency={e.currency} abs tone="negative" className="font-medium" /> on this.</>
             )}
+          </div>
+        ) : null}
+        {/* what you paid as an entry in UnMoney: its new-entry form opens filled in, to pick the payment method and category there */}
+        {mine && mine.paidMinor > 0 && !e.isPayment && !e.deletedAt ? (
+          <div className="flex items-center justify-between gap-3 border-t px-3 py-2 text-sm">
+            <span>You paid <Money minor={mine.paidMinor} currency={e.currency} className="font-medium" />.</span>
+            <Button variant="outline" size="sm" asChild>
+              <a href={unMoneyEntryUrl(e, mine.paidMinor, me?.defaultCurrency)} target="_blank" rel="noreferrer">
+                <Wallet /> Add to UnMoney
+              </a>
+            </Button>
           </div>
         ) : null}
         {e.splitSpec?.method === "itemized" ? (
