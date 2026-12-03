@@ -193,6 +193,8 @@ export default defineSchema({
     updatedAt: v.number(),
     deletedAt: v.optional(v.number()),
     deletedBy: v.optional(v.id("users")),
+    /** Who has this expense as an entry in their own UnMoney: it came from there, or they pressed "Add to UnMoney". Their page links to it. */
+    unMoneyBy: v.optional(v.array(v.id("users"))),
   })
     .index("by_group_date", ["groupId", "date"])
     .index("by_pair_date", ["pairKey", "date"])

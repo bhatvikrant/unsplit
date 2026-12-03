@@ -369,6 +369,7 @@ export const create = mutation({
       createdBy: me._id,
       updatedBy: me._id,
       updatedAt: Date.now(),
+      unMoneyBy: args.source ? [me._id] : undefined,
     });
     const expense = (await ctx.db.get(id))!;
     await writeShares(ctx, expense, shares);
@@ -380,6 +381,22 @@ export const create = mutation({
     });
     return id;
     });
+  },
+});
+
+/**
+ * The caller pressed "Add to UnMoney" on this expense, so from now on their page links to the entry there.
+ * shortcut: UnMoney cannot say whether the entry was saved (the apps share no data), so this is set on the press; the link still works either way, since UnMoney opens the entry it has for the expense, or its new-entry form when it has none.
+ */
+export const markInUnMoney = mutation({
+  args: { id: v.id("expenses") },
+  handler: async (ctx, { id }) => {
+    const me = await requireUserId(ctx);
+    const e = await ctx.db.get(id);
+    if (!e) throw new ConvexError("Expense not found");
+    await assertExpenseAccess(ctx, e, me);
+    if (e.unMoneyBy?.includes(me)) return;
+    await ctx.db.patch(id, { unMoneyBy: [...(e.unMoneyBy ?? []), me] });
   },
 });
 

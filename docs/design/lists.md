@@ -141,5 +141,5 @@ pass it everywhere except on a group's own page.
 Use to give a row in a custom list a swipe-left Delete on touch. `ExpenseList` already has
 it. Get `open` and `onOpenChange` from `useSwipedRow()` so only one row is open at a time,
 and call `swipe.close()` after the delete or its confirm. The call site to copy is
-`src/pages/ExpenseDetail.tsx:245`. A swipe is never the only way to delete: the row also has a
+`src/pages/ExpenseDetail.tsx:258`. A swipe is never the only way to delete: the row also has a
 visible control for mouse and keyboard.

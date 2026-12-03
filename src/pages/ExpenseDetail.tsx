@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from "@/lib/convex";
-import { Pencil, Repeat, Send, Trash2, Undo2, Wallet } from "lucide-react";
+import { isTempId, useMutation, useQuery } from "@/lib/convex";
+import { ExternalLink, Pencil, Repeat, Send, Trash2, Undo2, Wallet } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -31,6 +31,7 @@ export function ExpenseDetail() {
   const expense = useQuery(api.expenses.get, id ? { id: id as Id<"expenses"> } : "skip");
   const remove = useMutation(api.expenses.remove);
   const restore = useMutation(api.expenses.restore);
+  const markInUnMoney = useMutation(api.expenses.markInUnMoney);
   const cancelRecurring = useMutation(api.expenses.cancelRecurring);
   const addComment = useMutation(api.comments.add);
   const removeComment = useMutation(api.comments.remove);
@@ -56,6 +57,9 @@ export function ExpenseDetail() {
   const owers = e.shares.filter((s) => s.owedMinor > 0);
   const mine = e.shares.find((s) => s.userId === me?._id);
   const net = mine ? mine.paidMinor - mine.owedMinor : 0;
+  // This expense is an entry in the viewer's UnMoney: on the expense, or on this device when the press was made offline.
+  const onServer = Boolean(me && e.unMoneyBy?.includes(me._id));
+  const inUnMoney = onServer || sentToUnMoney(e._id);
   const back = e.group ? `/groups/${e.group._id}` : e.friend ? `/friends/${e.friend._id}` : "/expenses";
 
   const post = async (ev: FormEvent) => {
@@ -116,7 +120,6 @@ export function ExpenseDetail() {
                 size="sm"
                 aria-label={e.isPayment ? "Delete payment" : "Delete expense"}
                 onClick={async () => {
-                  const inUnMoney = sentToUnMoney(e._id);
                   if (!(await confirm({ title: `Delete this ${e.isPayment ? "payment" : "expense"}?`, description: `Balances update right away. Anyone involved can restore it later from Deleted items.${inUnMoney ? ` ${ALSO_IN_UNMONEY}` : ""}`, action: "Delete" }))) return;
                   try {
                     await remove({ id: e._id });
@@ -209,13 +212,23 @@ export function ExpenseDetail() {
             )}
           </div>
         ) : null}
-        {/* what you paid as an entry in UnMoney: its new-entry form opens filled in, to pick the payment method and category there */}
-        {mine && mine.paidMinor > 0 && !e.isPayment && !e.deletedAt ? (
+        {/* What you paid as an entry in UnMoney: its new-entry form opens filled in, to pick the payment method and category there.
+            Once it is there the same link opens that entry: UnMoney finds the one it has for this expense. */}
+        {mine && (mine.paidMinor > 0 || inUnMoney) && !e.isPayment && !e.deletedAt ? (
           <div className="flex items-center justify-between gap-3 border-t px-3 py-2 text-sm">
-            <span>You paid <Money minor={mine.paidMinor} currency={e.currency} className="font-medium" />.</span>
+            <span>{mine.paidMinor > 0 ? <>You paid <Money minor={mine.paidMinor} currency={e.currency} className="font-medium" />.</> : "This is in your UnMoney."}</span>
             <Button variant="outline" size="sm" asChild>
-              <a href={unMoneyEntryUrl(e, mine.paidMinor, me?.defaultCurrency)} target="_blank" rel="noreferrer" onClick={() => markSentToUnMoney(e._id)}>
-                <Wallet /> Add to UnMoney
+              <a
+                href={unMoneyEntryUrl(e, mine.paidMinor, me?.defaultCurrency)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => {
+                  markSentToUnMoney(e._id);
+                  // Not waited for and not reported: the press is kept on this device too, and the link works without it.
+                  if (!onServer && !isTempId(e._id)) markInUnMoney({ id: e._id }).catch(() => {});
+                }}
+              >
+                {inUnMoney ? <><ExternalLink /> Open in UnMoney</> : <><Wallet /> Add to UnMoney</>}
               </a>
             </Button>
           </div>

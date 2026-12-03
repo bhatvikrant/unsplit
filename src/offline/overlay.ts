@@ -72,6 +72,7 @@ export type LocalExpense = {
   updatedAt: number;
   deletedAt?: number;
   deletedBy?: string;
+  unMoneyBy?: string[];
   shares: Share[];
 };
 
@@ -410,6 +411,7 @@ export function localFromGet(v: ExpGet): LocalExpense {
     createdBy: v.createdBy,
     updatedBy: v.updatedBy,
     updatedAt: v.updatedAt,
+    unMoneyBy: v.unMoneyBy,
     deletedAt: v.deletedAt,
     deletedBy: v.deletedBy,
     shares: v.shares.map((s) => ({ userId: s.userId, paidMinor: s.paidMinor, owedMinor: s.owedMinor })),
