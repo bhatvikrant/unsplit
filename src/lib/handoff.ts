@@ -107,7 +107,8 @@ const SENT = "unsplit.unmoney.";
 /**
  * Remembered when "Add to UnMoney" is pressed, so that deleting the expense later can say it is in
  * UnMoney too and go on there (the apps share no data, so UnMoney cannot be told any other way).
- * shortcut: kept on this device, not on the expense, so a delete from another device or by someone else is not followed up; upgrade to a field on the person's share if that matters.
+ * The expense keeps it too (`unMoneyBy`, set by expenses.markInUnMoney), which is what its page reads; this copy on the device covers a press made offline and the lists.
+ * shortcut: the lists read only this copy, so a delete from a list on another device is not followed up; put `unMoneyBy` on their rows if that matters.
  */
 export function markSentToUnMoney(expenseId: string): void {
   try {

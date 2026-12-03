@@ -15,7 +15,7 @@ a class. `DrawerContent` needs a `DrawerTitle` and a `DrawerDescription` (use `s
 the description adds nothing visible).
 
 ```tsx
-// Correct: src/pages/ActivityPage.tsx:485, one body, two containers
+// Correct: src/pages/ActivityPage.tsx:492, one body, two containers
 if (phone) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>

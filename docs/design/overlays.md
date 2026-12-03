@@ -45,7 +45,7 @@ Options: `title`, `description`, `action`, `cancel`, `destructive`, `typed`. Not
 - It stays a centred alert on phones on purpose: it cannot be swiped away mid-question.
 
 ```tsx
-// Correct: src/pages/ExpenseDetail.tsx:249
+// Correct: src/pages/ExpenseDetail.tsx:262
 if (await confirm({ title: "Delete this comment?", action: "Delete" })) removeComment({ commentId: c._id }).catch((err) => toast.error(errorMessage(err)));
 
 // Incorrect: the browser's dialog, which ignores the theme and blocks the thread

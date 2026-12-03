@@ -327,6 +327,8 @@ function BurstRow({ items }: { items: Item[] }) {
   const unread = items.some((it) => !it.read);
   const shown = open ? items : items.slice(0, 3);
   const deleted = head.type === "expense_deleted";
+  // Added expenses show the viewer's own side of them, as a single row does: their total says nothing about who owes whom.
+  const net = deleted ? null : netOf(items);
   return (
     <li className={cn("relative flex gap-3 px-3.5 py-2.5", unread && "bg-brand-soft/35")}>
       {unread ? <span className="bg-brand absolute top-1/2 left-1.5 size-1.5 -translate-y-1/2 rounded-full"><span className="sr-only">Unread</span></span> : null}
@@ -358,10 +360,15 @@ function BurstRow({ items }: { items: Item[] }) {
         </div>
         <div className="text-text-faint mt-0.5 text-xs">{[...new Set([format(items[items.length - 1].createdAt, "h:mm a"), format(head.createdAt, "h:mm a")])].join(" – ")}{fromUnMoney(head) ? <span className="text-text-muted"> · from UnMoney</span> : null}</div>
       </div>
-      {currency && total > 0 ? (
+      {deleted && currency && total > 0 ? (
         <div className="shrink-0 pt-px text-right">
-          <div className="text-sm font-semibold"><Money minor={total} currency={currency} tone="muted" className={cn(deleted && "line-through decoration-text-faint")} /></div>
-          <div className="text-text-faint text-caption">{deleted ? "removed" : "added"}</div>
+          <div className="text-sm font-semibold"><Money minor={total} currency={currency} tone="muted" className="line-through decoration-text-faint" /></div>
+          <div className="text-text-faint text-caption">removed</div>
+        </div>
+      ) : net ? (
+        <div className="shrink-0 pt-px text-right">
+          <div className="text-sm font-semibold"><Money minor={net.minor} currency={net.currency} tone="auto" signDisplay="always" /></div>
+          <div className="text-text-faint text-caption">{net.minor > 0 ? "you get back" : "you owe"}</div>
         </div>
       ) : null}
     </li>

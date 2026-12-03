@@ -60,7 +60,7 @@ Props: `title`, `tabTitle`, `subtitle`, `leading`, `actions`, `back`, `className
 - `leading` is an avatar at `size="lg"`.
 - `actions` holds at most two buttons: the primary first, then a `secondary` (buttons.md).
 - `tabTitle` only when `title` is not a plain string or is a greeting.
-- A detail page with no title of its own uses `PageNav` alone (`pages/ExpenseDetail.tsx:82`).
+- A detail page with no title of its own uses `PageNav` alone (`pages/ExpenseDetail.tsx:86`).
 
 ```tsx
 // Correct: src/pages/Group.tsx:417
