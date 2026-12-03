@@ -78,7 +78,7 @@ Is the button icon-only?
 
 Every size becomes 44px on a touch screen (`coarse:min-h-11` or `coarse:size-11`). Never pass
 `h-*` or `py-*` to a `Button` to make it taller or shorter; the one exception in the code is
-`h-11` on a full-width phone submit (`pages/ActivityPage.tsx:481`).
+`h-11` on a full-width phone submit (`pages/ActivityPage.tsx:488`).
 
 ## Rules for every Button
 
