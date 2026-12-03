@@ -79,6 +79,8 @@ and a 180px `apple-touch-icon.png` with no transparency for iOS.
 
 [UnMoney](https://github.com/bhatvikrant/unmoney) can hand entries over to be split here: it opens `/expenses/new#unmoney=…` with them in the URL fragment, the add-expense form starts from them (several entries become an itemised expense), and once saved the browser goes back to UnMoney with the expense's id so its entries can link to it (`src/lib/handoff.ts`). Set `VITE_UNMONEY_URL` to point the way back at a local UnMoney.
 
+The other way, an expense's page you paid for has **Add to UnMoney** beside what you paid: it opens UnMoney's new-entry form (`/t/new?amount=…&date=…&note=…`) with what you paid, the day and the description filled in, for you to pick the payment method and category and save. The expense's id goes along (`unsplit=…`), so the saved entry links back to it.
+
 ## Test
 
 ```bash

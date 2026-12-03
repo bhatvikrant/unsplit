@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { amountText, encodePayload, parseHandoff, returnUrl, stashHandoff, takeHandoff, type Handoff } from "../../src/lib/handoff";
+import { amountText, encodePayload, parseHandoff, returnUrl, stashHandoff, takeHandoff, unMoneyEntryUrl, type Handoff } from "../../src/lib/handoff";
 
 const good: Handoff = {
   v: 1, source: "unmoney", refs: ["t1", "t2"], description: "Dinner, Taxi", currency: "inr", date: "2026-10-12", amount: "1245.50", category: "Food",
@@ -54,5 +54,20 @@ describe("the stash between landing and the dialog", () => {
     store.set("unsplit.handoff", JSON.stringify({ at: Date.now() - 2 * 60 * 60 * 1000, handoff: good }));
     expect(takeHandoff()).toBeNull();
     (globalThis as { sessionStorage?: unknown }).sessionStorage = prev;
+  });
+});
+
+describe("unMoneyEntryUrl", () => {
+  const e = { _id: "k57abc", description: "Dinner & drinks", currency: "INR", date: new Date(2026, 9, 12, 21, 30).getTime() };
+  it("opens UnMoney's new-entry form with the amount, the day and the description", () => {
+    const u = new URL(unMoneyEntryUrl(e, 124550, "INR"));
+    expect(u.origin + u.pathname).toBe("https://unmoney.vikrantbhat.com/t/new");
+    expect(Object.fromEntries(u.searchParams)).toEqual({ amount: "1245.50", date: "2026-10-12", note: "Dinner & drinks", unsplit: "k57abc" });
+    // made offline: no id UnMoney could link to yet
+    expect(new URL(unMoneyEntryUrl({ ...e, _id: "tmp_expenses_1" }, 124550, "INR")).searchParams.has("unsplit")).toBe(false);
+  });
+  it("names a currency that is not the person's own, and writes yen without decimals", () => {
+    expect(new URL(unMoneyEntryUrl({ ...e, currency: "JPY" }, 1200, "INR")).searchParams.get("note")).toBe("Dinner & drinks (JPY)");
+    expect(new URL(unMoneyEntryUrl({ ...e, currency: "JPY" }, 1200)).searchParams.get("amount")).toBe("1200");
   });
 });
