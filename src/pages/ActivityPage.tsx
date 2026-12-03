@@ -1,6 +1,6 @@
 import { useMutation, useQueries, useQuery } from "@/lib/convex";
 import {
-  Activity, Banknote, Bell, CalendarDays, CheckIcon, ChevronDown, ChevronRight, MessageCircle, Pencil, Plus, Receipt, Trash2, UserPlus, UserRound, Users, X,
+  Activity, Archive, ArchiveRestore, Banknote, Bell, CalendarDays, CheckIcon, ChevronDown, ChevronRight, MessageCircle, Pencil, Plus, Receipt, Trash2, UserPlus, UserRound, Users, X,
   type LucideIcon,
 } from "lucide-react";
 import { endOfDay, endOfMonth, format, isThisYear, isToday, isYesterday, startOfDay, startOfMonth, startOfToday, startOfWeek, subMonths } from "date-fns";
@@ -86,22 +86,29 @@ const BADGE: Record<Item["type"], { icon: LucideIcon; tone: "add" | "edit" | "de
   member_added: { icon: UserPlus, tone: "grp" },
   friend_added: { icon: UserPlus, tone: "grp" },
   reminder_sent: { icon: Bell, tone: "warn" },
+  group_archived: { icon: Archive, tone: "cmt" },
+  friend_archived: { icon: Archive, tone: "cmt" },
+  group_unarchived: { icon: ArchiveRestore, tone: "cmt" },
+  friend_unarchived: { icon: ArchiveRestore, tone: "cmt" },
 };
 const BADGE_TONE = {
   add: "bg-positive-soft text-positive",
-  edit: "bg-warning-soft text-warning",
+  edit: "bg-warning-soft text-warning-ink",
   del: "bg-negative-soft text-negative",
   pay: "bg-brand text-on-brand",
   grp: "bg-brand-soft text-brand-ink",
   cmt: "bg-surface-3 text-text-muted",
-  warn: "bg-warning-soft text-warning",
+  warn: "bg-warning-soft text-warning-ink",
 };
 
 function TypeBadge({ type }: { type: Item["type"] }) {
   const { icon: Icon, tone } = BADGE[type] ?? { icon: Activity, tone: "cmt" as const };
   return (
-    <span className={cn("ring-surface pointer-events-none absolute -right-1 -bottom-1 flex size-[18px] items-center justify-center rounded-full ring-2", BADGE_TONE[tone])} aria-hidden>
-      <Icon className="size-2.5" strokeWidth={2.75} />
+    // The outer disc is the card's own colour and opaque: in dark the soft fills are see-through, and on their own the avatar's photo showed through the badge.
+    <span className="bg-surface pointer-events-none absolute -right-1.5 -bottom-1.5 rounded-full p-0.5" aria-hidden>
+      <span className={cn("flex size-[18px] items-center justify-center rounded-full", BADGE_TONE[tone])}>
+        <Icon className="size-2.5" strokeWidth={2.75} />
+      </span>
     </span>
   );
 }
@@ -109,6 +116,10 @@ function TypeBadge({ type }: { type: Item["type"] }) {
 function amountOf(it: Item): number | null {
   const p = it.payload as { amountMinor?: number };
   return it.expense?.amountMinor ?? (typeof p.amountMinor === "number" ? p.amountMinor : null);
+}
+/** Set on an "added" row whose expense was started from entries UnMoney sent over. */
+function fromUnMoney(it: Item): boolean {
+  return (it.payload as { source?: string }).source === "unmoney";
 }
 function currencyOf(it: Item): string | null {
   const p = it.payload as { currency?: string };
@@ -177,6 +188,10 @@ function describe(it: Item, meId: Id<"users"> | undefined): ReactNode {
     case "simplify_toggled": return <>{who} turned {p.on ? "on" : "off"} simplify debts</>;
     case "currency_converted": return <>{who} converted {Number(p.converted)} expense{Number(p.converted) === 1 ? "" : "s"} to {String(p.target)}</>;
     case "reminder_sent": return <>{who} sent {it.subject?.name ?? "a friend"} a reminder</>;
+    case "group_archived": return <>{who} archived the group</>;
+    case "group_unarchived": return <>{who} unarchived the group</>;
+    case "friend_archived": return <>{who} archived {it.subject?.name ?? "a friend"}</>;
+    case "friend_unarchived": return <>{who} unarchived {it.subject?.name ?? "a friend"}</>;
     default: return <>{who} did something</>;
   }
 }
@@ -234,7 +249,7 @@ function collapseBursts(items: Item[]): Entry[] {
     const head = prevItems?.[prevItems.length - 1];
     if (
       head && BURST_TYPES.has(it.type) && head.type === it.type && head.actor?._id === it.actor?._id &&
-      head.createdAt - it.createdAt < BURST_WINDOW && currencyOf(head) === currencyOf(it)
+      head.createdAt - it.createdAt < BURST_WINDOW && currencyOf(head) === currencyOf(it) && fromUnMoney(head) === fromUnMoney(it)
     ) {
       out[out.length - 1] = { kind: "burst", items: [...prevItems!, it] };
     } else {
@@ -246,7 +261,7 @@ function collapseBursts(items: Item[]): Entry[] {
 
 function clusterKey(it: Item): string {
   if (it.group) return it.group._id;
-  if (it.type === "friend_added" || it.type === "reminder_sent") return "friends";
+  if (it.type.startsWith("friend_") || it.type === "reminder_sent") return "friends";
   return "none";
 }
 
@@ -295,7 +310,7 @@ function Row({ it, meId }: { it: Item; meId: Id<"users"> | undefined }) {
         {it.type === "comment_added" && p.content ? (
           <div className="bg-surface-2 text-text-muted border-line-strong mt-1 rounded-r-lg border-l-2 px-2.5 py-1 text-footnote">{p.content}</div>
         ) : null}
-        <div className="text-text-faint mt-0.5 text-xs">{format(it.createdAt, "h:mm a")}</div>
+        <div className="text-text-faint mt-0.5 text-xs">{format(it.createdAt, "h:mm a")}{fromUnMoney(it) ? <span className="text-text-muted"> · from UnMoney</span> : null}</div>
       </div>
       <AmountCell it={it} meId={meId} />
     </li>
@@ -341,7 +356,7 @@ function BurstRow({ items }: { items: Item[] }) {
             </>
           ) : null}
         </div>
-        <div className="text-text-faint mt-0.5 text-xs">{[...new Set([format(items[items.length - 1].createdAt, "h:mm a"), format(head.createdAt, "h:mm a")])].join(" – ")}</div>
+        <div className="text-text-faint mt-0.5 text-xs">{[...new Set([format(items[items.length - 1].createdAt, "h:mm a"), format(head.createdAt, "h:mm a")])].join(" – ")}{fromUnMoney(head) ? <span className="text-text-muted"> · from UnMoney</span> : null}</div>
       </div>
       {currency && total > 0 ? (
         <div className="shrink-0 pt-px text-right">

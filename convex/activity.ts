@@ -9,8 +9,8 @@ export const activityKind = v.union(v.literal("expenses"), v.literal("payments")
 const KIND_TYPES: Record<"expenses" | "payments" | "groups" | "people", ReadonlySet<Doc<"activities">["type"]>> = {
   expenses: new Set(["expense_added", "expense_updated", "expense_deleted", "expense_restored", "comment_added", "currency_converted"]),
   payments: new Set(["payment_recorded", "payment_deleted", "reminder_sent"]),
-  groups: new Set(["group_created", "group_updated", "group_deleted", "group_restored", "member_added", "member_removed", "member_left", "simplify_toggled", "currency_converted"]),
-  people: new Set(["friend_added", "member_added", "member_removed", "member_left", "reminder_sent"]),
+  groups: new Set(["group_created", "group_updated", "group_deleted", "group_restored", "member_added", "member_removed", "member_left", "simplify_toggled", "currency_converted", "group_archived", "group_unarchived"]),
+  people: new Set(["friend_added", "member_added", "member_removed", "member_left", "reminder_sent", "friend_archived", "friend_unarchived"]),
 };
 
 /** How many feed rows one call may walk while looking for matches, so a narrow filter can't read unboundedly. */

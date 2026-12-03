@@ -8,7 +8,8 @@ export type ActivityType =
   | "payment_recorded" | "payment_deleted" | "comment_added"
   | "group_created" | "group_updated" | "group_deleted" | "group_restored"
   | "member_added" | "member_removed" | "member_left" | "friend_added"
-  | "simplify_toggled" | "currency_converted" | "reminder_sent";
+  | "simplify_toggled" | "currency_converted" | "reminder_sent"
+  | "group_archived" | "group_unarchived" | "friend_archived" | "friend_unarchived";
 
 export async function logActivity(
   ctx: MutationCtx,

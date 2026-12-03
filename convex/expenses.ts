@@ -341,7 +341,8 @@ const expenseInput = {
 };
 
 export const create = mutation({
-  args: { groupId: v.optional(v.id("groups")), friendId: v.optional(v.id("users")), clientKey: v.optional(v.string()), ...expenseInput },
+  /** `source`: set when the form was started from entries UnMoney sent over, so the activity can say so. */
+  args: { groupId: v.optional(v.id("groups")), friendId: v.optional(v.id("users")), clientKey: v.optional(v.string()), source: v.optional(v.literal("unmoney")), ...expenseInput },
   handler: async (ctx, args) => {
     const me = await requireUser(ctx);
     return await idempotent(ctx, me._id, args.clientKey, async () => {
@@ -374,7 +375,7 @@ export const create = mutation({
     await touchScope(ctx, expense);
     await logActivity(ctx, {
       type: "expense_added", actorId: me._id, groupId: scope.groupId, expenseId: id,
-      payload: { description: common.description, amountMinor: args.amountMinor, currency: common.currency },
+      payload: { description: common.description, amountMinor: args.amountMinor, currency: common.currency, ...(args.source ? { source: args.source } : {}) },
       scope: { groupId: scope.groupId, pairKey: scope.pairKey },
     });
     return id;

@@ -335,6 +335,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
           groupId: scope.kind === "group" ? scope.id : undefined,
           friendId: scope.kind === "friend" ? scope.id : undefined,
           receiptId: receipt && receipt !== "remove" ? receipt.storageId : undefined,
+          source: handoff?.source,
         });
         rememberScope(scope);
         if (handoff && !isTempId(id)) {

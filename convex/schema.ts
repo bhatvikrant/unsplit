@@ -107,6 +107,10 @@ export const activityType = v.union(
   v.literal("simplify_toggled"),
   v.literal("currency_converted"),
   v.literal("reminder_sent"),
+  v.literal("group_archived"),
+  v.literal("group_unarchived"),
+  v.literal("friend_archived"),
+  v.literal("friend_unarchived"),
 );
 
 export default defineSchema({
