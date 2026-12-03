@@ -60,7 +60,7 @@ neither covers. A spinner (`Loader2 className="animate-spin"`) is only for a but
   matches what it stands for (`rounded-xl` for a 40px tile).
 
 ```tsx
-// Correct: src/pages/Account.tsx:174
+// Correct: src/pages/Account.tsx:175
 if (!me) return <RowSkeleton />;
 
 // Incorrect: a centred spinner, which makes the layout jump when the rows land

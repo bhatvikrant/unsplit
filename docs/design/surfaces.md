@@ -84,7 +84,7 @@ Every focusable element shows a neutral grey ring (`--ring`), the same in every 
   `ring-brand` or `ring-blue-*`: on a brand-tinted row a brand ring cannot be seen.
 
 ```tsx
-// Correct: src/components/layout/Sidebar.tsx:22
+// Correct: src/components/layout/Sidebar.tsx:23
 "pressable flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset coarse:min-h-11"
 
 // Incorrect: no ring at all, and a 32px row on touch

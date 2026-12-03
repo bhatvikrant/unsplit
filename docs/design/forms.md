@@ -82,7 +82,7 @@ No variants and no sizes. `Input` is 36px tall with a mouse (`h-9`) and 44px on 
 
 ## Switch
 
-Use for every on/off value: a setting that applies at once (`src/pages/Group.tsx:577`) and a
+Use for every on/off value: a setting that applies at once (`src/pages/Group.tsx:578`) and a
 field saved with its form (`src/components/dialogs/GroupForm.tsx:129`). A Save button does not
 turn a switch into a `Checkbox`; `Checkbox` is for ticking items in a list.
 
@@ -92,7 +92,7 @@ sites do. It is the only size that grows to iOS proportions (51×31px) on a touc
 The switch sits at the right of a `<label>` row, so the whole row toggles it:
 
 ```tsx
-// Correct: src/pages/Group.tsx:572
+// Correct: src/pages/Group.tsx:573
 <label className="flex items-center justify-between gap-3 p-4 text-sm">
   <span>
     <span className="font-medium">Simplify debts</span>
@@ -105,13 +105,13 @@ The switch sits at the right of a `<label>` row, so the whole row toggles it:
 <div className="flex justify-between"><span>Simplify debts</span><Switch checked={…} /></div>
 ```
 
-A switch with no visible label text has `aria-label` (`pages/Account.tsx:456`).
+A switch with no visible label text has `aria-label` (`pages/Account.tsx:458`).
 
 ## Checkbox
 
 Use for ticking items in a list (people in a split, friends to add). An on/off value with its
 own row is a `Switch`. The one other use is a one-line option tucked into another control's
-footer (`src/components/dialogs/AddExpenseDialog.tsx:643`); never give a checkbox a row of its
+footer (`src/components/dialogs/AddExpenseDialog.tsx:644`); never give a checkbox a row of its
 own. No variants.
 Always inside a `<label>` that is 44px tall on touch: `coarse:min-h-11`, or `min-h-11` in a sheet.
 

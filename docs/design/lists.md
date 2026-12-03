@@ -87,7 +87,7 @@ Where is the avatar?
 ```
 
 ```tsx
-// Correct: src/pages/Group.tsx:477
+// Correct: src/pages/Group.tsx:478
 <UserAvatar user={m} size="sm" />
 
 // Incorrect: initials on a palette colour
@@ -116,7 +116,7 @@ then the amount or control, then a `ChevronRight className="text-text-faint size
 if the row navigates.
 
 ```tsx
-// Correct: src/pages/Group.tsx:476
+// Correct: src/pages/Group.tsx:477
 <li key={m._id} className="flex items-center gap-3 px-4 py-2.5">
   <UserAvatar user={m} size="sm" />
   <div className="min-w-0 flex-1">

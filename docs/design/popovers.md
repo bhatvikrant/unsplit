@@ -73,7 +73,7 @@ person needs in order to act inside a tooltip: touch has no hover.
 Props: `text`, `label`, `className`. Nothing else exists.
 
 ```tsx
-// Correct: src/pages/Friend.tsx:116
+// Correct: src/pages/Friend.tsx:117
 <InfoHint text="Emails them what they owe you across every group and shared expense, with a link to settle up." />
 
 // Incorrect: hover-only, so a phone never sees it

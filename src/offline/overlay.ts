@@ -650,7 +650,7 @@ export function applyOp(op: Op, q: Query, base: unknown, dir: Directory): unknow
         case "groups:list": {
           const v = (base as GroupList | undefined) ?? [];
           if (v.some((g) => g._id === gid)) return base;
-          return [{ _id: gid as GroupList[number]["_id"], name: info.name, type: info.type, coverUrl: null, memberCount: (info.memberIds ?? [me._id]).length, myBalance: {}, createdAt: op.createdAt }, ...v];
+          return [{ _id: gid as GroupList[number]["_id"], name: info.name, type: info.type, coverUrl: null, memberCount: (info.memberIds ?? [me._id]).length, archived: false, myBalance: {}, createdAt: op.createdAt }, ...v];
         }
         case "groups:get": {
           if (q.args.groupId !== gid) return base;
@@ -670,6 +670,7 @@ export function applyOp(op: Op, q: Query, base: unknown, dir: Directory): unknow
             inviteCode: "",
             lastCurrency: null,
             deletedAt: null,
+            archived: false,
             createdBy: me._id as GroupGet["createdBy"],
             members,
             debts: [],
@@ -684,7 +685,7 @@ export function applyOp(op: Op, q: Query, base: unknown, dir: Directory): unknow
           const have = new Set(v.map((f) => f.user._id as string));
           const added = (info.memberIds ?? []).filter((id) => id !== me._id && !have.has(id));
           if (added.length === 0) return base;
-          return [...v, ...added.map((id) => ({ user: userOf(dir, me, id), balances: {}, lastActivityAt: op.createdAt }))].sort((a, b) => a.user.name.localeCompare(b.user.name));
+          return [...v, ...added.map((id) => ({ user: userOf(dir, me, id), balances: {}, archived: false, lastActivityAt: op.createdAt }))].sort((a, b) => a.user.name.localeCompare(b.user.name));
         }
         default:
           return base;
@@ -726,7 +727,7 @@ export function applyOp(op: Op, q: Query, base: unknown, dir: Directory): unknow
       if (q.name === "friends:list") {
         const v = base as FriendList | undefined;
         if (!v || uid === me._id || v.some((f) => f.user._id === uid)) return base;
-        return [...v, { user: userOf(dir, me, uid), balances: {}, lastActivityAt: op.createdAt }].sort((a, b) => a.user.name.localeCompare(b.user.name));
+        return [...v, { user: userOf(dir, me, uid), balances: {}, archived: false, lastActivityAt: op.createdAt }].sort((a, b) => a.user.name.localeCompare(b.user.name));
       }
       if (q.name === "groups:list") {
         const v = base as GroupList | undefined;
@@ -764,7 +765,7 @@ export function applyOp(op: Op, q: Query, base: unknown, dir: Directory): unknow
         if (!v) return base;
         if (deleting) return v.filter((g) => g._id !== gid);
         if (v.some((g) => g._id === gid) || !info) return base;
-        return [{ _id: gid as GroupList[number]["_id"], name: info.name, type: info.type, coverUrl: null, memberCount: (info.memberIds ?? [me._id]).length, myBalance: {}, createdAt: op.createdAt }, ...v];
+        return [{ _id: gid as GroupList[number]["_id"], name: info.name, type: info.type, coverUrl: null, memberCount: (info.memberIds ?? [me._id]).length, archived: false, myBalance: {}, createdAt: op.createdAt }, ...v];
       }
       if (q.name === "groups:listDeleted") {
         const v = (base as GroupDeleted | undefined) ?? [];
@@ -780,10 +781,10 @@ export function applyOp(op: Op, q: Query, base: unknown, dir: Directory): unknow
       if (q.name === "friends:list") {
         const v = (base as FriendList | undefined) ?? [];
         if (v.some((f) => f.user._id === fid)) return base;
-        return [...v, { user: userOf(dir, me, fid), balances: {}, lastActivityAt: op.createdAt }].sort((a, b) => a.user.name.localeCompare(b.user.name));
+        return [...v, { user: userOf(dir, me, fid), balances: {}, archived: false, lastActivityAt: op.createdAt }].sort((a, b) => a.user.name.localeCompare(b.user.name));
       }
       if (q.name === "friends:get" && q.args.friendId === fid) {
-        const v: FriendGet = { user: userOf(dir, me, fid), total: {}, breakdown: [], pairKey: pairKeyOf(me._id, fid), since: op.createdAt };
+        const v: FriendGet = { user: userOf(dir, me, fid), total: {}, breakdown: [], pairKey: pairKeyOf(me._id, fid), since: op.createdAt, archived: false };
         return v;
       }
       return base;
