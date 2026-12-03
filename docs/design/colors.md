@@ -76,7 +76,7 @@ They look the same today and are not the same token.
 - `positive` / `negative` mean "worked" and "went wrong". They never swap.
 
 ```tsx
-// Correct: src/pages/Account.tsx:121, a sync status
+// Correct: src/pages/Account.tsx:122, a sync status
 : [CloudCheck, "Synced", "text-positive"];
 
 // Incorrect: a status that turns terracotta when the person picks colour set B
@@ -127,7 +127,7 @@ and `GroupAvatar` already call it. Never write the `oklch()` yourself.
 
 ## The hero is the one exception
 
-The dashboard hero (`src/pages/Dashboard.tsx:86`, `hero-gradient shadow-hero`) puts white text
+The dashboard hero (`src/pages/Dashboard.tsx:84`, `hero-gradient shadow-hero`) puts white text
 on the brand gradient, so it uses `text-white`, `bg-black/15`, `bg-white` and three raw hexes.
 Those are legal only inside that one `<section>`. Never copy them, and never build a second
 hero: one per app is what makes it read as the headline number.
@@ -136,5 +136,5 @@ hero: one per app is what makes it read as the headline number.
 
 - `pages/ActivityPage.tsx:92` puts `text-warning` on `bg-warning-soft`. The pair is
   `bg-warning-soft text-warning-ink` (`layout/OfflineBanner.tsx:31`).
-- `dialogs/AddExpenseDialog.tsx:516` uses `text-text-faint/75`; `pages/Auth.tsx:119` uses `text-text/80`.
+- `dialogs/AddExpenseDialog.tsx:517` uses `text-text-faint/75`; `pages/Auth.tsx:119` uses `text-text/80`.
 - `components/common/Avatars.tsx:23` holds a five-hex avatar palette for `boring-avatars`.

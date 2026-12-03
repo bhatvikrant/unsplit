@@ -63,7 +63,7 @@ Props: `title`, `tabTitle`, `subtitle`, `leading`, `actions`, `back`, `className
 - A detail page with no title of its own uses `PageNav` alone (`pages/ExpenseDetail.tsx:82`).
 
 ```tsx
-// Correct: src/pages/Group.tsx:416
+// Correct: src/pages/Group.tsx:417
 <PageHeader back={{ to: "/dashboard", label: "Home" }} leading={<GroupAvatar group={group} size="lg" />} title={group.name} subtitle="Settings" />
 
 // Incorrect: a hand-built title; the tab title is not set and the phone size is wrong
@@ -73,7 +73,7 @@ Props: `title`, `tabTitle`, `subtitle`, `leading`, `actions`, `back`, `className
 ## Section
 
 Use for every block of content on a page. `title` is optional: 23 call sites pass one and 5
-leave it out (`src/pages/Account.tsx:329`). The bare `card` utility (surfaces.md) is for a
+leave it out (`src/pages/Account.tsx:331`). The bare `card` utility (surfaces.md) is for a
 box that is not a page block, such as a list inside a custom wrapper. Never use `ui/card.tsx`
 (`Card`, `CardHeader`, …): 0 call sites.
 
@@ -88,7 +88,7 @@ Props: `title`, `actions`, `className`, `children`. Nothing else exists.
   `space-y-6` (main column).
 
 ```tsx
-// Correct: src/pages/Group.tsx:630
+// Correct: src/pages/Group.tsx:641
 <Section title="Danger zone">
   <div className="flex items-center justify-between gap-3 p-4 text-sm">
 

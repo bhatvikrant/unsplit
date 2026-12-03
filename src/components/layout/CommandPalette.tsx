@@ -1,6 +1,6 @@
 import { useQuery } from "@/lib/convex";
 import { Command as CommandPrimitive } from "cmdk";
-import { Activity, ArrowRight, BarChart3, HandCoins, LayoutDashboard, Plus, ReceiptText, Repeat, Search, Settings, Trash2, UserPlus, Users } from "lucide-react";
+import { Activity, Archive, ArrowRight, BarChart3, HandCoins, LayoutDashboard, Plus, ReceiptText, Repeat, Search, Settings, Trash2, UserPlus, Users } from "lucide-react";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { api } from "@convex/_generated/api";
@@ -19,6 +19,7 @@ const PAGES = [
   { to: "/charts", label: "Spending charts", icon: BarChart3, keywords: "stats totals category" },
   { to: "/expenses/recurring", label: "Recurring expenses", icon: Repeat, keywords: "repeat subscription monthly" },
   { to: "/trash", label: "Deleted items", icon: Trash2, keywords: "trash restore" },
+  { to: "/archived", label: "Archived", icon: Archive, keywords: "hidden unarchive groups friends" },
   { to: "/account", label: "More & settings", icon: Settings, keywords: "account profile currency name version sign out log out" },
   { to: "/account/profile", label: "Profile", icon: Settings, keywords: "name photo avatar account" },
   { to: "/account/preferences", label: "Preferences", icon: Settings, keywords: "default currency time zone" },

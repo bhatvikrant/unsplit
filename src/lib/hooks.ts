@@ -1,11 +1,23 @@
 import { useQuery } from "@/lib/convex";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigationType } from "react-router";
 import { api } from "@convex/_generated/api";
 import { formatMoney } from "@convex/lib/money";
 
 export function useMe() {
   return useQuery(api.users.me);
+}
+
+/** My groups without the ones I archived. `keep` is one that stays listed: the group a form is open on. */
+export function useGroups(keep?: string) {
+  const all = useQuery(api.groups.list);
+  return useMemo(() => all?.filter((g) => !g.archived || g._id === keep), [all, keep]);
+}
+
+/** My friends without the ones I archived; `keep` as in `useGroups`. */
+export function useFriends(keep?: string) {
+  const all = useQuery(api.friends.list);
+  return useMemo(() => all?.filter((f) => !f.archived || f.user._id === keep), [all, keep]);
 }
 
 /** Formats money in the browser's locale. No subscriptions: every amount on screen uses this. */

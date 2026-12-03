@@ -1,8 +1,6 @@
-import { useQuery } from "@/lib/convex";
 import { ArrowRight, ChevronRight, HandCoins, Plus, UserPlus, Users } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link } from "react-router";
-import { api } from "@convex/_generated/api";
 import { GroupAvatar, UserAvatar } from "@/components/common/Avatars";
 import { ExpenseRow, useDeleteExpense } from "@/components/common/ExpenseList";
 import { useSwipedRow } from "@/components/common/SwipeToDelete";
@@ -12,7 +10,7 @@ import { SettledBell } from "@/components/common/SettledBell";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
-import { useMe } from "@/lib/hooks";
+import { useFriends, useGroups, useMe } from "@/lib/hooks";
 import { useDesktop } from "@/lib/media";
 import { usePagedExpenses } from "@/lib/usePagedExpenses";
 import { useSettleIn } from "@/lib/useSettleIn";
@@ -25,8 +23,8 @@ function greeting(now: Date) {
 
 export function Dashboard() {
   const me = useMe();
-  const friends = useQuery(api.friends.list);
-  const groups = useQuery(api.groups.list);
+  const friends = useFriends();
+  const groups = useGroups();
   // A few spare rows: a page can lose some to the list's filters (a deleted group's expenses).
   const recent = usePagedExpenses({}, 10);
   const dialogs = useDialogs();

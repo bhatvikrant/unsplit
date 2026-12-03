@@ -1,12 +1,11 @@
-import { useQuery } from "@/lib/convex";
 import { useNavigate } from "react-router";
-import { api } from "@convex/_generated/api";
+import { useFriends } from "@/lib/hooks";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, SheetAction } from "@/components/ui/responsive-dialog";
 import { GroupFormFields, useGroupForm } from "./GroupForm";
 
 export function CreateGroupDialog({ onClose }: { onClose: () => void }) {
-  const friends = useQuery(api.friends.list);
+  const friends = useFriends();
   const navigate = useNavigate();
   const form = useGroupForm({
     onCreated: (id) => {

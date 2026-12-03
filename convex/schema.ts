@@ -132,6 +132,8 @@ export default defineSchema({
     pairKey: v.string(),
     createdBy: v.id("users"),
     lastActivityAt: v.number(),
+    /** Who of the two archived the other: each side hides the friend from their own lists only. */
+    archivedBy: v.optional(v.array(v.id("users"))),
   })
     .index("by_pair", ["pairKey"])
     .index("by_userA", ["userA"])
@@ -156,6 +158,8 @@ export default defineSchema({
     userId: v.id("users"),
     joinedAt: v.number(),
     addedBy: v.optional(v.id("users")),
+    /** Set while this member has the group archived: hidden from their lists, nobody else's. */
+    archivedAt: v.optional(v.number()),
   })
     .index("by_group", ["groupId"])
     .index("by_user", ["userId"])

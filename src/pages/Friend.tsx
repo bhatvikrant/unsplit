@@ -1,5 +1,5 @@
 import { useAction, useConvex, useMutation, useQuery, useRequireOnline } from "@/lib/convex";
-import { Bell, Download, HandCoins, Plus, Receipt, RefreshCw, UserMinus } from "lucide-react";
+import { Archive, ArchiveRestore, Bell, Download, HandCoins, Plus, Receipt, RefreshCw, UserMinus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -22,6 +22,7 @@ export function FriendPage() {
   const friend = useQuery(api.friends.get, id ? { friendId } : "skip");
   const remind = useAction(api.friends.remind);
   const remove = useMutation(api.friends.remove);
+  const setArchived = useMutation(api.friends.setArchived);
   const confirm = useConfirm();
   const convex = useConvex();
   const requireOnline = useRequireOnline();
@@ -140,6 +141,12 @@ export function FriendPage() {
             <Button variant="ghost" size="sm" className="justify-start" onClick={() => dialogs.convertCurrency({ friendId })}>
               <RefreshCw /> Convert non-group expenses
             </Button>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="sm" className="justify-start" onClick={() => setArchived({ friendId, archived: !friend.archived }).catch((e) => toast.error(errorMessage(e)))}>
+                {friend.archived ? <ArchiveRestore /> : <Archive />} {friend.archived ? "Unarchive" : "Archive"}
+              </Button>
+              <InfoHint text="Takes them out of your lists until there is a balance between you again; find them under Archived. Only you see this." />
+            </div>
             <Button
               variant="ghost"
               size="sm"

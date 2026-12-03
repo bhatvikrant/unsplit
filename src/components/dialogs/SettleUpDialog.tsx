@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Picker, PickerItem } from "@/components/ui/picker";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, fromDateInputValue, toDateInputValue } from "@/lib/format";
-import { useDefaultCurrency, useMe } from "@/lib/hooks";
+import { useDefaultCurrency, useFriends, useGroups, useMe } from "@/lib/hooks";
 import { flyMoney } from "@/lib/moneyFlight";
 import { clearSettled, markSettled } from "@/lib/settled";
 import { play } from "@/lib/sound";
@@ -29,12 +29,12 @@ export type SettleUpOptions = { groupId?: Id<"groups">; friendId?: Id<"users">; 
 export function SettleUpDialog({ options, onClose }: { options: SettleUpOptions; onClose: () => void }) {
   const me = useMe();
   const defaultCurrency = useDefaultCurrency();
-  const groups = useQuery(api.groups.list);
-  const friendsList = useQuery(api.friends.list);
   const record = useMutation(api.expenses.recordPayment);
 
   const [scope, setScope] = useState<string>(options.groupId ? `group:${options.groupId}` : "");
   const [kind, scopeId] = scope.split(":");
+  const groups = useGroups(scopeId);
+  const friendsList = useFriends(scopeId);
   const group = useQuery(api.groups.get, kind === "group" ? { groupId: scopeId as Id<"groups"> } : "skip");
   const friend = useQuery(api.friends.get, kind === "friend" ? { friendId: scopeId as Id<"users"> } : "skip");
 

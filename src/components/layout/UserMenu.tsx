@@ -1,6 +1,6 @@
 import { useAuthActions } from "@convex-dev/auth/react";
 import { DEFAULT_STYLE } from "@convex/lib/users";
-import { BarChart3, ChevronsUpDown, LogOut, Repeat, Settings, Trash2 } from "lucide-react";
+import { Archive, BarChart3, ChevronsUpDown, LogOut, Repeat, Settings, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { UserAvatar } from "@/components/common/Avatars";
@@ -84,6 +84,9 @@ export function UserMenu({ className, onNavigate }: { className?: string; onNavi
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => go("/trash")}>
           <Trash2 /> Deleted items
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => go("/archived")}>
+          <Archive /> Archived
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => void logOut()}>

@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Picker, PickerGroup, PickerItem, PickerLabel, PickerSeparator } from "@/components/ui/picker";
 import { RECEIPT_EDGE, uploadImage } from "@/lib/image";
 import { errorMessage, formatDate, fromDateInputValue, pluralize, toDateInputValue } from "@/lib/format";
-import { useDefaultCurrency, useMe } from "@/lib/hooks";
+import { useDefaultCurrency, useFriends, useGroups, useMe } from "@/lib/hooks";
 import { CURRENCY_CODES } from "@convex/lib/currencies";
 import { amountText, returnUrl, type Handoff } from "@/lib/handoff";
 import { defaultScope, rememberScope } from "@/lib/scope";
@@ -53,8 +53,6 @@ function dateLabel(ms: number): string {
 export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOptions; onClose: () => void }) {
   const me = useMe();
   const defaultCurrency = useDefaultCurrency();
-  const groups = useQuery(api.groups.list);
-  const friends = useQuery(api.friends.list);
   const existing = useQuery(api.expenses.get, options.expenseId ? { id: options.expenseId } : "skip");
   const create = useMutation(api.expenses.create);
   const update = useMutation(api.expenses.update);
@@ -62,6 +60,9 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
   const scanReceipt = useAction(api.receipts.scan);
 
   const [scope, setScope] = useState<Scope>(options.groupId ? { kind: "group", id: options.groupId } : options.friendId ? { kind: "friend", id: options.friendId } : null);
+  // An archived group or friend is offered only when the form is open on it.
+  const groups = useGroups(scope?.id);
+  const friends = useFriends(scope?.id);
   // Set from the outside or by hand: then the remembered scope (src/lib/scope.ts) must not take over.
   const scopeTouched = useRef(Boolean(options.groupId || options.friendId || options.expenseId));
   const pickScope = (s: Scope) => {

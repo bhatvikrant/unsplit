@@ -23,7 +23,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { downloadFile, errorMessage, monthLabel, pluralize, toCsv } from "@/lib/format";
 import { COVER_EDGE, uploadImage } from "@/lib/image";
-import { useLastDefined, useMe } from "@/lib/hooks";
+import { useFriends, useLastDefined, useMe } from "@/lib/hooks";
 import { useConfirm } from "@/components/common/ConfirmDialog";
 import { usePagedExpenses } from "@/lib/usePagedExpenses";
 import { cn, isPlainEnter } from "@/lib/utils";
@@ -130,7 +130,7 @@ export function GroupPage() {
           <span className="flex flex-wrap items-center gap-x-2">
             <span>
               {GROUP_TYPE_LABELS[group.type]} · {pluralize(group.members.length, "member")}
-              {group.simplifyDebts ? " · simplified debts" : ""}
+              {group.simplifyDebts ? " · simplified debts" : ""}{group.archived ? " · archived" : ""}
             </span>
             <span>·</span>
             <BalanceSummary balances={group.myNet} className="items-start" />
@@ -338,10 +338,11 @@ export function GroupSettings() {
   const addMember = useMutation(api.groups.addMember);
   const removeMember = useMutation(api.groups.removeMember);
   const remove = useMutation(api.groups.remove);
+  const setArchived = useMutation(api.groups.setArchived);
   const regenerate = useMutation(api.groups.regenerateInvite);
   const confirm = useConfirm();
   const uploadUrl = useMutation(api.files.generateUploadUrl);
-  const friends = useQuery(api.friends.list);
+  const friends = useFriends();
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [type, setType] = useState<GroupType>("other");
@@ -625,6 +626,16 @@ export function GroupSettings() {
               <X /> Reset link
             </Button>
           </div>
+        </Section>
+
+        <Section title="Archive">
+          <label className="flex items-center justify-between gap-3 p-4 text-sm">
+            <span>
+              <span className="font-medium">Archive this group</span>
+              <span className="text-text-muted block text-xs">Takes it out of your lists; find it again under Archived. Only for you: everyone else still sees it, and its balances count as before.</span>
+            </span>
+            <Switch size="touch" checked={group.archived} onCheckedChange={(v) => setArchived({ groupId, archived: v }).catch((e) => toast.error(errorMessage(e)))} />
+          </label>
         </Section>
 
         <Section title="Danger zone">

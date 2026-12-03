@@ -3,6 +3,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { RedirectIfAuthed, RequireAuth } from "@/components/layout/RequireAuth";
 import { Login } from "@/pages/Auth";
 import { Dashboard } from "@/pages/Dashboard";
+import { ArchivedPage } from "@/pages/Archived";
 import { AllExpenses, RecurringExpenses, TrashPage } from "@/pages/Expenses";
 import { FriendPage } from "@/pages/Friend";
 import { HandoffLanding } from "@/pages/Handoff";
@@ -53,6 +54,7 @@ export const router = createBrowserRouter([
           { path: "/account/notifications", element: <NotificationSettings /> },
           { path: "/account/backup", element: <BackupSettings /> },
           { path: "/trash", element: <TrashPage /> },
+          { path: "/archived", element: <ArchivedPage /> },
           { path: "*", element: <NotFound /> },
         ],
       },

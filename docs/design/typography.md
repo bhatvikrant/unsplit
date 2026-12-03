@@ -117,7 +117,7 @@ not uppercase.
 
 - Uppercase group headings come in three spellings: `text-caption font-semibold tracking-[0.06em]`
   (`layout/Sidebar.tsx`), `text-xs font-medium tracking-wide` (`dialogs/FormRows.tsx:15`) and
-  `text-xs font-semibold tracking-wide` (`pages/Account.tsx:66`). Inside a `FormCard`, pass
+  `text-xs font-semibold tracking-wide` (`pages/Account.tsx:67`). Inside a `FormCard`, pass
   `title` and let the component draw it.
 - `tracking-tight` appears on four titles outside the app shell (logo, landing, auth, privacy).
   In app pages the title comes from `PageHeader`.

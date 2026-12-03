@@ -36,13 +36,13 @@ export const list = query({
           const g = await ctx.db.get(m.groupId);
           if (!g || g.deletedAt) return null;
           const [cover, memberIds] = await Promise.all([coverUrl(ctx, g), groupMemberIds(ctx, g._id)]);
-          return { g, cover, memberCount: memberIds.length };
+          return { g, cover, memberCount: memberIds.length, archived: Boolean(m.archivedAt) };
         }),
       ),
     ]);
     return groups
       .filter((x) => x !== null)
-      .map(({ g, cover, memberCount }) => ({ _id: g._id, name: g.name, type: g.type, coverUrl: cover, memberCount, myBalance: mapToRecord(balances.byGroup.get(g._id)), createdAt: g._creationTime }))
+      .map(({ g, cover, memberCount, archived }) => ({ _id: g._id, name: g.name, type: g.type, coverUrl: cover, memberCount, archived, myBalance: mapToRecord(balances.byGroup.get(g._id)), createdAt: g._creationTime }))
       .sort((a, b) => b.createdAt - a.createdAt);
   },
 });
@@ -90,7 +90,7 @@ export const get = query({
   handler: async (ctx, { groupId }) => {
     const me = await requireUserId(ctx);
     const g = await assertGroupMember(ctx, groupId, me, { allowDeleted: true });
-    const [memberIds, rows, cover] = await Promise.all([groupMemberIds(ctx, groupId), scopeRows(ctx, groupScope(groupId)), coverUrl(ctx, g)]);
+    const [memberIds, rows, cover, mine] = await Promise.all([groupMemberIds(ctx, groupId), scopeRows(ctx, groupScope(groupId)), coverUrl(ctx, g), getMembership(ctx, groupId, me)]);
     const members = await publicUsers(ctx, memberIds, me);
     const original = rowsToDebts(rows);
     const debts = g.simplifyDebts ? simplifyByCurrency(original) : original;
@@ -107,6 +107,7 @@ export const get = query({
       inviteCode: g.inviteCode,
       lastCurrency: g.lastCurrency ?? null,
       deletedAt: g.deletedAt ?? null,
+      archived: Boolean(mine?.archivedAt),
       createdBy: g.createdBy,
       members,
       debts,
@@ -275,6 +276,17 @@ export const restore = mutation({
     if (!g.deletedAt) return;
     await ctx.db.patch(groupId, { deletedAt: undefined, deletedBy: undefined });
     await logActivity(ctx, { type: "group_restored", actorId: me, groupId, payload: { name: g.name }, scope: { groupId } });
+  },
+});
+
+/** Archive or unarchive a group for the caller alone: it leaves their lists, and its balances count as before. */
+export const setArchived = mutation({
+  args: { groupId: v.id("groups"), archived: v.boolean() },
+  handler: async (ctx, { groupId, archived }) => {
+    const me = await requireUserId(ctx);
+    const m = await getMembership(ctx, groupId, me);
+    if (!m) throw new ConvexError("You’re not in this group");
+    await ctx.db.patch(m._id, { archivedAt: archived ? Date.now() : undefined });
   },
 });
 
