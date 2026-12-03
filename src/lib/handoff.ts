@@ -6,6 +6,7 @@
  * sessionStorage, because signing in with Google leaves and re-enters the app on the way.
  */
 import { currencyDecimals, minorToDecimalString } from "@convex/lib/money";
+import { format } from "date-fns";
 import { toDateInputValue } from "@/lib/format";
 
 export const UNMONEY_URL = ((import.meta.env.VITE_UNMONEY_URL as string | undefined) || "https://unmoney.vikrantbhat.com").replace(/\/$/, "");
@@ -91,14 +92,50 @@ export function amountText(text: string, currency: string): string {
  * The other way: UnMoney's new-entry form, started from an expense here with the amount given (what
  * the person paid). UnMoney reads the query itself (its shared/quickAdd.ts) and nothing is saved
  * until the form is. No category goes over: its names are the user's own, and one it cannot find is an error there.
+ * The day and the time of day are the expense's own (its date is the moment it was added, moved to the day it was for).
  * The expense's id goes along as `unsplit`, so the entry saved there links back to it; one made offline has no id yet and goes without.
  * shortcut: the link carries no currency and UnMoney reads the amount in its main one, so another currency is only named in the note; upgrade when UnMoney's link takes a currency.
  */
 export function unMoneyEntryUrl(e: { _id: string; description: string; currency: string; date: number }, minor: number, homeCurrency?: string): string {
   const note = homeCurrency && e.currency !== homeCurrency ? `${e.description} (${e.currency})` : e.description;
-  const q = new URLSearchParams({ amount: minorToDecimalString(minor, e.currency), date: toDateInputValue(e.date), note });
+  const q = new URLSearchParams({ amount: minorToDecimalString(minor, e.currency), date: toDateInputValue(e.date), time: format(e.date, "HH:mm"), note });
   if (!e._id.startsWith("tmp_")) q.set("unsplit", e._id);
   return `${UNMONEY_URL}/t/new?${q}`;
+}
+
+const SENT = "unsplit.unmoney.";
+/**
+ * Remembered when "Add to UnMoney" is pressed, so that deleting the expense later can say it is in
+ * UnMoney too and go on there (the apps share no data, so UnMoney cannot be told any other way).
+ * shortcut: kept on this device, not on the expense, so a delete from another device or by someone else is not followed up; upgrade to a field on the person's share if that matters.
+ */
+export function markSentToUnMoney(expenseId: string): void {
+  try {
+    localStorage.setItem(SENT + expenseId, "1");
+  } catch {
+    /* storage off: the delete just will not go on to UnMoney */
+  }
+}
+
+export function sentToUnMoney(expenseId: string): boolean {
+  try {
+    return localStorage.getItem(SENT + expenseId) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** What the delete question adds for an expense that is in UnMoney too. */
+export const ALSO_IN_UNMONEY = "This expense is in UnMoney too. Once it is deleted here, UnMoney opens on its entry so you can delete that as well.";
+
+/** After the delete here: on to UnMoney, which opens the entry linked to the expense on its own delete question. */
+export function deleteInUnMoney(expenseId: string): void {
+  try {
+    localStorage.removeItem(SENT + expenseId);
+  } catch {
+    /* nothing to forget */
+  }
+  window.location.assign(`${UNMONEY_URL}/unsplit/deleted?expense=${encodeURIComponent(expenseId)}`);
 }
 
 const KEY = "unsplit.handoff";
