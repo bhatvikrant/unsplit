@@ -7,6 +7,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { errorMessage, monthKey, monthLabel, monthShort } from "@/lib/format";
+import { ALSO_IN_UNMONEY, deleteInUnMoney, sentToUnMoney } from "@/lib/handoff";
 import { isTempId, useMutation } from "@/lib/convex";
 import { useMe, usePopCount } from "@/lib/hooks";
 import { focusOnce } from "@/lib/return-focus";
@@ -46,10 +47,16 @@ export function useDeleteExpense() {
   const restore = useMutation(api.expenses.restore);
   return async (item: Pick<ExpenseListItem, "_id" | "isPayment">) => {
     const what = item.isPayment ? "payment" : "expense";
-    if (!(await confirm({ title: `Delete this ${what}?`, description: "Balances update right away. Anyone involved can restore it later from Deleted items.", action: "Delete" }))) return;
+    const inUnMoney = sentToUnMoney(item._id);
+    if (!(await confirm({ title: `Delete this ${what}?`, description: `Balances update right away. Anyone involved can restore it later from Deleted items.${inUnMoney ? ` ${ALSO_IN_UNMONEY}` : ""}`, action: "Delete" }))) return;
     play("thunk");
     try {
       await remove({ id: item._id });
+      if (inUnMoney) {
+        toast.success("Deleted. Opening UnMoney…");
+        deleteInUnMoney(item._id);
+        return;
+      }
       toast.success("Deleted", { duration: 6000, action: { label: "Undo", onClick: () => restore({ id: item._id }).catch((err) => toast.error(errorMessage(err))) } });
     } catch (e) {
       toast.error(errorMessage(e));

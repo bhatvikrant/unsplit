@@ -15,7 +15,7 @@ import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, formatDate, relativeTime } from "@/lib/format";
-import { unMoneyEntryUrl } from "@/lib/handoff";
+import { ALSO_IN_UNMONEY, deleteInUnMoney, markSentToUnMoney, sentToUnMoney, unMoneyEntryUrl } from "@/lib/handoff";
 import { useDocumentTitle, useMe } from "@/lib/hooks";
 import { isPlainEnter } from "@/lib/utils";
 import { useConfirm } from "@/components/common/ConfirmDialog";
@@ -116,9 +116,15 @@ export function ExpenseDetail() {
                 size="sm"
                 aria-label={e.isPayment ? "Delete payment" : "Delete expense"}
                 onClick={async () => {
-                  if (!(await confirm({ title: `Delete this ${e.isPayment ? "payment" : "expense"}?`, description: "Balances update right away. Anyone involved can restore it later from Deleted items.", action: "Delete" }))) return;
+                  const inUnMoney = sentToUnMoney(e._id);
+                  if (!(await confirm({ title: `Delete this ${e.isPayment ? "payment" : "expense"}?`, description: `Balances update right away. Anyone involved can restore it later from Deleted items.${inUnMoney ? ` ${ALSO_IN_UNMONEY}` : ""}`, action: "Delete" }))) return;
                   try {
                     await remove({ id: e._id });
+                    if (inUnMoney) {
+                      toast.success("Deleted. Opening UnMoney…");
+                      deleteInUnMoney(e._id);
+                      return;
+                    }
                     toast.success("Deleted", { duration: 6000, action: { label: "Undo", onClick: () => restore({ id: e._id }).catch((err) => toast.error(errorMessage(err))) } });
                     navigate(back);
                   } catch (err) {
@@ -208,7 +214,7 @@ export function ExpenseDetail() {
           <div className="flex items-center justify-between gap-3 border-t px-3 py-2 text-sm">
             <span>You paid <Money minor={mine.paidMinor} currency={e.currency} className="font-medium" />.</span>
             <Button variant="outline" size="sm" asChild>
-              <a href={unMoneyEntryUrl(e, mine.paidMinor, me?.defaultCurrency)} target="_blank" rel="noreferrer">
+              <a href={unMoneyEntryUrl(e, mine.paidMinor, me?.defaultCurrency)} target="_blank" rel="noreferrer" onClick={() => markSentToUnMoney(e._id)}>
                 <Wallet /> Add to UnMoney
               </a>
             </Button>

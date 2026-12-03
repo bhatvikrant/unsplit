@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { amountText, encodePayload, parseHandoff, returnUrl, stashHandoff, takeHandoff, unMoneyEntryUrl, type Handoff } from "../../src/lib/handoff";
+import { amountText, encodePayload, markSentToUnMoney, parseHandoff, returnUrl, sentToUnMoney, stashHandoff, takeHandoff, unMoneyEntryUrl, type Handoff } from "../../src/lib/handoff";
 
 const good: Handoff = {
   v: 1, source: "unmoney", refs: ["t1", "t2"], description: "Dinner, Taxi", currency: "inr", date: "2026-10-12", amount: "1245.50", category: "Food",
@@ -59,15 +59,32 @@ describe("the stash between landing and the dialog", () => {
 
 describe("unMoneyEntryUrl", () => {
   const e = { _id: "k57abc", description: "Dinner & drinks", currency: "INR", date: new Date(2026, 9, 12, 21, 30).getTime() };
-  it("opens UnMoney's new-entry form with the amount, the day and the description", () => {
+  it("opens UnMoney's new-entry form with the amount, the day, the time and the description", () => {
     const u = new URL(unMoneyEntryUrl(e, 124550, "INR"));
     expect(u.origin + u.pathname).toBe("https://unmoney.vikrantbhat.com/t/new");
-    expect(Object.fromEntries(u.searchParams)).toEqual({ amount: "1245.50", date: "2026-10-12", note: "Dinner & drinks", unsplit: "k57abc" });
+    expect(Object.fromEntries(u.searchParams)).toEqual({ amount: "1245.50", date: "2026-10-12", time: "21:30", note: "Dinner & drinks", unsplit: "k57abc" });
     // made offline: no id UnMoney could link to yet
     expect(new URL(unMoneyEntryUrl({ ...e, _id: "tmp_expenses_1" }, 124550, "INR")).searchParams.has("unsplit")).toBe(false);
   });
   it("names a currency that is not the person's own, and writes yen without decimals", () => {
     expect(new URL(unMoneyEntryUrl({ ...e, currency: "JPY" }, 1200, "INR")).searchParams.get("note")).toBe("Dinner & drinks (JPY)");
     expect(new URL(unMoneyEntryUrl({ ...e, currency: "JPY" }, 1200)).searchParams.get("amount")).toBe("1200");
+  });
+});
+
+describe("sent to UnMoney", () => {
+  it("is remembered per expense, and not at all when storage is off", () => {
+    const store = new Map<string, string>();
+    const g = globalThis as { localStorage?: unknown };
+    const prev = g.localStorage;
+    g.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+    expect(sentToUnMoney("k57abc")).toBe(false);
+    markSentToUnMoney("k57abc");
+    expect(sentToUnMoney("k57abc")).toBe(true);
+    expect(sentToUnMoney("other")).toBe(false);
+    g.localStorage = undefined;
+    markSentToUnMoney("x");
+    expect(sentToUnMoney("k57abc")).toBe(false);
+    g.localStorage = prev;
   });
 });
