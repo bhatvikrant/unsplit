@@ -6,6 +6,7 @@
  * sessionStorage, because signing in with Google leaves and re-enters the app on the way.
  */
 import { currencyDecimals, minorToDecimalString } from "@convex/lib/money";
+import { toDateInputValue } from "@/lib/format";
 
 export const UNMONEY_URL = ((import.meta.env.VITE_UNMONEY_URL as string | undefined) || "https://unmoney.vikrantbhat.com").replace(/\/$/, "");
 
@@ -84,6 +85,20 @@ export function amountText(text: string, currency: string): string {
   const n = Number(text);
   if (!Number.isFinite(n) || n < 0) return "";
   return minorToDecimalString(Math.round(n * 10 ** currencyDecimals(currency)), currency);
+}
+
+/**
+ * The other way: UnMoney's new-entry form, started from an expense here with the amount given (what
+ * the person paid). UnMoney reads the query itself (its shared/quickAdd.ts) and nothing is saved
+ * until the form is. No category goes over: its names are the user's own, and one it cannot find is an error there.
+ * The expense's id goes along as `unsplit`, so the entry saved there links back to it; one made offline has no id yet and goes without.
+ * shortcut: the link carries no currency and UnMoney reads the amount in its main one, so another currency is only named in the note; upgrade when UnMoney's link takes a currency.
+ */
+export function unMoneyEntryUrl(e: { _id: string; description: string; currency: string; date: number }, minor: number, homeCurrency?: string): string {
+  const note = homeCurrency && e.currency !== homeCurrency ? `${e.description} (${e.currency})` : e.description;
+  const q = new URLSearchParams({ amount: minorToDecimalString(minor, e.currency), date: toDateInputValue(e.date), note });
+  if (!e._id.startsWith("tmp_")) q.set("unsplit", e._id);
+  return `${UNMONEY_URL}/t/new?${q}`;
 }
 
 const KEY = "unsplit.handoff";
