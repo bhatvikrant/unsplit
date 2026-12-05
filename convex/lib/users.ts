@@ -63,6 +63,9 @@ export async function findOrCreateUser(
     if (existing) return existing._id;
   }
   if (!name && !email) throw new ConvexError("A name or an email is required");
+  // The same limits as a profile name (users.update) and an address can have; the forms cap these too.
+  if (name && name.length > 80) throw new ConvexError("Name must be 1 to 80 characters");
+  if (email && email.length > 254) throw new ConvexError("That email doesn’t look right");
   return await ctx.db.insert("users", {
     name: name || email!.split("@")[0],
     email,

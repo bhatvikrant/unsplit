@@ -13,6 +13,12 @@ export function formatDate(ms: number, style: "short" | "long" | "monthDay" | "w
   }
 }
 
+/** The name to greet someone by: its first word with a letter in it, so "🦊 Fox" is "Fox", not the emoji. */
+export function firstName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  return words.find((w) => /[\p{L}\p{N}]/u.test(w)) ?? words[0];
+}
+
 /** "Oct", for the little label above a day number in a list. */
 export function monthShort(ms: number): string {
   return format(new Date(ms), "MMM");

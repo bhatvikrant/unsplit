@@ -65,7 +65,7 @@ Always pass `aria-label` with the label and the current value: the row's visible
 separate spans.
 
 ```tsx
-// Correct: src/components/dialogs/SplitEditor.tsx:67
+// Correct: src/components/dialogs/SplitEditor.tsx:68
 <RowPicker
   icon={<Split />}
   label="Split"

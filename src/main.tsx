@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { registerSW } from "virtual:pwa-register";
 import { ConfirmProvider } from "@/components/common/ConfirmDialog";
 import { AppToaster } from "@/components/layout/AppToaster";
+import { DataToggle } from "@/components/layout/DataToggle";
 import { FullPageLoader } from "@/components/layout/RequireAuth";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { OfflineProvider } from "@/offline/context";
@@ -110,6 +111,7 @@ createRoot(document.getElementById("root")!).render(
               <ConfirmProvider>
                 <RouterProvider router={router} />
                 <AppToaster />
+                {import.meta.env.DEV ? <DataToggle /> : null}
               </ConfirmProvider>
             </TooltipProvider>
           </OfflineProvider>

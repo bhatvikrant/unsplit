@@ -39,7 +39,7 @@ Kinds: `toast.error`, `toast.success`, `toast.warning`, `toast`. Nothing else is
 - Text is a sentence fragment with no trailing period unless it is two sentences.
 
 ```tsx
-// Correct: src/components/common/ExpenseList.tsx:53
+// Correct: src/components/common/ExpenseList.tsx:60
 toast.success("Deleted", { duration: 6000, action: { label: "Undo", onClick: () => restore({ id: item._id }).catch((err) => toast.error(errorMessage(err))) } });
 
 // Incorrect: a confirm dialog and a success toast for something that has Undo,
@@ -54,7 +54,8 @@ Use `RowSkeleton` while a page or list waits for its first data. Use `ListRowSke
 short list of groups or friends inside a card. Use a raw `Skeleton` only to match a shape
 neither covers. A spinner (`Loader2 className="animate-spin"`) is only for a button that is busy.
 
-- `RowSkeleton` props: `count` (default 4). It draws its own card; never wrap it in one.
+- `RowSkeleton` props: `count` (default 4). It draws its own card; never wrap it in one. Its rows
+  are 60px, the height of an expense row, so the list that replaces it doesn't jump.
 - `ListRowSkeleton` props: `count` (default 3). It goes inside a `Section`.
 - `Skeleton` takes a size and a radius by class: `<Skeleton className="h-3 w-24" />`. Its radius
   matches what it stands for (`rounded-xl` for a 40px tile).
@@ -68,7 +69,7 @@ if (!me) return <div className="flex justify-center p-8"><Loader2 className="ani
 ```
 
 A page whose main query can fail returns `failed ? <Unavailable /> : <RowSkeleton />`
-(`pages/Group.tsx:96`). `Unavailable` (`pages/NotFound.tsx:31`) says "You’re offline" when that
+(`pages/Group.tsx:110`). `Unavailable` (`pages/NotFound.tsx:31`) says "You’re offline" when that
 is the reason.
 
 ## EmptyState
@@ -84,7 +85,7 @@ Props: `icon`, `title`, `description`, `action`, `className`. Nothing else exist
 - A filtered list that is empty gets a different title ("No matches") and no action.
 
 ```tsx
-// Correct: src/pages/Group.tsx:311
+// Correct: src/pages/Group.tsx:326
 <EmptyState icon={Sigma} title="Nothing in this period" description="Totals cover expenses and payments dated in the period you pick." />
 
 // Incorrect: hand-built, with muted text on the page and no card
@@ -97,7 +98,7 @@ Use for a state the whole page is in. Two shapes exist; nothing else does.
 
 | State | Classes | Source |
 | --- | --- | --- |
-| This thing was deleted | `bg-negative-soft text-negative mb-4 flex items-center justify-between rounded-md px-3 py-2 text-sm`, with an `outline` `sm` Restore button | `pages/Group.tsx:118` |
+| This thing was deleted | `bg-negative-soft text-negative mb-4 flex items-center justify-between rounded-md px-3 py-2 text-sm`, with an `outline` `sm` Restore button | `pages/Group.tsx:132` |
 | Offline, or changes syncing | `OfflineBanner` | mounted once in `AppShell`; never add another |
 
 A banner that can appear after the page has loaded is wrapped in `<Collapse open=…>` (motion.md).
@@ -117,13 +118,13 @@ and has no soft tones. A chip is a `<span>` with one of these pairs. Nothing els
 | Neutral | `bg-surface-3 text-text-muted` |
 | Settled (no balance) | `bg-surface-2 text-text-faint` |
 
-- Shape: `rounded-full px-2 py-0.5 text-label font-medium` (`common/Money.tsx:92`).
+- Shape: `rounded-full px-2 py-0.5 text-label font-medium` (`common/Money.tsx:93`).
 - A balance is never a hand-built chip: use `BalanceChip` (lists.md).
 - Never pair a soft fill with another tone's text, and never put `text-warning` on
   `bg-warning-soft`: it is under 4.5:1. `text-warning-ink` exists for that.
 
 ```tsx
-// Correct: src/components/layout/OfflineBanner.tsx:31
+// Correct: src/components/layout/OfflineBanner.tsx:41
 offline ? "bg-warning-soft text-warning-ink" : "bg-brand-soft text-brand-ink",
 
 // Incorrect: Tailwind palette colours, with no dark value

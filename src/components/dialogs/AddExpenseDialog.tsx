@@ -9,6 +9,7 @@ import { minorToDecimalString, parseMoney } from "@convex/lib/money";
 import { REPEAT_LABELS, type RepeatInterval } from "@convex/lib/recurring";
 import { buildShares, SplitError, splitErrorMessage } from "@convex/lib/split";
 import { GroupAvatar, UserAvatar } from "@/components/common/Avatars";
+import { BusyLabel } from "@/components/common/Misc";
 import { Money } from "@/components/common/Money";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -367,7 +368,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
         sheetClassName="pb-0 [--sheet-px:0px]"
         onInteractOutside={(e) => dirty && e.preventDefault()}
         onEscapeKeyDown={(e) => dirty && e.preventDefault()}
-        action={<SheetAction type="submit" disabled={busy || loadingEdit || !scope || Boolean(preview && "error" in preview)}>{busy ? "Saving…" : "Save"}</SheetAction>}
+        action={<SheetAction type="submit" disabled={busy || loadingEdit || !scope || Boolean(preview && "error" in preview)}><BusyLabel busy={busy} idle="Save" pending="Saving…" /></SheetAction>}
       >
         <form onSubmit={submit} className="flex flex-col">
           <DialogHeader className="sm:px-5 sm:pt-5">
@@ -454,11 +455,11 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                     </Button>
                     {creating === "group" ? (
                       <Button type="button" size="sm" disabled={!groupForm.canSubmit} onClick={() => void groupForm.submit()}>
-                        {groupForm.busy ? "Creating…" : "Create group"}
+                        <BusyLabel busy={groupForm.busy} idle="Create group" pending="Creating…" />
                       </Button>
                     ) : (
                       <Button type="button" size="sm" disabled={!friendForm.canSubmit} onClick={() => void friendForm.submit()}>
-                        {friendForm.busy ? "Adding…" : "Add friend"}
+                        <BusyLabel busy={friendForm.busy} idle="Add friend" pending="Adding…" />
                       </Button>
                     )}
                   </div>
@@ -471,8 +472,8 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                     size="full"
                     action={
                       sheetKind === "group"
-                        ? <SheetAction onClick={() => void groupForm.submit()} disabled={!groupForm.canSubmit}>{groupForm.busy ? "Creating…" : "Create"}</SheetAction>
-                        : <SheetAction onClick={() => void friendForm.submit()} disabled={!friendForm.canSubmit}>{friendForm.busy ? "Adding…" : "Add"}</SheetAction>
+                        ? <SheetAction onClick={() => void groupForm.submit()} disabled={!groupForm.canSubmit}><BusyLabel busy={groupForm.busy} idle="Create" pending="Creating…" /></SheetAction>
+                        : <SheetAction onClick={() => void friendForm.submit()} disabled={!friendForm.canSubmit}><BusyLabel busy={friendForm.busy} idle="Add" pending="Adding…" /></SheetAction>
                     }
                   >
                     <DialogHeader>
@@ -660,7 +661,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
                       </button>
                     </span>
                     <Button type="button" size="sm" variant="secondary" disabled={scanning} onClick={() => void scan()}>
-                      {scanning ? <Loader2 className="animate-spin" /> : <ScanText />} {scanning ? "Reading…" : "Scan"}
+                      {scanning ? <Loader2 className="animate-spin" /> : <ScanText />} <BusyLabel busy={scanning} idle="Scan" pending="Reading…" />
                     </Button>
                     <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove receipt" onClick={() =>
                         setReceipt((prev) => {
@@ -722,7 +723,7 @@ export function AddExpenseDialog({ options, onClose }: { options: AddExpenseOpti
               Cancel
             </Button>
             <Button type="submit" disabled={busy || loadingEdit || !scope || Boolean(preview && "error" in preview)}>
-              {busy ? "Saving…" : editing ? "Save changes" : "Save"}
+              <BusyLabel busy={busy} idle={editing ? "Save changes" : "Save"} pending="Saving…" />
             </Button>
           </DialogFooter>
         </form>

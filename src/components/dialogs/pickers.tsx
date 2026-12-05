@@ -123,7 +123,7 @@ export function CategoryPicker({ value, onValueChange }: { value: string; onValu
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={`Category: ${cat.name}`} title={cat.name} className="flex size-10 shrink-0 items-center justify-center rounded-xl outline-none hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring">
+        <button type="button" aria-label={`Category: ${cat.name}`} title={cat.name} className="pressable flex size-10 shrink-0 items-center justify-center rounded-xl outline-none hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring">
           <CategoryIcon slug={value} size="md" />
         </button>
       </PopoverTrigger>

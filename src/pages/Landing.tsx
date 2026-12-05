@@ -15,7 +15,7 @@ const features = [
 
 export function Landing() {
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-svh">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
         <Logo size={28} />
         <nav className="flex items-center gap-2">
@@ -26,7 +26,7 @@ export function Landing() {
       </header>
       <main className="mx-auto max-w-5xl px-5">
         <section className="py-16 sm:py-24">
-          <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <m.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}>
             <h1 className="text-text max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Shared costs, settled without the spreadsheet.</h1>
             <p className="text-text-muted mt-5 max-w-xl text-lg">
               UnSplit tracks who paid for what and who owes whom, across every group you’re in. Every feature is free. No limits, no ads, nothing locked.
@@ -47,7 +47,7 @@ export function Landing() {
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.05 }}
+              transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1], delay: i * 0.05 }}
               className="card p-5"
             >
               <div className="bg-brand-soft text-brand mb-3 flex size-9 items-center justify-center rounded-md">

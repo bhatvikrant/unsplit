@@ -63,7 +63,7 @@ Props: `title`, `tabTitle`, `subtitle`, `leading`, `actions`, `back`, `className
 - A detail page with no title of its own uses `PageNav` alone (`pages/ExpenseDetail.tsx:86`).
 
 ```tsx
-// Correct: src/pages/Group.tsx:417
+// Correct: src/pages/Group.tsx:432
 <PageHeader back={{ to: "/dashboard", label: "Home" }} leading={<GroupAvatar group={group} size="lg" />} title={group.name} subtitle="Settings" />
 
 // Incorrect: a hand-built title; the tab title is not set and the phone size is wrong
@@ -88,7 +88,7 @@ Props: `title`, `actions`, `className`, `children`. Nothing else exists.
   `space-y-6` (main column).
 
 ```tsx
-// Correct: src/pages/Group.tsx:641
+// Correct: src/pages/Group.tsx:656
 <Section title="Danger zone">
   <div className="flex items-center justify-between gap-3 p-4 text-sm">
 
@@ -102,7 +102,7 @@ Rows of settings inside a `Section` are in [settings.md](settings.md).
 
 Use `Tabs` to switch what one block shows without changing the URL (the chart's Group / My
 share). Sections of a page that have their own URL are links, like `GroupNav`
-(`pages/Group.tsx:46`); do not rebuild that with `Tabs`.
+(`pages/Group.tsx:69`); do not rebuild that with `Tabs`.
 
 `TabsList` variants: `default`, `line`. Nothing else exists. `default` is the segmented control
 on a `bg-surface-2` track and is the only one used. `line` has 0 call sites; do not use it.

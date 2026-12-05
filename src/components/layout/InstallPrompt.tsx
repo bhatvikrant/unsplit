@@ -1,5 +1,6 @@
 import { EllipsisVertical, Share, SquarePlus, X, type LucideIcon } from "lucide-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
+import { useLocation } from "react-router";
 import { Collapse } from "@/components/common/Misc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/responsive-dialog";
@@ -66,12 +67,21 @@ export function InstallButton({ children = "Install", ...props }: Omit<Component
   );
 }
 
-/** One-line nudge above the page on phones that have not installed the app yet. It slides in (Collapse): Chrome's install event lands after first paint. */
+/**
+ * One-line nudge above the page on phones that have not installed the app yet. Chrome's install event can land
+ * after the page has painted: the banner then waits for the next page instead of pushing this one down under the
+ * reader's thumb. Keyed by page, it arrives already open with that page; only waving it away animates (Collapse).
+ */
 export function InstallBanner() {
   const { installed, canPrompt, manual } = useInstall();
   const [dismissed, dismiss] = useInstallNudge();
+  const { pathname } = useLocation();
+  const available = !installed && !dismissed && (canPrompt || manual);
+  // The page that was on screen while there was nothing to offer.
+  const [heldOn, setHeldOn] = useState(available ? null : pathname);
+  if (!available && heldOn !== pathname) setHeldOn(pathname);
   return (
-    <Collapse open={!installed && !dismissed && (canPrompt || manual)}>
+    <Collapse key={pathname} open={available && heldOn !== pathname}>
       <div className="card mb-4 flex items-center gap-3 p-3 lg:hidden" data-testid="install-banner">
         <Logo wordmark={false} size={36} />
         <div className="min-w-0 flex-1">

@@ -84,7 +84,8 @@ function PickerItem({ value, children, meta, icon, disabled, className, "aria-se
       )}
     >
       {icon}
-      <span className="flex min-w-0 flex-1 items-center gap-2 truncate [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-text-muted">{children}</span>
+      {/* Wraps, not clips: a flex box cannot ellipsize, and a long group or person name (or its "(no group)") is how the row is told apart. */}
+      <span className="flex min-w-0 flex-1 items-center gap-2 py-2.5 wrap-anywhere [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-text-muted">{children}</span>
       {meta !== undefined && meta !== null ? <span className="tnum text-text-faint shrink-0 text-sm">{meta}</span> : null}
       <span className="flex size-5 shrink-0 items-center justify-center">{selected ? <CheckIcon className="text-brand size-5" strokeWidth={2.5} /> : null}</span>
     </button>

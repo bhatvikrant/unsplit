@@ -14,7 +14,7 @@ import { SwipeToDelete, useSwipedRow } from "@/components/common/SwipeToDelete";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { errorMessage, formatDate, relativeTime } from "@/lib/format";
+import { errorMessage, firstName, formatDate, relativeTime } from "@/lib/format";
 import { ALSO_IN_UNMONEY, deleteInUnMoney, markSentToUnMoney, sentToUnMoney, unMoneyEntryUrl } from "@/lib/handoff";
 import { useDocumentTitle, useMe } from "@/lib/hooks";
 import { isPlainEnter } from "@/lib/utils";
@@ -240,7 +240,7 @@ export function ExpenseDetail() {
               {e.splitSpec.items.map((it, i) => (
                 <li key={i} className="flex justify-between gap-3">
                   <span className="truncate">
-                    {it.name} <span className="text-text-faint">· {it.assigneeIds.map((id) => e.participants.find((p) => p._id === id)?.name.split(" ")[0] ?? "?").join(", ")}</span>
+                    {it.name} <span className="text-text-faint">· {it.assigneeIds.map((id) => firstName(e.participants.find((p) => p._id === id)?.name ?? "?")).join(", ")}</span>
                   </span>
                   <Money minor={it.amountMinor} currency={e.currency} />
                 </li>

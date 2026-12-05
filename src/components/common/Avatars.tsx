@@ -2,6 +2,7 @@ import BoringAvatar from "boring-avatars";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { Heart, House, Plane, Users } from "lucide-react";
+import { useState } from "react";
 
 const sizes = { xs: "size-6", sm: "size-8", md: "size-10", lg: "size-12", xl: "size-20" };
 
@@ -45,13 +46,16 @@ const tileRadius = { xs: "rounded-[7px]", sm: "rounded-lg", md: "rounded-xl", lg
 
 export function GroupAvatar({ group, size = "md", className }: { group: { name: string; type: keyof typeof typeIcon; coverUrl?: string | null }; size?: keyof typeof sizes; className?: string }) {
   const Icon = typeIcon[group.type] ?? Users;
+  // A cover that fails to load (deleted file, offline) shows the type icon, not a broken image.
+  const [failed, setFailed] = useState<string | null>(null);
+  const cover = group.coverUrl && group.coverUrl !== failed ? group.coverUrl : null;
   return (
     <div
       className={cn(sizes[size], tileRadius[size], "flex shrink-0 items-center justify-center overflow-hidden", className)}
-      style={group.coverUrl ? undefined : tint(hue(group.name))}
+      style={cover ? undefined : tint(hue(group.name))}
       aria-hidden
     >
-      {group.coverUrl ? <img src={group.coverUrl} alt="" className="size-full object-cover" /> : <Icon className="size-[52%]" strokeWidth={1.75} />}
+      {cover ? <img src={cover} alt="" className="size-full object-cover" onError={() => setFailed(cover)} /> : <Icon className="size-[52%]" strokeWidth={1.75} />}
     </div>
   );
 }

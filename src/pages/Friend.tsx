@@ -11,7 +11,7 @@ import { EmptyState, InfoHint, PageHeader, RowSkeleton, Section } from "@/compon
 import { BalanceSummary } from "@/components/common/Money";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { Button } from "@/components/ui/button";
-import { downloadFile, errorMessage, formatDate, toCsv } from "@/lib/format";
+import { downloadFile, errorMessage, firstName, formatDate, toCsv } from "@/lib/format";
 import { useConfirm } from "@/components/common/ConfirmDialog";
 import { usePagedExpenses } from "@/lib/usePagedExpenses";
 import { Unavailable } from "./NotFound";
@@ -49,7 +49,7 @@ export function FriendPage() {
         title={friend.user.name}
         subtitle={
           <span className="flex flex-wrap items-center gap-x-2">
-            <BalanceSummary balances={friend.total} subjectName={friend.user.name.split(" ")[0]} className="items-start" />
+            <BalanceSummary balances={friend.total} subjectName={firstName(friend.user.name)} className="items-start" />
             <span className="truncate">· {friend.user.isPlaceholder ? "Hasn’t joined UnSplit yet" : friend.user.email ?? `Friends since ${formatDate(friend.since)}`}</span>
           </span>
         }
@@ -78,7 +78,7 @@ export function FriendPage() {
         <aside className="space-y-4">
           <Section title="Balance">
             <div className="px-3 py-2.5">
-              <BalanceSummary balances={friend.total} subjectName={friend.user.name.split(" ")[0]} className="items-start text-sm" />
+              <BalanceSummary balances={friend.total} subjectName={firstName(friend.user.name)} className="items-start text-sm" />
             </div>
             {friend.breakdown.length > 0 ? (
               <ul className="divide-y border-t">

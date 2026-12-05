@@ -5,7 +5,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { minorToDecimalString, parseMoney } from "@convex/lib/money";
 import { UserAvatar } from "@/components/common/Avatars";
-import { Field } from "@/components/common/Misc";
+import { BusyLabel, Field } from "@/components/common/Misc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, SheetAction } from "@/components/ui/responsive-dialog";
 import { Input } from "@/components/ui/input";
@@ -204,7 +204,7 @@ export function SettleUpDialog({ options, onClose }: { options: SettleUpOptions;
         // Taller than a short window, it scrolls inside instead of running off both ends. The cap in whole pixels, as the dialog is placed (index.css).
         className="max-h-[90dvh] overflow-y-auto supports-[top:round(1%,1px)]:max-h-[round(down,90dvh,1px)] sm:max-w-md"
         size="full"
-        action={<SheetAction type="submit" disabled={busy || !scope || !payerId || !payeeId || payerId === payeeId}>{busy ? "Saving…" : "Record"}</SheetAction>}
+        action={<SheetAction type="submit" disabled={busy || !scope || !payerId || !payeeId || payerId === payeeId}><BusyLabel busy={busy} idle="Record" pending="Saving…" /></SheetAction>}
         // Dismissing mid-save would hide the outcome.
         onInteractOutside={(e) => busy && e.preventDefault()}
         onEscapeKeyDown={(e) => busy && e.preventDefault()}
@@ -256,7 +256,7 @@ export function SettleUpDialog({ options, onClose }: { options: SettleUpOptions;
               Cancel
             </Button>
             <Button type="submit" disabled={busy || !scope || !payerId || !payeeId || payerId === payeeId}>
-              {busy ? "Saving…" : "Record payment"}
+              <BusyLabel busy={busy} idle="Record payment" pending="Saving…" />
             </Button>
           </DialogFooter>
         </form>

@@ -68,7 +68,8 @@ export function BalanceSummary({
   return (
     <span className={cn("inline-flex flex-col items-end gap-0.5 text-sm", className)}>
       {entries.map(([currency, amount]) => (
-        <span key={currency} className={cn("whitespace-nowrap", amount > 0 ? "text-owed" : "text-owe")}>
+        // The words may wrap (a long name); Money keeps the amount in one piece.
+        <span key={currency} className={amount > 0 ? "text-owed" : "text-owe"}>
           {!compact && (
             <span className="text-text-muted">
               {amount > 0 ? (subjectName ? `${who} owes you` : "you are owed") : subjectName ? `you owe ${who}` : "you owe"}{" "}

@@ -45,7 +45,7 @@ Options: `title`, `description`, `action`, `cancel`, `destructive`, `typed`. Not
 - It stays a centred alert on phones on purpose: it cannot be swiped away mid-question.
 
 ```tsx
-// Correct: src/pages/ExpenseDetail.tsx:262
+// Correct: src/pages/ExpenseDetail.tsx:280
 if (await confirm({ title: "Delete this comment?", action: "Delete" })) removeComment({ commentId: c._id }).catch((err) => toast.error(errorMessage(err)));
 
 // Incorrect: the browser's dialog, which ignores the theme and blocks the thread
@@ -60,7 +60,7 @@ code is lazy-loaded and mounted once by `DialogProvider`. A new app-wide flow is
 `DialogProvider`, not mounted inside a page.
 
 ```tsx
-// Correct: src/pages/Group.tsx:142
+// Correct: src/pages/Group.tsx:156
 <Button onClick={() => dialogs.addExpense({ groupId })}>
 
 // Incorrect: a second copy of the dialog, in the page's chunk, with its own open state
@@ -99,9 +99,9 @@ Rules:
 - `cancelLabel="Close"` when there is nothing to cancel.
 
 ```tsx
-// Correct: src/components/dialogs/AddFriendDialog.tsx:16
+// Correct: src/components/dialogs/AddFriendDialog.tsx:17
 <Dialog open onOpenChange={(o) => !o && onClose()}>
-  <DialogContent className="sm:max-w-sm" size="full" action={<SheetAction onClick={() => void form.submit()} disabled={!form.canSubmit}>{form.busy ? "Adding…" : "Add"}</SheetAction>}>
+  <DialogContent className="sm:max-w-sm" size="full" action={<SheetAction onClick={() => void form.submit()} disabled={!form.canSubmit}><BusyLabel busy={form.busy} idle="Add" pending="Adding…" /></SheetAction>}>
     <DialogHeader>
       <DialogTitle>Add a friend</DialogTitle>
       <DialogDescription>Share expenses with someone outside a group.</DialogDescription>

@@ -380,11 +380,16 @@
   #root {
     height: 100%;
   }
+  /* No pull-to-refresh or page bounce behind the app's own scrolling (sheets, lists): on html, the page's scroller,
+     where body's value does not reach in every browser. Inner scrollers take overscroll-contain. */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     /* A long unbroken string (a pasted link in a note, a name with no spaces) wraps inside its box instead of widening the page. */
     overflow-wrap: break-word;
-    overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
     /* Under a notch or camera cut-out in landscape, and on any platform that still runs the page
        under its status bar (viewport-fit=cover); zero where the status bar is its own strip. */
@@ -694,13 +699,13 @@ body:has([data-slot="dialog-content"][data-command-palette]) [data-slot="dialog-
   75% { transform: rotate(2deg); }
 }
 
-/* A face joining a split lands with a springy pop. */
+/* A face joining a split lands with a springy pop: from 0.9, not from nothing, and inside 300ms. */
 .pop-in {
-  animation: pop-in 420ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  animation: pop-in 300ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }
 @keyframes pop-in {
   from {
-    transform: scale(0.5);
+    transform: scale(0.9);
     opacity: 0;
   }
 }

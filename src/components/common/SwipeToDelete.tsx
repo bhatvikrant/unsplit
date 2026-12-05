@@ -86,7 +86,9 @@ export function SwipeToDelete({
     setDragging(false);
     const at = x.get();
     const full = at < -FULL;
-    const next = full || at < -REVEAL / 2 || info.velocity.x < -300;
+    // A flick decides by its direction, either way; a slow drag by where it was let go.
+    const flick = Math.abs(info.velocity.x) > 300;
+    const next = full || (flick ? info.velocity.x < 0 : at < -REVEAL / 2);
     onOpenChange(next);
     // `open` may not change (still open, still shut), so settle here too
     settle(next ? -REVEAL : 0);

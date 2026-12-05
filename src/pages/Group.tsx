@@ -1,6 +1,5 @@
 import { useConvex, useMutation, useQuery, useRequireOnline } from "@/lib/convex";
 import { ArrowRight, BarChart3, Check, Copy, Download, HandCoins, Link2, Plus, Receipt, RefreshCw, Settings, Sigma, Undo2, UserMinus, UserPlus, X } from "lucide-react";
-import { m, useReducedMotion } from "framer-motion";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -8,7 +7,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { GroupAvatar, GROUP_TYPE_LABELS, UserAvatar } from "@/components/common/Avatars";
 import { ExpenseList } from "@/components/common/ExpenseList";
-import { EmptyState, Field, InfoHint, PageHeader, RowSkeleton, Section } from "@/components/common/Misc";
+import { BusyLabel, EmptyState, Field, InfoHint, PageHeader, RowSkeleton, Section } from "@/components/common/Misc";
 import { BalanceChip, BalanceSummary, Money } from "@/components/common/Money";
 import { SettledBell } from "@/components/common/SettledBell";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
@@ -43,8 +42,31 @@ function useGroup() {
   return { groupId, group, failed };
 }
 
+// Where the tab indicator was as the last group tab's page went away, so the next page's can slide over from there.
+let leftNav: { rect: DOMRect; at: number } | null = null;
+
+/**
+ * The bar under the open tab. Each tab's page draws its own, which slides over from where the last one was
+ * (FLIP with the Web Animations API): it runs on the compositor, so it stays smooth while the new page renders,
+ * where a shared-layout animation runs on the main thread and dropped frames.
+ */
+function NavIndicator() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const to = el.getBoundingClientRect();
+    const from = leftNav && performance.now() - leftNav.at < 200 ? leftNav.rect : null;
+    if (from && from.left !== to.left && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.animate([{ transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})` }, { transform: "none" }], { duration: 250, easing: "cubic-bezier(0.77, 0, 0.175, 1)" });
+    }
+    return () => {
+      leftNav = { rect: el.getBoundingClientRect(), at: performance.now() };
+    };
+  }, []);
+  return <span ref={ref} aria-hidden className="bg-brand absolute right-2.5 bottom-[-1px] left-2.5 h-0.5 origin-left rounded-full" />;
+}
+
 export function GroupNav({ groupId, current }: { groupId: Id<"groups">; current: "expenses" | "totals" | "charts" | "settings" }) {
-  const reduce = useReducedMotion();
   const items = [
     { key: "expenses", to: `/groups/${groupId}`, label: "Expenses", icon: Receipt },
     { key: "totals", to: `/groups/${groupId}/totals`, label: "Totals", icon: Sigma },
@@ -52,8 +74,7 @@ export function GroupNav({ groupId, current }: { groupId: Id<"groups">; current:
     { key: "settings", to: `/groups/${groupId}/settings`, label: "Settings", icon: Settings },
   ] as const;
   // On phones the four tabs share the width, labels only, and nothing scrolls: a strip that
-  // overflows by a few pixels pans under every touch. Desktop keeps the icons. The indicator is
-  // one element that slides between tabs (shared layoutId across the page components).
+  // overflows by a few pixels pans under every touch. Desktop keeps the icons.
   return (
     <nav className="mb-5 flex overflow-hidden border-b sm:gap-0.5" aria-label="Group sections">
       {items.map((it) => (
@@ -68,14 +89,7 @@ export function GroupNav({ groupId, current }: { groupId: Id<"groups">; current:
         >
           <it.icon className="hidden size-4 sm:block" />
           <span className="truncate">{it.label}</span>
-          {current === it.key ? (
-            <m.span
-              layoutId="group-nav-indicator"
-              aria-hidden
-              className="bg-brand absolute right-2.5 bottom-[-1px] left-2.5 h-0.5 rounded-full"
-              transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }}
-            />
-          ) : null}
+          {current === it.key ? <NavIndicator /> : null}
         </Link>
       ))}
     </nav>
@@ -201,9 +215,10 @@ export function GroupPage() {
               <ul className="space-y-0.5 border-t px-2 py-2 text-footnote">
                 {group.debts.map((d, i) => (
                   <li key={i} className="hover:bg-surface-2 coarse:min-h-11 coarse:py-0 flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors duration-100">
-                    <span className={cn("truncate", d.from === me?._id && "font-medium")}>{name(d.from)}</span>
+                    {/* "You" never shrinks: a long name beside it would squeeze it to "Y…". */}
+                    <span className={cn("truncate", d.from === me?._id && "shrink-0 font-medium")}>{name(d.from)}</span>
                     <ArrowRight className="text-text-faint size-3.5 shrink-0" />
-                    <span className={cn("truncate", d.to === me?._id && "font-medium")}>{name(d.to)}</span>
+                    <span className={cn("truncate", d.to === me?._id && "shrink-0 font-medium")}>{name(d.to)}</span>
                     <Money minor={d.amountMinor} currency={d.currency} className="ml-auto font-semibold tracking-[-0.01em]" />
                     {!group.deletedAt ? (
                       <button
@@ -434,7 +449,7 @@ export function GroupSettings() {
                   }}
                 />
                 <Button type="button" variant="outline" size="sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
-                  {uploading ? "Uploading…" : "Upload cover"}
+                  <BusyLabel busy={uploading} idle="Upload cover" pending="Uploading…" />
                 </Button>
                 {group.coverUrl ? (
                   <Button type="button" variant="ghost" size="sm" onClick={async () => (await confirm({ title: "Remove the cover photo?", action: "Remove" })) && save({ coverId: null })}>
@@ -559,7 +574,7 @@ export function GroupSettings() {
                 }
               }}
             >
-              <Input placeholder="Name" aria-label="New member name" value={newName} onChange={(e) => setNewName(e.target.value)} />
+              <Input placeholder="Name" aria-label="New member name" maxLength={80} value={newName} onChange={(e) => setNewName(e.target.value)} />
               <Input placeholder="Email (optional)" type="email" aria-label="New member email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
               <Button type="submit" variant="secondary" disabled={(!newName.trim() && !newEmail.trim()) || adding}>
                 <UserPlus /> Invite

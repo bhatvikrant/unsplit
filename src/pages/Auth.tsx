@@ -58,7 +58,7 @@ export function Login() {
   }
 
   return (
-    <div className="bg-bg relative min-h-dvh overflow-hidden">
+    <div className="bg-bg relative min-h-svh overflow-hidden">
       {/* a faint wash of the app's two money colours, income green and expense terracotta, behind the card */}
       <div
         aria-hidden="true"
@@ -69,7 +69,7 @@ export function Login() {
         }}
       />
 
-      <main className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+      <main className="relative flex min-h-svh flex-col items-center justify-center px-4 py-10">
         <m.div {...rise(0, 8)} className="relative z-10 mb-[12rem]">
           <Link to="/" className="focus-visible:ring-ring inline-flex rounded-lg outline-none focus-visible:ring-[3px]">
             <Logo size={34} />
@@ -90,7 +90,7 @@ export function Login() {
               whileTap={still ? undefined : { scale: 0.97 }}
               className={cn(
                 "bg-surface text-text shadow-card mt-5 flex h-11 w-full items-center justify-center gap-2.5 rounded-xl text-sm font-medium",
-                "transition-[background-color,box-shadow] duration-150 ease-out",
+                "transition-[background-color,box-shadow] duration-150 ease-out-strong",
                 "hover:bg-surface-2 focus-visible:ring-ring outline-none focus-visible:ring-[3px]",
                 "disabled:pointer-events-none disabled:opacity-60",
               )}
