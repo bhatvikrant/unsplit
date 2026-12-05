@@ -110,14 +110,14 @@ export function ExpenseRow({
           {item.hasReceipt ? <Paperclip className="text-text-faint size-3.5 shrink-0" role="img" aria-label="Has receipt" /> : null}
           {isTempId(item._id) ? <CloudOff className="text-text-faint size-3.5 shrink-0" role="img" aria-label="Not synced yet" /> : null}
         </div>
-        {/* A long payer or group name truncates, the amount never: the group gives way first. */}
+        {/* The group gives way first, then the payer (down to "Y…"), the amount last. Not shrink-0 on the amount: that ran a 7-figure one under the figure on the right at 320px. */}
         <div className="text-text-faint flex gap-1 text-detail whitespace-nowrap">
-          {item.isPayment ? null : <span className="min-w-0 truncate">{payerText}</span>}
-          <span className="shrink-0">
+          {item.isPayment ? null : <span className="min-w-[2ch] shrink-[100] truncate">{payerText}</span>}
+          <span className="min-w-0 truncate">
             {item.isPayment ? null : "paid "}
             <Money minor={item.amountMinor} currency={item.currency} />
           </span>
-          {showGroup && item.groupName ? <span className="min-w-0 shrink-[100] truncate">· {item.groupName}</span> : null}
+          {showGroup && item.groupName ? <span className="min-w-0 shrink-[10000] truncate">· {item.groupName}</span> : null}
         </div>
       </div>
       <div className="shrink-0 text-right leading-tight">
