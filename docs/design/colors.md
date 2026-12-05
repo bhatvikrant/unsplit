@@ -88,7 +88,7 @@ They look the same today and are not the same token.
 
 ## Borders
 
-`*` already has `border-color: var(--line)` (index.css:360). Write `border-b`, `border-t` or
+`*` already has `border-color: var(--line)` (index.css:378). Write `border-b`, `border-t` or
 `divide-y` with no colour class. Add `border-line-strong` only for an outline that must read as
 a control edge. Never `border-gray-*`, never `border-border` in app code.
 

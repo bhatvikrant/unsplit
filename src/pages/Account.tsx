@@ -486,7 +486,7 @@ export function StyleSettings() {
         <div className="px-4 py-3">
           <div className="text-text text-sm font-medium">Pattern</div>
           <div className="text-text-muted text-xs">{PATTERNS[s.pattern] + (s.pattern === "glow" ? ", in the accent colour" : "")}</div>
-          <div role="radiogroup" aria-label="Pattern" className="mt-2.5 grid grid-cols-6 gap-2">
+          <div role="radiogroup" aria-label="Pattern" className="mt-2.5 grid grid-cols-5 gap-2">
             {keysOf(PATTERNS).map((k) => (
               <button key={k} type="button" role="radio" aria-checked={s.pattern === k} aria-label={PATTERNS[k]} title={PATTERNS[k]} onClick={() => save({ pattern: k })} data-pattern={k} className={cn("page-pattern bg-background h-12 rounded-md border", swatchFocus, s.pattern === k && swatchChosen)} />
             ))}
