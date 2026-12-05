@@ -22,6 +22,9 @@ export const me = query({
       notifPrefs: u.notifPrefs ?? DEFAULT_NOTIF_PREFS,
       style: u.style ?? DEFAULT_STYLE,
       createdAt: u._creationTime,
+      // The picture set in the app (a photo or a drawn avatar) and the one sign-in gave us, so Profile can offer the way back.
+      avatarId: u.avatarId,
+      photo: u.image,
     };
   },
 });
