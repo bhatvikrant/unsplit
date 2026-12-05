@@ -30,7 +30,7 @@ a `bg-surface-2` tile.
 Use for a block of content resting on the page. A card with a title is a `Section`
 (layout.md); use the bare `card` utility only when there is no title.
 
-`card` (index.css:492) is `background: var(--surface)`, `border-radius: var(--radius-xl)` and
+`card` (index.css:510) is `background: var(--surface)`, `border-radius: var(--radius-xl)` and
 `shadow-card` in one class. There are no variants. Padding is yours: `p-4` for free content,
 `px-1` for a list of rows that have their own padding.
 
@@ -99,7 +99,7 @@ compact; touch sizes grow to 44px.
 - Anything tappable is at least 44px tall on touch: `coarse:min-h-11`, or `coarse:size-11` for
   a square. `Button`, `Input`, `Picker`, `DropdownMenuItem` and the dialog close button already do this.
 - Rows inside a sheet or `FormCard` are 48px: `min-h-12`.
-- A mouse control smaller than 40px adds `relative hit-40` (index.css:518). It grows an
+- A mouse control smaller than 40px adds `relative hit-40` (index.css:536). It grows an
   invisible hit box to 40px without moving the layout. `Button` sizes `xs`, `icon`,
   `icon-xs` and `icon-sm` already include it.
 - Never set a fixed height on touch below 44px, and never gate a touch size on a width
@@ -120,7 +120,7 @@ Nothing else exists.
 | `no-scrollbar` | Hides the scrollbar of a horizontal chip strip. |
 | `tnum` | Tabular figures (typography.md). |
 
-`tint-*` (index.css:499) is defined and has 0 call sites. Use `tint(h)` (colors.md).
+`tint-*` (index.css:517) is defined and has 0 call sites. Use `tint(h)` (colors.md).
 
 ## Spacing that repeats
 

@@ -250,7 +250,7 @@ test("friend page, non-group expense, account settings", async ({ page }) => {
   await page.getByRole("switch").first().click();
   await page.goto("/account/style");
   await page.getByRole("radio", { name: "Coral" }).click();
-  await page.getByRole("radio", { name: "Dots" }).click();
+  await page.getByRole("radio", { name: "Dot grid" }).click();
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-accent", "coral");
   await expect(html).toHaveAttribute("data-pattern", "dots");
@@ -261,7 +261,7 @@ test("friend page, non-group expense, account settings", async ({ page }) => {
   // saved on the account: the look survives a reload
   await page.reload();
   await expect(html).toHaveAttribute("data-accent", "coral");
-  await expect(page.getByRole("radio", { name: "Dots" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: "Dot grid" })).toHaveAttribute("aria-checked", "true");
   await page.goto("/expenses/recurring");
   await expect(page.getByText("Nothing repeats yet")).toBeVisible();
 });
