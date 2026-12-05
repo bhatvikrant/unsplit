@@ -8,7 +8,7 @@ Source: [src/index.css](../../src/index.css) lines 56–57 (curves), 504–511 (
 
 ```
 What triggers it?
- ├── A keyboard shortcut (⌘K)                         → no animation (the palette has none, index.css:658)
+ ├── A keyboard shortcut (⌘K)                         → no animation (the palette has none, index.css:676)
  ├── A press on a control                             → `pressable` only
  ├── Something opening or closing (dialog, menu)      → comes from the component; add nothing
  ├── A row or banner entering or leaving the flow     → <Collapse> or the list's own row animation
@@ -99,7 +99,7 @@ No variants. Props: `open`, `children`.
 
 ## The motion kit classes
 
-Nothing else exists. All five switch off under `prefers-reduced-motion` (index.css:718).
+Nothing else exists. All five switch off under `prefers-reduced-motion` (index.css:736).
 
 | Class | What it does | How to use it |
 | --- | --- | --- |

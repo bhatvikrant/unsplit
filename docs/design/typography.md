@@ -80,7 +80,7 @@ Rules:
 Every amount, count or date that sits in a column or changes in place gets tabular figures.
 
 - An amount of money: `<Money>` (lists.md). It adds `tnum whitespace-nowrap` itself.
-- Any other number: add the class `tnum` (`index.css:469`). `tabular` is an alias; use `tnum`.
+- Any other number: add the class `tnum` (`index.css:487`). `tabular` is an alias; use `tnum`.
 - A number in an `Input`: `<Input inputMode="decimal" className="tnum" />`
   (`dialogs/SplitEditor.tsx:204`).
 
@@ -106,7 +106,7 @@ not uppercase.
 
 ## Wrapping
 
-- `h1`, `h2`, `h3` get `text-wrap: balance` from `index.css:474`. Do not add it by hand.
+- `h1`, `h2`, `h3` get `text-wrap: balance` from `index.css:492`. Do not add it by hand.
 - `body` has `overflow-wrap: break-word`, so a long unbroken string wraps. A number must not:
   that is why `Money` is `whitespace-nowrap`.
 - A name or label that can be long sits in a `min-w-0` flex child with `truncate`
