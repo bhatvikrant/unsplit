@@ -17,11 +17,12 @@ import {
   Palette,
   Repeat,
   Smartphone,
+  Smile,
   Trash2,
   UserRound,
   Wallet,
 } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { api } from "@convex/_generated/api";
@@ -49,6 +50,9 @@ import { useConfirm } from "@/components/common/ConfirmDialog";
 const APP_VERSION = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? "dev";
 
 const BACK = { to: "/account", label: "More" };
+
+/** Only the Profile page draws avatars to pick from, so the artwork loads when the dialog opens. */
+const AvatarPickerDialog = lazy(() => import("@/components/dialogs/AvatarPickerDialog").then((m) => ({ default: m.AvatarPickerDialog })));
 
 const TIME_ZONES: string[] = (() => {
   try {
@@ -315,6 +319,7 @@ export function ProfileSettings() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [picking, setPicking] = useState(false);
   const loaded = useRef(false);
   useLayoutEffect(() => {
     if (me && !loaded.current) {
@@ -324,6 +329,16 @@ export function ProfileSettings() {
   }, [me]);
   if (!me) return <RowSkeleton />;
   const save = (patch: Parameters<typeof update>[0]) => update(patch).catch((e) => toast.error(errorMessage(e)));
+  /** Uploads a photo, or a drawn avatar from the picker, and makes it the picture. Rejects with the message to show. */
+  const setPhoto = async (f: File) => {
+    setUploading(true);
+    try {
+      const { storageId } = await uploadImage(uploadUrl, f, AVATAR_EDGE);
+      await update({ avatarId: storageId });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   return (
     <div className="max-w-2xl">
@@ -332,37 +347,48 @@ export function ProfileSettings() {
         <div className="space-y-4 p-4">
           <div className="flex items-center gap-4">
             <UserAvatar user={me} size="xl" />
-            <div className="space-x-2">
+            <div className="flex flex-wrap gap-2">
               <input
                 ref={fileRef}
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={async (e) => {
+                onChange={(e) => {
                   const f = e.target.files?.[0];
                   e.target.value = ""; // so choosing the same photo again fires change
-                  if (!f) return;
-                  setUploading(true);
-                  try {
-                    const { storageId } = await uploadImage(uploadUrl, f, AVATAR_EDGE);
-                    await save({ avatarId: storageId });
-                  } catch (err) {
-                    toast.error(errorMessage(err));
-                  } finally {
-                    setUploading(false);
-                  }
+                  if (f) setPhoto(f).catch((err) => toast.error(errorMessage(err)));
                 }}
               />
               <Button variant="outline" size="sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
                 {uploading ? "Uploading…" : "Change photo"}
               </Button>
-              {me.image ? (
-                <Button variant="ghost" size="sm" onClick={async () => (await confirm({ title: "Remove your photo?", description: "A generated avatar takes its place.", action: "Remove" })) && save({ avatarId: null })}>
-                  Remove
+              <Button variant="outline" size="sm" disabled={uploading} onClick={() => setPicking(true)}>
+                <Smile /> Pick an avatar
+              </Button>
+              {me.avatarId ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={async () => {
+                    // Clearing the picture set here brings the Google photo back, or a generated face when sign-in gave none.
+                    const ok = await confirm(
+                      me.photo
+                        ? { title: "Back to your Google photo?", description: "The picture you set here is removed.", action: "Use Google photo", destructive: false }
+                        : { title: "Remove your photo?", description: "A generated avatar takes its place.", action: "Remove" }
+                    );
+                    if (ok) void save({ avatarId: null });
+                  }}
+                >
+                  {me.photo ? "Use Google photo" : "Remove"}
                 </Button>
               ) : null}
             </div>
           </div>
+          {picking ? (
+            <Suspense fallback={null}>
+              <AvatarPickerDialog userId={me._id} onClose={() => setPicking(false)} onPick={setPhoto} />
+            </Suspense>
+          ) : null}
           <Field label="Name" htmlFor="name">
             <Input id="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} onBlur={() => { if (!name.trim()) setName(me.name); else if (name !== me.name) void save({ name }); }} onKeyDown={(e) => isPlainEnter(e) && e.currentTarget.blur()} />
           </Field>
