@@ -14,7 +14,7 @@ const processors = [
 export function Privacy() {
   useDocumentTitle("Privacy");
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-svh">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-5">
         <Link to="/"><Logo size={28} /></Link>
         <Link to="/" className="text-text-muted text-sm hover:underline">Back to UnSplit</Link>

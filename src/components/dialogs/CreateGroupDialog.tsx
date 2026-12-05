@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import { useFriends } from "@/lib/hooks";
+import { BusyLabel } from "@/components/common/Misc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, SheetAction } from "@/components/ui/responsive-dialog";
 import { GroupFormFields, useGroupForm } from "./GroupForm";
@@ -19,7 +20,7 @@ export function CreateGroupDialog({ onClose }: { onClose: () => void }) {
       <DialogContent
         className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
         size="full"
-        action={<SheetAction onClick={() => void form.submit()} disabled={!form.canSubmit}>{form.busy ? "Creating…" : "Create"}</SheetAction>}
+        action={<SheetAction onClick={() => void form.submit()} disabled={!form.canSubmit}><BusyLabel busy={form.busy} idle="Create" pending="Creating…" /></SheetAction>}
       >
         <DialogHeader>
           <DialogTitle>Start a group</DialogTitle>
@@ -33,7 +34,7 @@ export function CreateGroupDialog({ onClose }: { onClose: () => void }) {
             Cancel
           </Button>
           <Button type="button" disabled={!form.canSubmit} onClick={() => void form.submit()}>
-            {form.busy ? "Creating…" : "Create group"}
+            <BusyLabel busy={form.busy} idle="Create group" pending="Creating…" />
           </Button>
         </DialogFooter>
       </DialogContent>

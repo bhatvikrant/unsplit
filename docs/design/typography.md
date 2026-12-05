@@ -68,7 +68,7 @@ Rules:
   treats the size as a colour and drops it.
 
 ```tsx
-// Correct: src/components/common/Misc.tsx:176
+// Correct: src/components/common/Misc.tsx:191
 <h2 className="text-text text-footnote font-semibold">{title}</h2>
 
 // Incorrect: an arbitrary size that already has a name, and a weight that does not exist
@@ -80,9 +80,9 @@ Rules:
 Every amount, count or date that sits in a column or changes in place gets tabular figures.
 
 - An amount of money: `<Money>` (lists.md). It adds `tnum whitespace-nowrap` itself.
-- Any other number: add the class `tnum` (`index.css:464`). `tabular` is an alias; use `tnum`.
+- Any other number: add the class `tnum` (`index.css:469`). `tabular` is an alias; use `tnum`.
 - A number in an `Input`: `<Input inputMode="decimal" className="tnum" />`
-  (`dialogs/SplitEditor.tsx:203`).
+  (`dialogs/SplitEditor.tsx:204`).
 
 Why: proportional digits make a column of amounts ragged, and a total that changes from
 `$11.11` to `$88.88` shifts everything to its right.
@@ -106,11 +106,11 @@ not uppercase.
 
 ## Wrapping
 
-- `h1`, `h2`, `h3` get `text-wrap: balance` from `index.css:469`. Do not add it by hand.
+- `h1`, `h2`, `h3` get `text-wrap: balance` from `index.css:474`. Do not add it by hand.
 - `body` has `overflow-wrap: break-word`, so a long unbroken string wraps. A number must not:
   that is why `Money` is `whitespace-nowrap`.
 - A name or label that can be long sits in a `min-w-0` flex child with `truncate`
-  (`<span className="min-w-0 truncate text-sm font-medium">`, `pages/Group.tsx:186`). Without
+  (`<span className="min-w-0 truncate text-sm font-medium">`, `pages/Group.tsx:200`). Without
   `min-w-0` the flex child will not shrink and the row pushes the page wider.
 
 ## Known gaps in the code (do not copy)

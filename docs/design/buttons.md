@@ -39,7 +39,7 @@ Is it destructive, or hard to undo?
 ```
 
 ```tsx
-// Correct: src/pages/Group.tsx:142
+// Correct: src/pages/Group.tsx:156
 <Button onClick={() => dialogs.addExpense({ groupId })}>
   <Plus /> Add expense
 </Button>
@@ -61,7 +61,7 @@ Sizes: `default`, `sm`, `lg`, `xs`, `icon`, `icon-sm`, `icon-xs`, `icon-lg`. Not
 | `default` | 36px | Page headers, dialog footers, the top bar, empty states. Omit the prop. |
 | `sm` | 32px | Any button inside a card, a row, a banner or a `Section`. 27 call sites. |
 | `lg` | 40px | The landing page's call to action, and a full-width submit in a phone sheet. |
-| `xs` | 24px | A button that appears on row hover (`pages/Dashboard.tsx:257`). |
+| `xs` | 24px | A button that appears on row hover (`pages/Dashboard.tsx:261`). |
 | `icon` | 36px square | Icon-only, standing alone (top bar, a field's trailing action). |
 | `icon-sm` | 32px square | Icon-only, inside a row or a card header. |
 | `icon-xs`, `icon-lg` | 24px, 40px square | Defined, 0 call sites. Do not use them. |
@@ -88,7 +88,10 @@ Every size becomes 44px on a touch screen (`coarse:min-h-11` or `coarse:size-11`
   `<Plus /> Add expense`. `Button` sizes it to 16px (12px in `xs`) and sets the gap. Never add
   `size-4`, `h-4 w-4` or `mr-2`.
 - **Icon-only buttons** always have `aria-label`.
-- **Busy state.** Disable the button and change its label: `{form.busy ? "Adding…" : "Add friend"}`.
+- **Busy state.** Disable the button and change its label with `BusyLabel`
+  (`common/Misc.tsx:119`): `<BusyLabel busy={form.busy} idle="Add friend" pending="Adding…" />`.
+  Both labels take the same space, so the button keeps the width of the longer one and the
+  footer doesn't shift; a bare ternary resizes the button on every press.
   A spinner replaces the icon, never the label: `<Loader2 className="animate-spin" />`.
 - **Links.** `asChild` with a single `<Link>` child. Never `onClick={() => navigate(…)}` on a
   `Button`: it cannot be opened in a new tab.
@@ -116,12 +119,12 @@ Cancel is `ghost` and comes first; the action is `default` and comes last. On ph
 footer is replaced by the sheet's top bar when `action` is given (overlays.md).
 
 ```tsx
-// Correct: src/components/dialogs/AddFriendDialog.tsx:26
+// Correct: src/components/dialogs/AddFriendDialog.tsx:27
 <Button type="button" variant="ghost" onClick={onClose}>
   Cancel
 </Button>
 <Button type="button" disabled={!form.canSubmit} onClick={() => void form.submit()}>
-  {form.busy ? "Adding…" : "Add friend"}
+  <BusyLabel busy={form.busy} idle="Add friend" pending="Adding…" />
 </Button>
 
 // Incorrect: Cancel as loud as the action, and the action first
@@ -139,5 +142,5 @@ and `coarse:min-h-11`. If it is a rectangle with a label, it is a `Button`.
 ## Known gaps in the code (do not copy)
 
 - The top bar pairs `outline` with the primary (`layout/TopBar.tsx:81`) while page headers pair
-  `secondary` with it (`pages/Group.tsx:145`, `pages/Friend.tsx:61`). Follow the tree above.
+  `secondary` with it (`pages/Group.tsx:159`, `pages/Friend.tsx:61`). Follow the tree above.
 - `Button` accepts any `className`, so the type system does not stop a colour override.

@@ -133,7 +133,7 @@ export function RowPicker({
                 onValueChange(o.value);
                 if (closeOnSelect) setOpen(false);
               }}
-              className="hover:bg-surface-2 flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm"
+              className="hover:bg-surface-2 active:bg-surface-2 flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition-colors duration-100"
             >
               {o.icon ? <span aria-hidden className="contents">{o.icon}</span> : null}
               <span className="min-w-0 flex-1">

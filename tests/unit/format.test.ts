@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { errorMessage, formatDate, monthShort, relativeTime } from "@/lib/format";
+import { errorMessage, firstName, formatDate, monthShort, relativeTime } from "@/lib/format";
 import { UNKNOWN_ERROR } from "@/offline/types";
 
 const thisYear = new Date().getFullYear();
 const at = (y: number, m: number, d: number, h = 15, min = 14) => new Date(y, m - 1, d, h, min).getTime();
+
+describe("firstName", () => {
+  it("skips a leading emoji and stray spaces", () => {
+    expect(firstName("Sam Lee")).toBe("Sam");
+    expect(firstName("🦊 Fox")).toBe("Fox");
+    expect(firstName("  Sam   Lee ")).toBe("Sam");
+    expect(firstName("王秀英")).toBe("王秀英");
+    expect(firstName("🦊")).toBe("🦊");
+  });
+});
 
 describe("formatDate", () => {
   it("reads day first", () => {

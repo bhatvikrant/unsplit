@@ -96,7 +96,7 @@ function MonthBars({ data, currency }: { data: { key: string; label: string; val
           <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => compact.format(v)} />
           {/* The headline above is the readout; the tooltip only draws the cursor band. */}
           <ChartTooltip cursor={{ fillOpacity: 0.5 }} content={() => null} />
-          <Bar dataKey="amount" fill="var(--color-amount)" radius={[5, 5, 0, 0]} maxBarSize={36} isAnimationActive={!reduce} animationDuration={700} animationEasing="ease-out">
+          <Bar dataKey="amount" fill="var(--color-amount)" radius={[5, 5, 0, 0]} maxBarSize={36} isAnimationActive={!reduce} animationDuration={450} animationEasing="ease-out">
             {rows.map((r, i) => (
               <Cell key={r.key} fillOpacity={active === null || i === shown ? 1 : 0.4} />
             ))}
@@ -116,7 +116,7 @@ function GroupDonut({ data, total, currency }: { data: { slug: string; name: str
         {focusBox}
         <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel formatter={(_v, _n, item) => <Row color={item.payload?.fill} name={item.payload?.name} value={fmt(item.payload?.value ?? 0, currency)} hint={`${Math.round(((item.payload?.value ?? 0) / total) * 100)}%`} />} />} />
         {/* 12 o'clock, clockwise: the same order as the legend. On the bars' clock: recharts' own default is a 1.5s sweep after a 0.4s wait. Off the Tab order: the chart is one stop already, and the second one recharts puts on the ring handles no keys. */}
-        <Pie data={data} dataKey="value" nameKey="name" startAngle={90} endAngle={-270} innerRadius={58} outerRadius={82} paddingAngle={data.length > 1 ? 2 : 0} cornerRadius={3} minAngle={3} strokeWidth={0} rootTabIndex={-1} isAnimationActive={!reduce} animationBegin={0} animationDuration={700} animationEasing="ease-out">
+        <Pie data={data} dataKey="value" nameKey="name" startAngle={90} endAngle={-270} innerRadius={58} outerRadius={82} paddingAngle={data.length > 1 ? 2 : 0} cornerRadius={3} minAngle={3} strokeWidth={0} rootTabIndex={-1} isAnimationActive={!reduce} animationBegin={0} animationDuration={450} animationEasing="ease-out">
           {data.map((d, i) => (
             <Cell key={d.slug} fill={hue(i)} />
           ))}

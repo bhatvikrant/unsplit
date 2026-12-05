@@ -15,7 +15,7 @@ import { play } from "@/lib/sound";
 import { useSettleIn } from "@/lib/useSettleIn";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "./ConfirmDialog";
-import { CategoryIcon, RowSkeleton } from "./Misc";
+import { BusyLabel, CategoryIcon, RowSkeleton } from "./Misc";
 import { Money } from "./Money";
 import { SwipeToDelete, useSwipedRow, type SwipeRowState } from "./SwipeToDelete";
 
@@ -110,15 +110,14 @@ export function ExpenseRow({
           {item.hasReceipt ? <Paperclip className="text-text-faint size-3.5 shrink-0" role="img" aria-label="Has receipt" /> : null}
           {isTempId(item._id) ? <CloudOff className="text-text-faint size-3.5 shrink-0" role="img" aria-label="Not synced yet" /> : null}
         </div>
-        <div className="text-text-faint truncate text-detail">
-          {item.isPayment ? (
+        {/* A long payer or group name truncates, the amount never: the group gives way first. */}
+        <div className="text-text-faint flex gap-1 text-detail whitespace-nowrap">
+          {item.isPayment ? null : <span className="min-w-0 truncate">{payerText}</span>}
+          <span className="shrink-0">
+            {item.isPayment ? null : "paid "}
             <Money minor={item.amountMinor} currency={item.currency} />
-          ) : (
-            <>
-              {payerText} paid <Money minor={item.amountMinor} currency={item.currency} />
-            </>
-          )}
-          {showGroup && item.groupName ? <span> · {item.groupName}</span> : null}
+          </span>
+          {showGroup && item.groupName ? <span className="min-w-0 shrink-[100] truncate">· {item.groupName}</span> : null}
         </div>
       </div>
       <div className="shrink-0 text-right leading-tight">
@@ -164,8 +163,9 @@ export function ExpenseRow({
       className={lifted}
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
-      exit={{ opacity: 0, height: 0 }}
-      transition={{ duration: 0.22, ease: "easeOut" }}
+      // Leaving (a delete the person asked for) is quicker than arriving.
+      exit={{ opacity: 0, height: 0, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
+      transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
       style={{ overflow: "hidden" }}
     >
       {body}
@@ -268,7 +268,7 @@ export function LoadMore({ onLoadMore, loading }: { onLoadMore?: () => void; loa
     <div ref={ref} className="flex justify-center py-3">
       {/* aria-disabled, not disabled: Chromium takes focus off a button once it is disabled, and the hand-off above would find it on <body>. */}
       <Button variant="outline" size="sm" onClick={loading ? undefined : onLoadMore} aria-disabled={loading || undefined} className="aria-disabled:pointer-events-none aria-disabled:opacity-50">
-        {loading ? "Loading…" : "Show more"}
+        <BusyLabel busy={Boolean(loading)} idle="Show more" pending="Loading…" />
       </Button>
     </div>
   );

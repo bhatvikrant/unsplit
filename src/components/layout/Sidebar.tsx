@@ -29,7 +29,7 @@ function NavSkeleton() {
   return (
     <>
       {[0, 1, 2].map((i) => (
-        <div key={i} className="flex items-center gap-2.5 px-2.5 py-1.5" aria-hidden>
+        <div key={i} className="flex items-center gap-2.5 px-2.5 py-1.5 coarse:min-h-11" aria-hidden>
           <Skeleton className="size-6 rounded-[7px]" />
           <Skeleton className="h-3 w-24" />
         </div>
@@ -130,7 +130,7 @@ export function Sidebar() {
   const desktop = useDesktop();
   if (!desktop) return null;
   return (
-    <aside className="sticky top-0 flex h-dvh w-[248px] shrink-0 flex-col gap-4 overflow-y-auto border-r px-3 pt-3 pb-3">
+    <aside className="sticky top-0 flex h-dvh w-[248px] shrink-0 flex-col gap-4 overflow-y-auto overscroll-contain border-r px-3 pt-3 pb-3">
       <Link to="/dashboard" className="mb-1 inline-flex w-fit rounded-lg px-2 py-1.5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring" aria-label="UnSplit home">
         <Logo />
       </Link>

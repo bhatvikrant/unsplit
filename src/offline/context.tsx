@@ -12,6 +12,7 @@ import { containsTempId, rewriteIds, stableStringify } from "./ids";
 import type { OfflineStore } from "./store";
 import type { SyncEngine } from "./sync";
 import { OfflineError, type SyncStatus } from "./types";
+import { applyDataMode } from "./worstCase";
 
 type Offline = { store: OfflineStore; engine: SyncEngine };
 
@@ -65,7 +66,8 @@ export function useQuery<Q extends FunctionReference<"query">>(query: Q, ...args
     if (mapped !== undefined && live !== undefined) store.setServerValue(name, mapped, live);
   }, [store, name, mapped, live]);
   const snapshot = useCallback(() => (mapped === undefined ? undefined : store.getView(name, mapped, live)), [store, name, mapped, live]);
-  return useSyncExternalStore(store.subscribe, snapshot) as FunctionReturnType<Q> | undefined;
+  const view = useSyncExternalStore(store.subscribe, snapshot) as FunctionReturnType<Q> | undefined;
+  return import.meta.env.DEV ? applyDataMode(view) : view;
 }
 
 /** `useQuery` for several argument sets at once (the pages of a list); results line up with `argsList`. */
@@ -103,7 +105,8 @@ export function useQueries<Q extends FunctionReference<"query">>(query: Q, argsL
       return (last = next);
     };
   }, [store, name, mapped, live]);
-  return useSyncExternalStore(store.subscribe, snapshot) as (FunctionReturnType<Q> | undefined)[];
+  const views = useSyncExternalStore(store.subscribe, snapshot) as (FunctionReturnType<Q> | undefined)[];
+  return import.meta.env.DEV ? applyDataMode(views, true) : views;
 }
 
 /** Like `useMutation` from convex/react, but works offline: the change is queued and shown right away. */

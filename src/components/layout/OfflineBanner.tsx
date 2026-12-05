@@ -1,5 +1,5 @@
 import { CloudUpload, WifiOff } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Collapse } from "@/components/common/Misc";
 import { useOfflineStatus } from "@/offline/context";
 import { pluralize } from "@/lib/format";
@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
  * changes are safe on this device), or that queued changes are syncing.
  * It slides the page down and back (Collapse) rather than jumping it. The live region stays
  * mounted around the Collapse, which unmounts its content, so the banner arriving is announced.
+ * A save made online is in the queue for a moment only: the syncing line waits 1.5s before it shows, so
+ * an ordinary save does not push the page down and back up just after the tap.
  */
 export function OfflineBanner() {
   const s = useOfflineStatus();
@@ -19,9 +21,17 @@ export function OfflineBanner() {
   const [latched, setLatched] = useState(offline || s.pending > 0);
   const spoken = offline || (latched && s.pending > 0);
   if (spoken !== latched) setLatched(spoken);
+  const [slow, setSlow] = useState(false);
+  const waiting = s.pending > 0;
+  if (!waiting && slow) setSlow(false);
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setTimeout(() => setSlow(true), 1500);
+    return () => clearTimeout(t);
+  }, [waiting]);
   return (
     <div role="status" aria-live="polite">
-      <Collapse open={offline || s.pending > 0}>
+      <Collapse open={offline || (waiting && (latched || slow))}>
         <div
           data-testid="offline-banner"
           // Not spoken for a save made online, where the syncing line only shows for a moment.

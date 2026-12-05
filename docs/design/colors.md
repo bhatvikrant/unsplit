@@ -93,7 +93,7 @@ They look the same today and are not the same token.
 a control edge. Never `border-gray-*`, never `border-border` in app code.
 
 ```tsx
-// Correct: src/components/common/Misc.tsx:175
+// Correct: src/components/common/Misc.tsx:190
 <div className="flex items-center justify-between border-b px-4 py-3">
 
 // Incorrect: a colour class the default already provides, in the wrong layer
@@ -121,18 +121,18 @@ Series colours are `var(--chart-1)` to `var(--chart-5)`, passed through `ChartCo
 
 ## Hue tints (avatars, category tiles)
 
-A tile coloured by hue uses `tint(h)` from `src/components/common/Avatars.tsx:15`, as an inline
+A tile coloured by hue uses `tint(h)` from `src/components/common/Avatars.tsx:16`, as an inline
 `style`. It returns a background and a text colour with a light and a dark value. `CategoryIcon`
 and `GroupAvatar` already call it. Never write the `oklch()` yourself.
 
 ## The hero is the one exception
 
-The dashboard hero (`src/pages/Dashboard.tsx:84`, `hero-gradient shadow-hero`) puts white text
+The dashboard hero (`src/pages/Dashboard.tsx:85`, `hero-gradient shadow-hero`) puts white text
 on the brand gradient, so it uses `text-white`, `bg-black/15`, `bg-white` and three raw hexes.
 Those are legal only inside that one `<section>`. Never copy them, and never build a second
 hero: one per app is what makes it read as the headline number.
 
 ## Known gaps in the code (do not copy)
 
-- `dialogs/AddExpenseDialog.tsx:518` uses `text-text-faint/75`; `pages/Auth.tsx:119` uses `text-text/80`.
-- `components/common/Avatars.tsx:23` holds a five-hex avatar palette for `boring-avatars`.
+- `dialogs/AddExpenseDialog.tsx:519` uses `text-text-faint/75`; `pages/Auth.tsx:119` uses `text-text/80`.
+- `components/common/Avatars.tsx:24` holds a five-hex avatar palette for `boring-avatars`.

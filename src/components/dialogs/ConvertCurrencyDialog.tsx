@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { Money } from "@/components/common/Money";
-import { Field } from "@/components/common/Misc";
+import { BusyLabel, Field } from "@/components/common/Misc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, SheetAction } from "@/components/ui/responsive-dialog";
 import { formatRate } from "@/lib/rates";
@@ -65,7 +65,7 @@ export function ConvertCurrencyDialog({ options, onClose }: { options: ConvertOp
         // Taller than a short window, it scrolls inside instead of running off both ends. The cap in whole pixels, as the dialog is placed (index.css).
         className="max-h-[90dvh] overflow-y-auto supports-[top:round(1%,1px)]:max-h-[round(down,90dvh,1px)] sm:max-w-md"
         size="full"
-        action={<SheetAction onClick={() => void run()} disabled={busy || loading || convertible.length === 0}>{busy ? "Converting…" : "Convert"}</SheetAction>}
+        action={<SheetAction onClick={() => void run()} disabled={busy || loading || convertible.length === 0}><BusyLabel busy={busy} idle="Convert" pending="Converting…" /></SheetAction>}
       >
         <DialogHeader>
           <DialogTitle>Convert to one currency</DialogTitle>
@@ -116,7 +116,7 @@ export function ConvertCurrencyDialog({ options, onClose }: { options: ConvertOp
             Cancel
           </Button>
           <Button type="button" onClick={() => void run()} disabled={busy || loading || convertible.length === 0}>
-            {busy ? "Converting…" : `Convert to ${target}`}
+            <BusyLabel busy={busy} idle={`Convert to ${target}`} pending="Converting…" />
           </Button>
         </DialogFooter>
       </DialogContent>

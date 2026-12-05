@@ -33,7 +33,7 @@ Use for a single amount. Props: `minor` (integer minor units), `currency`, `tone
 colour-set swap. Size and weight come from `className`.
 
 ```tsx
-// Correct: src/components/common/ExpenseList.tsx:125
+// Correct: src/components/common/ExpenseList.tsx:131
 <Money minor={net} currency={item.currency} abs tone={net > 0 ? "positive" : "negative"} className="text-[14.5px] font-semibold tracking-[-0.01em]" />
 
 // Incorrect: hand-formatted, hand-coloured, no tabular digits, wrong for JPY and for colour set B
@@ -61,7 +61,7 @@ you. Both handle several currencies and the all-zero case themselves ("settled")
 - `compact`: no words, a signed amount. Use at the right of a member row with `className="text-xs"`.
 
 ```tsx
-// Correct: src/pages/Group.tsx:187
+// Correct: src/pages/Group.tsx:201
 <BalanceChip balances={nets} plain />
 
 // Incorrect: one currency assumed, zero not handled
@@ -87,7 +87,7 @@ Where is the avatar?
 ```
 
 ```tsx
-// Correct: src/pages/Group.tsx:478
+// Correct: src/pages/Group.tsx:493
 <UserAvatar user={m} size="sm" />
 
 // Incorrect: initials on a palette colour
@@ -116,7 +116,7 @@ then the amount or control, then a `ChevronRight className="text-text-faint size
 if the row navigates.
 
 ```tsx
-// Correct: src/pages/Group.tsx:477
+// Correct: src/pages/Group.tsx:492
 <li key={m._id} className="flex items-center gap-3 px-4 py-2.5">
   <UserAvatar user={m} size="sm" />
   <div className="min-w-0 flex-1">

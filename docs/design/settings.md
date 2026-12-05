@@ -1,6 +1,6 @@
 # Settings rows
 
-Source: `src/pages/Group.tsx:641` (rows in a `Section`), `src/pages/Account.tsx:61`
+Source: `src/pages/Group.tsx:656` (rows in a `Section`), `src/pages/Account.tsx:61`
 (`MenuSection`, `LinkRow`, `StaticRow`). Controls are in [forms.md](forms.md) and
 [pickers.md](pickers.md); `Section` is in [layout.md](layout.md).
 
@@ -16,7 +16,7 @@ Label and hint at the left, one control at the right. The control is a `Switch s
 a `Picker className="w-32 shrink-0"`, or a `Button size="sm"`.
 
 ```tsx
-// Correct: src/pages/Group.tsx:642
+// Correct: src/pages/Group.tsx:657
 <div className="flex items-center justify-between gap-3 p-4 text-sm">
   <span>
     <span className="font-medium">Delete this group</span>

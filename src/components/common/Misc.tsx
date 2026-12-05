@@ -112,11 +112,25 @@ export function CategoryIcon({ slug, className, size = "md" }: { slug: string; c
   );
 }
 
+/**
+ * A button label that changes while the action runs ("Save" → "Saving…"). Both sit in one grid cell and the
+ * idle one is hidden, so the button keeps the longer one's width and the buttons beside it do not move.
+ */
+export function BusyLabel({ busy, idle, pending }: { busy: boolean; idle: ReactNode; pending: ReactNode }) {
+  return (
+    <span className="inline-grid justify-items-center">
+      <span className={cn("col-start-1 row-start-1", busy && "invisible")}>{idle}</span>
+      <span className={cn("col-start-1 row-start-1", !busy && "invisible")}>{pending}</span>
+    </span>
+  );
+}
+
+/** A row is the height of an ExpenseRow (py-2.5 around a 40px tile), so the list does not grow when it lands. */
 export function RowSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div className="card divide-y px-1">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3 px-3 py-3">
+        <div key={i} className="flex items-center gap-3 px-3 py-2.5">
           <Skeleton className="size-10 rounded-xl" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-3.5 w-1/3" />
@@ -157,7 +171,8 @@ export function Collapse({ open, children }: { open: boolean; children: ReactNod
           key="content"
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
+          // It goes quicker than it comes: by then the person has read it, or dismissed it.
+          exit={{ height: 0, opacity: 0, transition: reduce ? { duration: 0 } : { duration: 0.22, ease: [0.23, 1, 0.32, 1] } }}
           transition={reduce ? { duration: 0 } : { duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
           style={{ overflow: "hidden" }}
         >

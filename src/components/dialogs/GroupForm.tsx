@@ -93,7 +93,7 @@ export function GroupFormFields({ form, friends, compact, idPrefix = "g" }: { fo
       {friends && friends.length > 0 ? (
         <div className="space-y-1.5">
           <div className="text-sm font-medium">Add friends</div>
-          <div className="shadow-ring max-h-40 space-y-1 overflow-y-auto rounded-xl p-1.5">
+          <div className="shadow-ring max-h-40 space-y-1 overflow-y-auto overscroll-contain rounded-xl p-1.5">
             {friends.map((f) => (
               <label key={f.user._id} className="hover:bg-surface flex cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1.5 text-sm coarse:min-h-11">
                 <Checkbox checked={Boolean(picked[f.user._id])} onCheckedChange={(v) => setPicked((p) => ({ ...p, [f.user._id]: Boolean(v) }))} />
@@ -108,7 +108,7 @@ export function GroupFormFields({ form, friends, compact, idPrefix = "g" }: { fo
         <div className="text-sm font-medium">Invite new people</div>
         {newPeople.map((p, i) => (
           <div key={i} className="flex gap-2">
-            <Input placeholder="Name" aria-label="Name" value={p.name} onChange={(e) => setNewPeople((xs) => xs.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+            <Input placeholder="Name" aria-label="Name" maxLength={80} value={p.name} onChange={(e) => setNewPeople((xs) => xs.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
             <Input placeholder="Email (optional)" aria-label="Email" type="email" value={p.email} onChange={(e) => setNewPeople((xs) => xs.map((x, j) => (j === i ? { ...x, email: e.target.value } : x)))} />
             <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${p.name.trim() || `person ${i + 1}`}`} onClick={() => setNewPeople((xs) => xs.filter((_, j) => j !== i))}>
               <X />

@@ -17,7 +17,7 @@ export function Join() {
   const [busy, setBusy] = useState(false);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
+    <main className="flex min-h-svh flex-col items-center justify-center px-4 py-10">
       <Link to="/" className="mb-8">
         <Logo size={30} />
       </Link>

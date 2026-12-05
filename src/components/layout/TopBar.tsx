@@ -47,7 +47,7 @@ export function TopBar() {
           <div className="px-2 py-1.5">
             <Logo />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <SidebarContent onNavigate={() => setMenuOpen(false)} />
           </div>
           <UserMenu onNavigate={() => setMenuOpen(false)} />

@@ -97,6 +97,8 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
             value={q}
             onValueChange={setQ}
             autoFocus
+            enterKeyHint="search"
+            autoCorrect="off"
             placeholder="Search expenses, groups, friends…"
             className={cn("placeholder:text-text-faint w-full min-w-0 bg-transparent text-base outline-none pointer-fine:text-sm", phone ? "h-10" : "h-12")}
           />

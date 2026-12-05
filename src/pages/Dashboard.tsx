@@ -9,8 +9,8 @@ import { BalanceChip, Money } from "@/components/common/Money";
 import { SettledBell } from "@/components/common/SettledBell";
 import { useDialogs } from "@/components/dialogs/DialogProvider";
 import { Button } from "@/components/ui/button";
-import { formatDate } from "@/lib/format";
-import { useFriends, useGroups, useMe } from "@/lib/hooks";
+import { firstName, formatDate } from "@/lib/format";
+import { useFormatMoney, useFriends, useGroups, useMe } from "@/lib/hooks";
 import { useDesktop } from "@/lib/media";
 import { usePagedExpenses } from "@/lib/usePagedExpenses";
 import { useSettleIn } from "@/lib/useSettleIn";
@@ -50,13 +50,14 @@ export function Dashboard() {
   const recentItems = recent.items?.slice(0, 5);
   const swipe = useSwipedRow();
   const del = useDeleteExpense();
+  const fmt = useFormatMoney();
   const recentRef = useRef<HTMLUListElement>(null);
   useSettleIn(recentRef, ":scope > li", (recentItems?.length ?? 0) > 0);
 
   return (
     <div>
       <PageHeader
-        title={me ? `${greeting(now)}, ${me.name.split(" ")[0]}` : "Dashboard"}
+        title={me ? `${greeting(now)}, ${firstName(me.name)}` : "Dashboard"}
         tabTitle="Dashboard"
         subtitle={formatDate(now.getTime(), "weekday")}
       />
@@ -84,7 +85,7 @@ export function Dashboard() {
           <section className="hero-gradient shadow-hero relative mb-4 overflow-hidden rounded-[18px] px-6 py-5 text-white">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_200px_at_85%_-20%,rgba(255,255,255,0.22),transparent_60%)]" />
             <div className="relative grid grid-cols-1 gap-5 sm:grid-cols-[1.4fr_1fr_1fr] sm:items-end lg:grid-cols-[1.4fr_1fr_1fr_auto]">
-              <div>
+              <div className="@container">
                 <div className="text-detail font-medium text-white">
                   {nets.length === 0 ? "Overall" : nets.every((n) => n.net < 0) ? "Overall, you owe" : nets.every((n) => n.net > 0) ? "Overall, you’re owed" : "Overall"}
                 </div>
@@ -95,14 +96,9 @@ export function Dashboard() {
                 ) : (
                   <div className="mt-1 flex flex-col gap-0.5">
                     {nets.map((n) => (
-                      <Money
-                        key={n.currency}
-                        minor={n.net}
-                        currency={n.currency}
-                        abs={!mixed}
-                        signDisplay={mixed ? "always" : "never"}
-                        className={cn("block leading-none font-semibold tracking-[-0.03em]", nets.length === 1 ? "text-[40px]" : "text-[26px]")}
-                      />
+                      <span key={n.currency} style={fit(fmt(mixed ? n.net : Math.abs(n.net), n.currency, { signDisplay: mixed ? "always" : "never" }), nets.length === 1 ? 40 : 26)}>
+                        <Money minor={n.net} currency={n.currency} abs={!mixed} signDisplay={mixed ? "always" : "never"} className="block leading-none font-semibold tracking-[-0.03em]" />
+                      </span>
                     ))}
                   </div>
                 )}
@@ -110,13 +106,13 @@ export function Dashboard() {
               {/* Phones: the two stats share one row under the headline instead of stacking into a screen-tall card; from sm they sit in the outer grid. */}
               <div className="grid grid-cols-2 gap-5 sm:contents">
                 <HeroStat label="You owe" tone="owe">
-                  {currencies.filter((c) => totals[c].owe > 0).length === 0 ? <span className="text-white/70">nothing</span> : currencies.filter((c) => totals[c].owe > 0).map((c) => <Money key={c} minor={totals[c].owe} currency={c} className="block" />)}
+                  {currencies.filter((c) => totals[c].owe > 0).length === 0 ? <span className="text-white/70">nothing</span> : currencies.filter((c) => totals[c].owe > 0).map((c) => <span key={c} className="block" style={fit(fmt(totals[c].owe, c), 20)}><Money minor={totals[c].owe} currency={c} /></span>)}
                 </HeroStat>
                 <HeroStat label="You’re owed" tone="owed">
-                  {currencies.filter((c) => totals[c].owed > 0).length === 0 ? <span className="text-white/70">nothing</span> : currencies.filter((c) => totals[c].owed > 0).map((c) => <Money key={c} minor={totals[c].owed} currency={c} className="block" />)}
+                  {currencies.filter((c) => totals[c].owed > 0).length === 0 ? <span className="text-white/70">nothing</span> : currencies.filter((c) => totals[c].owed > 0).map((c) => <span key={c} className="block" style={fit(fmt(totals[c].owed, c), 20)}><Money minor={totals[c].owed} currency={c} /></span>)}
                 </HeroStat>
               </div>
-              <div className="flex gap-2 sm:col-span-3 lg:col-span-1 lg:self-center">
+              <div className="flex flex-wrap gap-2 sm:col-span-3 lg:col-span-1 lg:self-center">
                 {/* A dark tint, not a light one: white on a lightened hero is 3.1 to 4.2:1 across the accents, on this it is 4.95:1 or more. */}
                 <Button onClick={() => dialogs.settleUp()} className="bg-black/15 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)] backdrop-blur-sm hover:bg-black/25">
                   <HandCoins /> Settle up
@@ -232,9 +228,17 @@ function ListRow({ to, name, avatar, balances, plain }: { to: string; name: stri
   );
 }
 
+/**
+ * The hero's amounts: `max` px, and smaller only when the amount would not fit its @container on one line
+ * (a digit is about 0.6em), so seven figures, or a currency with no decimals, shrink instead of being cut off.
+ */
+function fit(text: string, max: number): React.CSSProperties {
+  return { fontSize: `min(${max}px, calc(100cqi / ${(text.length * 0.62).toFixed(2)}))` };
+}
+
 function HeroStat({ label, tone, children }: { label: string; tone: "owe" | "owed"; children: React.ReactNode }) {
   return (
-    <div>
+    <div className="@container">
       <div className="text-detail font-medium text-white">{label}</div>
       <div className={cn("mt-0.5 text-xl font-semibold tracking-[-0.02em]", tone === "owe" ? "text-[#ffd9ce]" : "text-[#d9f7e6]")}>{children}</div>
     </div>

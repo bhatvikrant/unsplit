@@ -406,7 +406,7 @@ export function PreferencesSettings() {
   );
 }
 
-const swatchFocus = "outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
+const swatchFocus = "pressable outline-none focus-visible:ring-[3px] focus-visible:ring-ring";
 // the chosen one gets a ring outside it, which shows on any colour
 const swatchChosen = "ring-2 ring-text ring-offset-2 ring-offset-card";
 // 28px as in UnMoney and UnFuel, so six sit beside the label on a phone; on a touch screen the hit area is 44px, centred on the dot

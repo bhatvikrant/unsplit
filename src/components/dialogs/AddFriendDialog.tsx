@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router";
+import { BusyLabel } from "@/components/common/Misc";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, SheetAction } from "@/components/ui/responsive-dialog";
 import { FriendFormFields, useFriendForm } from "./FriendForm";
@@ -14,7 +15,7 @@ export function AddFriendDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-sm" size="full" action={<SheetAction onClick={() => void form.submit()} disabled={!form.canSubmit}>{form.busy ? "Adding…" : "Add"}</SheetAction>}>
+      <DialogContent className="sm:max-w-sm" size="full" action={<SheetAction onClick={() => void form.submit()} disabled={!form.canSubmit}><BusyLabel busy={form.busy} idle="Add" pending="Adding…" /></SheetAction>}>
         <DialogHeader>
           <DialogTitle>Add a friend</DialogTitle>
           <DialogDescription>Share expenses with someone outside a group.</DialogDescription>
@@ -27,7 +28,7 @@ export function AddFriendDialog({ onClose }: { onClose: () => void }) {
             Cancel
           </Button>
           <Button type="button" disabled={!form.canSubmit} onClick={() => void form.submit()}>
-            {form.busy ? "Adding…" : "Add friend"}
+            <BusyLabel busy={form.busy} idle="Add friend" pending="Adding…" />
           </Button>
         </DialogFooter>
       </DialogContent>
