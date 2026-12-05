@@ -72,7 +72,8 @@ you. Both handle several currencies and the all-zero case themselves ("settled")
 
 Use `UserAvatar` for a person and `GroupAvatar` for a group. Never use `ui/avatar.tsx`
 directly, and never an initials circle: people with no photo get a generated face seeded by
-their id, so two "Sam"s differ.
+their id, so two "Sam"s differ. On the Profile page a person can also pick a drawn face
+(`dialogs/AvatarPickerDialog.tsx`); it is stored like an uploaded photo, so nothing here changes.
 
 Sizes: `xs` (24px), `sm` (32px), `md` (40px), `lg` (48px), `xl` (80px). Nothing else exists.
 The default is `md`.
