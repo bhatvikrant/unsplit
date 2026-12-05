@@ -40,7 +40,7 @@ a text colour with an opacity modifier (`text-text-faint/75`): it drops below 4.
 ```
 What is the element?
  ├── The page itself                       → nothing, body sets it
- ├── A bar pinned over the page            → bg-background (AppShell's header and tab bar only)
+ ├── A bar pinned over the page            → bg-background (the shell's header, sidebar and tab bar only)
  ├── A card on the page                    → the `card` utility (surfaces.md), never bg-surface + shadow by hand
  ├── A dialog, sheet, popover, input       → comes from the component; do not set it
  ├── Something sitting on a card           → bg-surface-2
@@ -109,7 +109,7 @@ a control edge. Never `border-gray-*`, never `border-border` in app code.
 | Alias | Where it is allowed |
 | --- | --- |
 | `ring-ring` | Every hand-built focus ring: `focus-visible:ring-[3px] focus-visible:ring-ring`. |
-| `bg-background` | The sticky header and tab bar in `layout/AppShell.tsx`. |
+| `bg-background` | The sticky header and tab bar in `layout/AppShell.tsx`, the sidebar in `layout/Sidebar.tsx`. |
 | `bg-destructive text-destructive-foreground` | The swipe-to-delete button (`common/SwipeToDelete.tsx`). Elsewhere use `<Button variant="destructive">`. |
 | `fill-foreground`, `fill-muted-foreground`, `text-muted-foreground` | Recharts labels in `pages/Charts.tsx`. |
 
