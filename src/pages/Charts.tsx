@@ -1,9 +1,9 @@
 import { useQuery } from "@/lib/convex";
 import { useReducedMotion } from "framer-motion";
 import { BarChart3 } from "lucide-react";
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type TouchEvent } from "react";
 import { useParams } from "react-router";
-import { Bar, BarChart, CartesianGrid, Cell, Label, Pie, PieChart, XAxis, YAxis, type MouseHandlerDataParam } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, Label, Pie, PieChart, XAxis, YAxis, usePlotArea, type MouseHandlerDataParam } from "recharts";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { categoryBySlug, CATEGORY_GROUPS } from "@convex/lib/categories";
@@ -51,10 +51,18 @@ function compactFormatter(locale: string): Intl.NumberFormat {
   return f;
 }
 
+/** The band behind the lit bar. Ours while a bar is picked: recharts' own stops where the finger leaves the plot area. */
+function Lane({ index, count }: { index: number; count: number }) {
+  const plot = usePlotArea();
+  if (!plot) return null;
+  const width = plot.width / count;
+  return <rect data-lane x={plot.x + index * width} y={plot.y} width={width} height={plot.height} className="fill-muted pointer-events-none" fillOpacity={0.5} />;
+}
+
 /**
  * Spending per month. Dragging or hovering across the bars rolls the headline figure to that
  * month (a quiet tick per bar crossed) and dims the others; moving the mouse off the chart returns
- * it to the latest month. On touch the picked month stays, as recharts' own cursor does.
+ * it to the latest month. On touch the picked month stays.
  */
 function MonthBars({ data, currency }: { data: { key: string; label: string; value: number }[]; currency: string }) {
   const fmt = useFormatMoney();
@@ -65,11 +73,19 @@ function MonthBars({ data, currency }: { data: { key: string; label: string; val
   const compact = compactFormatter(locale);
   const rows = data.map((d) => ({ ...d, amount: d.value / 10 ** decimals }));
   const shown = active !== null && active < data.length ? active : data.length - 1;
-  const pick = (state: MouseHandlerDataParam) => {
-    const i = state.activeTooltipIndex == null ? NaN : Number(state.activeTooltipIndex);
+  const pick = (i: number) => {
     if (Number.isNaN(i) || i === active) return;
     setActive(i);
     play("tick");
+  };
+  const hover = (state: MouseHandlerDataParam) => pick(state.activeTooltipIndex == null ? NaN : Number(state.activeTooltipIndex));
+  // A finger is read by how far across it is, and nothing else: one that drifts below the bars or runs past the
+  // first or last of them is still sliding, where recharts stops listening. A tap arrives as a mouse move.
+  const slide = (e: TouchEvent<HTMLElement>) => {
+    const plot = e.currentTarget.querySelector(".recharts-cartesian-grid")?.getBoundingClientRect();
+    if (!plot?.width || !rows.length) return;
+    const i = Math.floor(((e.touches[0].clientX - plot.left) / plot.width) * rows.length);
+    pick(Math.max(0, Math.min(rows.length - 1, i)));
   };
   return (
     <div>
@@ -79,24 +95,25 @@ function MonthBars({ data, currency }: { data: { key: string; label: string; val
           <RollingNumber value={fmt(data[shown].value, currency)} className="text-2xl font-semibold tracking-[-0.02em]" />
         </div>
       ) : null}
-      <ChartContainer config={monthConfig} className="h-52 w-full touch-pan-y touch-pinch-zoom">
+      <ChartContainer config={monthConfig} className="h-52 w-full touch-pan-y touch-pinch-zoom" onTouchMove={slide} onKeyDown={() => setActive(null)}>
         <BarChart
           accessibilityLayer
           data={rows}
           margin={{ top: 12, right: 8, left: 0, bottom: 0 }}
           barCategoryGap="28%"
-          onMouseMove={pick}
-          onTouchMove={pick}
-          onTouchStart={pick}
+          onMouseMove={hover}
           onMouseLeave={() => setActive(null)}
         >
           {focusBox}
           <CartesianGrid vertical={false} />
           <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
           <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => compact.format(v)} />
-          {/* The headline above is the readout; the tooltip only draws the cursor band. */}
-          <ChartTooltip cursor={{ fillOpacity: 0.5 }} content={() => null} />
-          <Bar dataKey="amount" fill="var(--color-amount)" radius={[5, 5, 0, 0]} maxBarSize={36} isAnimationActive={!reduce} animationDuration={450} animationEasing="ease-out">
+          {active !== null && active < rows.length ? <Lane index={active} count={rows.length} /> : null}
+          {/* The headline above is the readout; the tooltip only draws the band the arrow keys move. */}
+          <ChartTooltip cursor={active === null ? { fillOpacity: 0.5 } : false} content={() => null} />
+          {/* No pointer events: recharts swaps the bars for new elements when the lit one changes, and iOS keeps sending a
+              finger's moves to the element it landed on. Falling through to the svg, which stays, a slide is heard to its end. */}
+          <Bar pointerEvents="none" dataKey="amount" fill="var(--color-amount)" radius={[5, 5, 0, 0]} maxBarSize={36} isAnimationActive={!reduce} animationDuration={450} animationEasing="ease-out">
             {rows.map((r, i) => (
               <Cell key={r.key} fillOpacity={active === null || i === shown ? 1 : 0.4} />
             ))}
